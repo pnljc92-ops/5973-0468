@@ -684,16 +684,50 @@
   }
 
   /* ---------- router ---------- */
+  /* split headings into characters (CJK) / words (Latin) for a staggered rise */
+  function splitHeading(el) {
+    if (el.getAttribute("data-split") || el.children.length) return;
+    var text = el.textContent; el.setAttribute("data-split", "1"); el.setAttribute("aria-label", text); el.classList.add("split");
+    var tokens = text.match(/[A-Za-z0-9&'’.\-°]+|\s+|[\s\S]/g) || [], i = 0;
+    el.innerHTML = tokens.map(function (tk) { return /^\s+$/.test(tk) ? " " : '<span class="ch" aria-hidden="true" style="--c:' + (i++) + '">' + esc(tk) + "</span>"; }).join("");
+  }
+
+  /* chapter wipe transition */
+  var firstRoute = true, wiping = false;
+  function chapterLabel(id) {
+    var n = 0, hit = null;
+    ROUTES.forEach(function (r) { if (r.sep || (r.hidden && r.hidden())) return; if (!r.team) n++; if (r.id === id) hit = { n: r.team ? "★" : String(n).padStart(2, "0"), label: r.label }; });
+    return hit || { n: "", label: "" };
+  }
+  function wipe(id, swap) {
+    var w = $("#wipe");
+    if (firstRoute || REDUCE || !w || !w.animate) { swap(); return; }
+    var lab = chapterLabel(id);
+    w.innerHTML = '<span class="wipe-n">' + lab.n + '</span><span class="wipe-t">' + esc(lab.label) + "</span>";
+    w.hidden = false; wiping = true;
+    var ease = "cubic-bezier(.7,0,.2,1)";
+    w.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], { duration: 340, easing: ease, fill: "forwards" }).onfinish = function () {
+      swap();
+      setTimeout(function () {
+        w.animate([{ clipPath: "inset(0 0 0 0%)" }, { clipPath: "inset(0 0 0 100%)" }], { duration: 420, easing: ease, fill: "forwards" }).onfinish = function () { w.hidden = true; wiping = false; };
+      }, 120);
+    };
+  }
+
   function route() {
     var id = (location.hash || "#home").slice(1);
     if (!V[id]) id = "home";
     renderNav(id);
     var main = $("#view");
-    main.innerHTML = '<div class="view">' + V[id]() + "</div>";
-    window.scrollTo(0, 0);
-    initMotion(main);
-    startClock();
-    main.focus({ preventScroll: true });
+    wipe(id, function () {
+      main.innerHTML = '<div class="view">' + V[id]() + "</div>";
+      window.scrollTo(0, 0);
+      $$(".section > h1, .luxe h2, .radar-grid h2", main).forEach(splitHeading);
+      initMotion(main);
+      startClock();
+      main.focus({ preventScroll: true });
+    });
+    firstRoute = false;
   }
 
   function refreshUnits() { var el = $("#units"); if (el) { el.innerHTML = unitCards(); $$(".unit", el).forEach(function (u) { u.classList.add("in"); }); } }
