@@ -70,6 +70,13 @@
   }
   function shortNote() { return '<p class="note mt-l">圖片為示意圖，資訊以開發商最終核准及買賣合約為準。</p>'; }
 
+  function devLogo(cls) {
+    if (!CFG.showDeveloperLogo) return "";
+    return '<span class="dev-logo ' + (cls || "") + '">' +
+      '<img class="logo-on-light" src="' + src("assets/logo/tan-tan-igb.svg") + '" alt="Tan &amp; Tan（An IGB Berhad company）">' +
+      '<img class="logo-on-dark" src="' + src("assets/logo/tan-tan-white.png") + '" alt="" aria-hidden="true"></span>';
+  }
+
   /* ---------- views ---------- */
   var V = {};
 
@@ -104,6 +111,7 @@
         '<div class="card"><h3>Aviera Skye・樓中樓</h3><p>57 層，439 戶。954 – 1,625 平方呎的雙層樓中樓，D 系列與 E 系列，3 房設計，最多 4 個車位。</p></div>' +
         '<div class="card"><h3>Aviera Flex・SOHO / Suites</h3><p>35 層，594 戶。260 – 807 平方呎的精巧單位，搭配共享辦公空間，鎖定都市專業族群。</p></div>' +
       "</div>" +
+      (CFG.showDeveloperLogo ? '<a class="dev-strip mt" href="#developer">' + devLogo() + '<span><span class="eyebrow">開發商</span><br>Tan &amp; Tan Developments Berhad・IGB 集團旗下・1971 年成立</span></a>' : "") +
       '<div class="band mt-l"><div class="eyebrow">名稱由來</div><p style="margin:10px 0 0">Aviera 一字同時有「空氣、氛圍」與「勇敢、無畏」的意涵——象徵開闊與自由，也代表選擇大膽生活的人那份從容自信。</p></div>' +
       disclaimerHTML() +
     "</section>";
@@ -113,6 +121,7 @@
     var ms = [["1984", "Desa Kudalari", "Lorong Kuda, KL"], ["1988", "MiCasa All Suite Hotel", "Taman U-Thant, KL"], ["1989", "Desa Angkasa", "Taman U-Thant, KL"], ["1993", "Sri Murni", "Bukit Damansara, KL"], ["1999", "Sierramas Resort Homes", "Sungai Buloh, Selangor"], ["1999", "Hampshire Park", "Persiaran Hampshire, KL"], ["2006", "Sri Bukit Persekutuan", "Federal Hill, KL"], ["2009", "U-Thant Residence", "Taman U-Thant, KL"], ["2010", "Hampshire Place", "Jalan Mayang Sari, KL"], ["2013", "Seri Ampang Hilir", "Taman U-Thant, KL"], ["2016", "Three28 Tun Razak", "Jalan Tun Razak, KL"], ["2019", "Stonor 3", "Jalan Stonor, KL"]];
     var aw = [["ASEAN Best Developer Award", "2025 / 2026"], ["The Edge Top Developer Award", "2025（第 16 度獲獎）"], ["The Star Developer Top-of-The-Chart Award", "2025"], ["Joint Development Award", "2023"], ["FIABCI Malaysia Award of Distinction", "2012 & 2002"]];
     return '<section class="section view">' +
+      devLogo("dev-logo-lg") +
       '<div class="eyebrow">The Developer</div>' +
       "<h1>Tan &amp; Tan Developments Berhad</h1>" +
       '<p class="lead">1971 年成立，是 IGB Berhad 集團旗下的房地產開發公司。IGB 集團的業務涵蓋商用不動產投資與管理、REIT 管理，並持有及營運 Mid Valley Megamall、The Gardens Mall 等商場與飯店——就在 Aviera 一站之遙。</p>' +

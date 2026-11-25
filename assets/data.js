@@ -20,6 +20,11 @@ window.AVIERA_CONFIG = {
   foreignConsentFee: 2744.2,
   // 管理費＋維修基金（RM / 平方呎 / 月）
   serviceChargePsf: 0.48,
+  // 開發商 Tan & Tan（IGB）logo 是否顯示
+  // ⚠ 開發商《Advertising & Marketing Guideline》(2026/11/14)：
+  //   "Developer logos are strictly prohibited in all advertisements and marketing materials."
+  //   取得開發商書面同意前請保持 false。
+  showDeveloperLogo: false,
   // 業務專區密碼（只是防止客戶誤觸，不是安全保護）
   teamPin: "2026",
   // 台灣團隊聯絡方式 —— 請自行填入
