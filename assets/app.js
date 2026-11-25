@@ -1,0 +1,506 @@
+/* AVIERA iPad presentation — views & interactions */
+(function () {
+  "use strict";
+  var CFG = window.AVIERA_CONFIG, UNITS = window.AVIERA_UNITS, TYPES = window.AVIERA_TYPES, SCHED = window.AVIERA_SCHEDULE;
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var IMG = (window.AVIERA_IMAGES || {});
+  function src(path) { return IMG[path] || path; }
+
+  /* ---------- storage (never required) ---------- */
+  function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+  function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  var settings = load("aviera_settings", {});
+  var fx = Number(settings.fx) > 0 ? Number(settings.fx) : CFG.fxRate;
+  var statuses = load("aviera_status", {});
+  var unlocked = false;
+  try { unlocked = sessionStorage.getItem("aviera_unlocked") === "1"; } catch (e) {}
+
+  /* ---------- format ---------- */
+  function rm(n) { var r = Math.round(n * 100) / 100; return "RM " + r.toLocaleString("en-US", { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function rm2(n) { return "RM " + n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+  function ntd(n) { return "NT$ " + Math.round(n * fx).toLocaleString("en-US"); }
+  function wan(n) { var w = n * fx / 10000; return "約 NT$ " + (w >= 1000 ? Math.round(w).toLocaleString("en-US") : w.toFixed(1)) + " 萬"; }
+  function floorOf(u) { return parseInt(u.split("-")[1], 10); }
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  function calc(unit) {
+    var P = unit.price, D = Math.round(P * CFG.discount), N = P - D;
+    var sign = P * 0.10 - D - CFG.bookingFee;
+    var mot = P * CFG.motRate;
+    var fees = CFG.spaDisbursement + CFG.foreignConsentFee + mot;
+    return { P: P, D: D, N: N, dep: CFG.bookingFee, sign: sign, prog: P * 0.9, mot: mot, fees: fees, total: N + fees, mgmt: unit.sqft * CFG.serviceChargePsf };
+  }
+
+  /* ---------- routes ---------- */
+  var ROUTES = [
+    { id: "home", label: "首頁" },
+    { id: "developer", label: "開發商" },
+    { id: "location", label: "地段生活圈" },
+    { id: "residence", label: "樓中樓戶型" },
+    { id: "facilities", label: "公設" },
+    { id: "market", label: "租賃市場" },
+    { id: "process", label: "購屋流程" },
+    { id: "faq", label: "常見問題" },
+    { id: "contact", label: "說明會・聯絡" },
+    { sep: true },
+    { id: "starbuy", label: "Star Buy 40", team: true }
+  ];
+
+  function renderNav(active) {
+    var n = 0;
+    $("#nav").innerHTML = ROUTES.map(function (r) {
+      if (r.sep) return '<li class="sep" aria-hidden="true"></li>';
+      n++;
+      return '<li><a href="#' + r.id + '"' + (r.id === active ? ' aria-current="page"' : "") + '>' +
+        '<span class="num">' + (r.team ? "" : String(n).padStart(2, "0")) + "</span>" + r.label +
+        (r.team ? '<span class="lock">' + (unlocked ? "業務" : "🔒") + "</span>" : "") + "</a></li>";
+    }).join("");
+  }
+
+  function disclaimerHTML() {
+    return '<div class="disclaimer">' +
+      "<p>本頁所有圖片、效果圖與示意圖均為藝術家構想，僅供參考。開發商保留依主管機關核准修改、調整本案任何部分之權利；所有資訊、規格、格局與公設以最終核准為準，不構成任何陳述或契約義務。實際規格以買賣合約（SPA）為準。台幣金額以 RM1＝NTD" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。</p>" +
+      "<p lang=\"en\">All illustrations, renderings, photographs, and visual representations are artist’s impressions and are intended for visualisation purposes only. The Developer reserves the right to amend, modify, or vary any aspect of the development as approved by the relevant authorities. All information, specifications, layouts, and facilities are subject to final approval and shall not constitute any representation or contractual obligation.</p>" +
+      "<p lang=\"en\">Developer: Corpool Holdings Sdn. Bhd. (198101010723) • Address: Level 32, The Gardens South Tower, Mid Valley City, Lingkaran Syed Putra, Kuala Lumpur, Malaysia • Developer License No.: 31438/07-2031/0185(N) • Validity Period: 16/07/2026 – 15/07/2031 • Advertising &amp; Sales Permit No.: 31438-2/09-2029/0726(A)-(S) • Validity Period: 30/09/2026 – 29/09/2029 • Approving Authority: Dewan Bandaraya Kuala Lumpur (DBKL) • Building Plan No.: DBKL.JKB.BPS1OSC20260652(5) • Land Tenure: Freehold • Type of Property: Serviced Apartment • Block 1A (230 units) • Built-up: Type B – 543 sq. ft. (180 units), Type C – 807 sq. ft. (50 units) • Selling Price: RM666,000 (Min.) – RM985,000 (Max.) • Block 1B (439 units) • Built-up: Type D1–D3 – 954 sq. ft. (310 units), Type D4–D5 – 1,107 sq. ft. (2 units), Type D6–D7 – 1,168 sq. ft. (4 units), Type E1–E2 – 1,338 sq. ft. (121 units), Type E3 – 1,559 sq. ft. (1 unit), Type E4 – 1,625 sq. ft. (1 unit) • Selling Price: RM996,000 (Min.) – RM1,846,000 (Max.) • Bumiputra Discount: 5% • Land Encumbrances: None • Expected Completion: May 2031 • IKLAN INI TELAH DILULUSKAN OLEH JABATAN PERUMAHAN NEGARA</p>" +
+      "</div>";
+  }
+  function shortNote() { return '<p class="note mt-l">圖片為示意圖，資訊以開發商最終核准及買賣合約為準。</p>'; }
+
+  /* ---------- views ---------- */
+  var V = {};
+
+  V.home = function () {
+    return '<section class="hero">' +
+      '<div class="hero-panel">' +
+        '<div class="hero-word">AVIERA</div>' +
+        '<div class="hero-tag">SKYE ・ BANGSAR SOUTH</div>' +
+        '<div class="hero-title">吉隆坡・孟沙南區<br>永久地契三房樓中樓</div>' +
+        '<p class="lead" style="font-size:17px">把兩層透天的生活格局搬上高空。上層靜、下層動，挑高客廳迎進整片天光，一家人的日常與城市只隔一座輕軌天橋。</p>' +
+        '<div class="facts">' +
+          '<div class="fact"><b>永久地契</b><span>Freehold・分層地契</span></div>' +
+          '<div class="fact"><b>26.8–45.7 坪</b><span>954 – 1,625 平方呎</span></div>' +
+          '<div class="fact"><b>3 房樓中樓</b><span>雙層挑高・Aviera Skye 57 層</span></div>' +
+          '<div class="fact"><b>2031 年</b><span>預計交屋（SPA 後 54 個月）</span></div>' +
+        "</div>" +
+        '<div class="cta-row"><a class="btn" href="#residence">看戶型</a><a class="btn ghost" href="#location">看地段</a></div>' +
+      "</div>" +
+      '<div class="hero-photo"><img src="' + src("assets/img/living-e.jpg") + '" alt="Aviera Skye E 戶型挑高客餐廳效果圖"><span class="cap">E 戶型客餐廳・效果圖</span></div>' +
+    "</section>" +
+    '<section class="section">' +
+      '<div class="eyebrow">Two Worlds, One Community</div>' +
+      "<h2>一個社區，兩種生活</h2>" +
+      '<p class="lead">AVIERA 由兩棟塔樓組成：Aviera Flex 給在家工作、追求效率的城市專業人士；Aviera Skye 則是為多代同堂家庭打造的空中樓中樓。這次在台灣推出的，是 Aviera Skye 的三房樓中樓。</p>' +
+      '<div class="grid g4 mt">' +
+        '<div class="card stat"><b>3.5 英畝</b><span>基地面積</span></div>' +
+        '<div class="card stat"><b>1,033 戶</b><span>兩棟合計</span></div>' +
+        '<div class="card stat"><b>57 層</b><span>Aviera Skye・439 戶・6 部電梯</span></div>' +
+        '<div class="card stat"><b>GreenRE 金級</b><span>Aviera Skye 綠建築認證</span></div>' +
+      "</div>" +
+      '<div class="grid g2 mt">' +
+        '<div class="card"><h3>Aviera Skye・樓中樓</h3><p>57 層，439 戶。954 – 1,625 平方呎的雙層樓中樓，D 系列與 E 系列，3 房設計，最多 4 個車位。</p></div>' +
+        '<div class="card"><h3>Aviera Flex・SOHO / Suites</h3><p>35 層，594 戶。260 – 807 平方呎的精巧單位，搭配共享辦公空間，鎖定都市專業族群。</p></div>' +
+      "</div>" +
+      '<div class="band mt-l"><div class="eyebrow">名稱由來</div><p style="margin:10px 0 0">Aviera 一字同時有「空氣、氛圍」與「勇敢、無畏」的意涵——象徵開闊與自由，也代表選擇大膽生活的人那份從容自信。</p></div>' +
+      disclaimerHTML() +
+    "</section>";
+  };
+
+  V.developer = function () {
+    var ms = [["1984", "Desa Kudalari", "Lorong Kuda, KL"], ["1988", "MiCasa All Suite Hotel", "Taman U-Thant, KL"], ["1989", "Desa Angkasa", "Taman U-Thant, KL"], ["1993", "Sri Murni", "Bukit Damansara, KL"], ["1999", "Sierramas Resort Homes", "Sungai Buloh, Selangor"], ["1999", "Hampshire Park", "Persiaran Hampshire, KL"], ["2006", "Sri Bukit Persekutuan", "Federal Hill, KL"], ["2009", "U-Thant Residence", "Taman U-Thant, KL"], ["2010", "Hampshire Place", "Jalan Mayang Sari, KL"], ["2013", "Seri Ampang Hilir", "Taman U-Thant, KL"], ["2016", "Three28 Tun Razak", "Jalan Tun Razak, KL"], ["2019", "Stonor 3", "Jalan Stonor, KL"]];
+    var aw = [["ASEAN Best Developer Award", "2025 / 2026"], ["The Edge Top Developer Award", "2025（第 16 度獲獎）"], ["The Star Developer Top-of-The-Chart Award", "2025"], ["Joint Development Award", "2023"], ["FIABCI Malaysia Award of Distinction", "2012 & 2002"]];
+    return '<section class="section view">' +
+      '<div class="eyebrow">The Developer</div>' +
+      "<h1>Tan &amp; Tan Developments Berhad</h1>" +
+      '<p class="lead">1971 年成立，是 IGB Berhad 集團旗下的房地產開發公司。IGB 集團的業務涵蓋商用不動產投資與管理、REIT 管理，並持有及營運 Mid Valley Megamall、The Gardens Mall 等商場與飯店——就在 Aviera 一站之遙。</p>' +
+      '<div class="grid g3 mt">' +
+        '<div class="card"><div class="tag aura">馬來西亞第一</div><h3 class="mt-s">Desa Kudalari</h3><p>馬來西亞第一個公寓（Condominium）建案，開啟國內高樓住宅時代。</p></div>' +
+        '<div class="card"><div class="tag aura">馬來西亞第一</div><h3 class="mt-s">MiCasa All Suite Hotel</h3><p>國內第一個結合服務式公寓與飯店設施的開發案。</p></div>' +
+        '<div class="card"><div class="tag aura">馬來西亞第一</div><h3 class="mt-s">Sierramas Resort Homes</h3><p>國內第一個封閉式門禁社區，安全、私密的居住環境。</p></div>' +
+      "</div>" +
+      '<h3 class="mt-l">五十年代表作</h3>' +
+      '<ul class="timeline mt-s">' + ms.map(function (m) { return "<li><b>" + m[0] + "</b><span>" + m[1] + "</span><small>" + m[2] + "</small></li>"; }).join("") + "</ul>" +
+      '<div class="grid g2 mt-l">' +
+        '<div><h3>獲獎紀錄</h3><table class="table mt-s"><tbody>' + aw.map(function (a) { return "<tr><td>" + a[0] + '</td><td class="num">' + a[1] + "</td></tr>"; }).join("") + "</tbody></table></div>" +
+        '<div><h3>專業團隊</h3><table class="table mt-s"><tbody>' +
+          "<tr><td>建築設計</td><td>Lateral Architects<br><span class=\"note\">吉隆坡、墨爾本、金邊三地工作室</span></td></tr>" +
+          "<tr><td>景觀設計</td><td>Hoda Design<br><span class=\"note\">2007 年成立的吉隆坡景觀事務所</span></td></tr>" +
+          "<tr><td>公共區域室內設計</td><td>U-Studio</td></tr>" +
+          "<tr><td>土木結構</td><td>SNA Consultant</td></tr>" +
+          "<tr><td>機電</td><td>LEC M&amp;E Consultant</td></tr>" +
+          "<tr><td>綠建築顧問</td><td>BSD Consultancy</td></tr>" +
+        "</tbody></table></div>" +
+      "</div>" +
+      '<div class="band mt-l"><div class="eyebrow">買賣合約簽約主體</div><p style="margin:10px 0 0">Corpool Holdings Sdn. Bhd.（198101010723）<br><span class="note">Level 32, The Gardens South Tower, Mid Valley City, Kuala Lumpur・開發商執照 31438/07-2031/0185(N)・廣告及銷售許可 31438-2/09-2029/0726(A)-(S)</span></p></div>' +
+      shortNote() + "</section>";
+  };
+
+  V.location = function () {
+    function list(items, max) {
+      return '<ul class="dist">' + items.map(function (i) { return "<li><span>" + i[0] + '</span><span class="km">' + i[1].toFixed(1) + ' km</span><span class="bar"><i style="width:' + Math.max(3, i[1] / max * 100) + '%"></i></span></li>'; }).join("") + "</ul>";
+    }
+    var shop = [["The Sphere", .3], ["KL Gateway Mall", .4], ["Nexus Bangsar South", .5], ["KL Eco City", 1.0], ["The Gardens Mall", 1.1], ["Mid Valley Megamall", 1.2], ["Bangsar Village", 1.8], ["NU Sentral", 3.1], ["The Exchange TRX", 6.4], ["Pavilion Kuala Lumpur", 6.4], ["Suria KLCC", 7.0]];
+    var med = [["Bangsar South Medical Clinic", .3], ["Pantai Hospital Kuala Lumpur", .7], ["Universiti Malaya Medical Centre", 1.6], ["Assunta Hospital", 3.3], ["Columbia Asia Hospital PJ", 3.3], ["KPJ Damansara Specialist", 5.1], ["Tung Shin Hospital", 5.4], ["Prince Court Medical Centre", 7.2], ["Gleneagles Hospital KL", 9.6]];
+    var edu = [["Universiti Malaya 馬來亞大學", 1.5], ["Stella Maris International School", 3.6], ["Alice Smith School", 4.1], ["HELP University", 4.2], ["Garden International School", 6.4], ["IMU University", 6.4], ["Taylor’s University", 7.8], ["Sunway University", 8.7], ["Monash University Malaysia", 9.1]];
+    return '<section class="section view">' +
+      '<div class="eyebrow">Perfectly Centred</div>' +
+      "<h1>孟沙南區 Bangsar South</h1>" +
+      '<p class="lead">吉隆坡西南的辦公＋住宅混合區，屬 MSC 多媒體超級走廊，聚集跨國企業區域總部、金融科技與共享服務中心。Menara TM、UOA Corporate Tower、The Vertical、KL Eco City 等辦公大樓都在步行或短程車距內，三座生活商場走路就到。</p>' +
+      '<div class="grid g4 mt">' +
+        '<div class="card stat"><b>緊鄰</b><span>Kerinchi LRT 站連接天橋就在基地旁</span></div>' +
+        '<div class="card stat"><b>7–10 分</b><span>車程到 Mid Valley</span></div>' +
+        '<div class="card stat"><b>約 15 分</b><span>車程到 KL Sentral</span></div>' +
+        '<div class="card stat"><b>約 18 分</b><span>車程到 KLCC</span></div>' +
+      "</div>" +
+      '<div class="band mt"><h3>交通</h3><p style="margin:8px 0 0">LRT Kelana Jaya 線（Kerinchi 站、Universiti 站約 750 公尺）、鄰近 Abdullah Hukum 站可轉乘 KTM 與 LRT；開車走 Federal Highway 進出市中心與巴生谷。</p><p class="note mt-s">說明：Aviera 與 Kerinchi 站之間沒有直接連通通道，LRT 連接天橋位於基地旁。車程為一般時段參考，尖峰時段 Federal Highway 較壅塞。</p></div>' +
+      '<div class="grid g3 mt-l">' +
+        "<div><h3>購物・生活</h3>" + list(shop, 10) + "</div>" +
+        "<div><h3>醫療</h3>" + list(med, 10) + "</div>" +
+        "<div><h3>教育</h3>" + list(edu, 10) + "</div>" +
+      "</div>" +
+      '<p class="note mt">距離為 Sales Kit 所列直線距離，僅供參考。</p>' +
+      shortNote() + "</section>";
+  };
+
+  var currentType = "D2";
+  V.residence = function () {
+    var keys = Object.keys(TYPES);
+    return '<section class="section view">' +
+      '<div class="eyebrow">A Landed Sanctuary Up High</div>' +
+      "<h1>天空中的透天厝</h1>" +
+      '<p class="lead">Aviera Skye 把雙層透天的格局帶進高樓：下層是客餐廳與廚房，上層是臥室與家庭空間；挑高客廳讓採光與空間感加倍，一家人有共處的地方，也各自有安靜的角落。</p>' +
+      '<div class="grid g4 mt">' +
+        '<div class="card stat"><b>約 3.3 m</b><span>樓板到樓板高度・無包樑處約 3.1 m</span></div>' +
+        '<div class="card stat"><b>D・E 系列</b><span>954 – 1,625 平方呎，共 11 種戶型</span></div>' +
+        '<div class="card stat"><b>最多 4 車位</b><span>E 系列 2–4 個獨立車位</span></div>' +
+        '<div class="card stat"><b>RM0.48</b><span>每平方呎每月管理費（含維修基金）</span></div>' +
+      "</div>" +
+      '<h3 class="mt-l">戶型圖</h3>' +
+      '<div class="chips mt-s" id="typeChips">' + keys.map(function (k) { return '<button class="chip" type="button" data-type="' + k + '" aria-pressed="' + (k === currentType) + '">' + k + "</button>"; }).join("") + "</div>" +
+      '<div class="planview mt" id="planView">' + planHTML(currentType) + "</div>" +
+      '<div class="grid g2 mt-l">' +
+        '<figure class="gallery" style="grid-template-columns:1fr;margin:0"><figure data-zoom="assets/img/living-e.jpg"><img loading="lazy" src="' + src("assets/img/living-e.jpg") + '" alt="E 戶型客餐廳效果圖"><figcaption>E 戶型・挑高客餐廳（效果圖）</figcaption></figure></figure>' +
+        '<figure class="gallery" style="grid-template-columns:1fr;margin:0"><figure data-zoom="assets/img/master-e.jpg"><img loading="lazy" src="' + src("assets/img/master-e.jpg") + '" alt="E 戶型主臥效果圖"><figcaption>E 戶型・主臥（效果圖）</figcaption></figure></figure>' +
+      "</div>" +
+      '<h3 class="mt-l">交屋配備</h3>' +
+      '<div class="grid g3 mt-s">' +
+        '<div class="card"><h3>冷氣</h3><p>D：下層客餐廳 2.0HP ×1、三間房各 1.0HP<br>E：下層客餐廳 2.5HP ×1、三間房各 1.0HP</p></div>' +
+        '<div class="card"><h3>廚房</h3><p>上下櫥櫃、檯面防濺板、抽油煙機與爐具、水槽、預留冰箱位，廚房龍頭附熱水。</p></div>' +
+        '<div class="card"><h3>衛浴</h3><p>每間浴室附儲熱式熱水器、淋浴拉門、面盆檯；主浴附雨淋花灑。預留免治沖洗水源。</p></div>' +
+        '<div class="card"><h3>地坪</h3><p>客餐廳、廚房 60×60 拋光石英磚；臥室石英磚或工程木地板；樓梯為工程木。</p></div>' +
+        '<div class="card"><h3>陽台</h3><p>D、E 系列陽台附水龍頭及插座；D4–D7、E3–E4 為私人露台。</p></div>' +
+        '<div class="card"><h3>安全與智慧</h3><p>三重保全、公共區域 CCTV、室內自動灑水、光纖插座、門鈴。可養寵物（依住戶規約）。</p></div>' +
+      "</div>" +
+      '<p class="note mt">品牌、型號與規格尚未最終確定，以開發商最終規格表為準。</p>' +
+      shortNote() + "</section>";
+  };
+  function planHTML(k) {
+    var t = TYPES[k];
+    var p = "assets/plans/" + k + ".webp";
+    return '<div class="planimg" data-zoom="' + p + '"><img src="' + src(p) + '" alt="' + k + ' 戶型平面圖"></div>' +
+      "<div><h2>Type " + k + '</h2><p class="muted" style="margin:4px 0 0">' + t.kind + "・雙層樓中樓</p>" +
+      '<ul class="spec mt">' +
+        "<li><span>建築面積</span><span>" + t.sqft.toLocaleString("en-US") + " 平方呎（約 " + (t.sqft / 35.58).toFixed(2) + " 坪）</span></li>" +
+        "<li><span>格局</span><span>" + t.rooms + "</span></li>" +
+        (t.lower ? "<li><span>上下層面積</span><span>" + t.lower + "・" + t.upper + "</span></li>" : "") +
+        "<li><span>陽台／露台</span><span>" + t.balcony + "</span></li>" +
+        "<li><span>車位</span><span>" + t.parking + "</span></li>" +
+        "<li><span>管理費（估）</span><span>約 " + rm2(Math.round(t.sqft * CFG.serviceChargePsf * 100) / 100) + " / 月</span></li>" +
+      "</ul>" +
+      '<p class="note mt-s">點圖可放大。坪數以 1 坪 ≈ 35.58 平方呎換算；合約面積以平方公尺為準。</p></div>';
+  }
+
+  V.facilities = function () {
+    var groups = [
+      ["社區交誼", "The Community Hub", "社區餐廳、社區廚房、多功能廳（約 3,491 呎，可設 2 座匹克球場或 15 桌圓桌）、BBQ 區、戶外露台、涼亭、戶外休憩區、中庭平台、訪客大廳"],
+      ["工作空間", "The Productivity Suite", "共享辦公室、自由座位區、咖啡吧、會議室、Podcast 錄音室"],
+      ["運動", "The Active Deck", "健身房（約 2,330 呎）、瑜珈室、慢跑步道"],
+      ["水岸休閒", "The Aquatic Retreat", "40 公尺長泳池、按摩池、池畔小屋、躺椅休憩區"],
+      ["親子", "The Family Zone", "兒童戲水池、兒童遊戲場、小小探險家花園、攀岩牆"],
+      ["綠意", "The Green Haven", "都市農園、靜心花園"]
+    ];
+    var pics = [["lobby-b.jpg", "Aviera Skye 大廳", "wide"], ["gym.jpg", "健身房"], ["yoga.jpg", "瑜珈室"], ["coworking.jpg", "共享辦公室"], ["games.jpg", "遊戲室（3A 樓）"], ["playground.jpg", "兒童遊戲場・攀岩牆", "wide"]];
+    return '<section class="section view">' +
+      '<div class="eyebrow">Facilities</div>' +
+      "<h1>27 項裙樓公設＋空中花園</h1>" +
+      '<p class="lead">6 樓裙樓整層規劃六大主題公設；Aviera Skye 頂樓 53A 樓另有空中花園：社區農園、空中草坪、露營區與空中 BBQ 休憩區。</p>' +
+      '<div class="gallery mt">' + pics.map(function (p) { var s = "assets/img/" + p[0]; return '<figure class="' + (p[2] || "") + '" data-zoom="' + s + '"><img loading="lazy" src="' + src(s) + '" alt="' + p[1] + ' 效果圖"><figcaption>' + p[1] + "</figcaption></figure>"; }).join("") + "</div>" +
+      '<div class="grid g3 mt-l">' + groups.map(function (g) { return '<div class="card"><div class="eyebrow">' + g[1] + "</div><h3 class=\"mt-s\">" + g[0] + "</h3><p>" + g[2] + "</p></div>"; }).join("") + "</div>" +
+      '<div class="grid g2 mt">' +
+        '<div class="band"><h3>53A 樓・空中花園</h3><p style="margin:8px 0 0">社區農園、空中草坪、露營區、空中 BBQ 休憩區。</p></div>' +
+        '<div class="band"><h3>3A 樓・遊戲室</h3><p style="margin:8px 0 0">約 1,583 平方呎，桌球、撞球、棋藝桌與遊戲機。</p></div>' +
+      "</div>" +
+      shortNote() + "</section>";
+  };
+
+  V.market = function () {
+    return '<section class="section view">' +
+      '<div class="eyebrow">Rental Market</div>' +
+      "<h1>企業租客撐起的租賃需求</h1>" +
+      '<p class="lead">孟沙南區的租屋需求主要來自區內的就業人口：跨國企業區域總部、金融科技、共享服務中心與醫療相關產業。這類租客多為外派人員與專業人士，租期普遍 1–3 年。</p>' +
+      '<h3 class="mt-l">區域租金行情參考（每月）</h3>' +
+      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>格局</th><th>面積</th><th class="num">月租區間</th></tr></thead><tbody>' +
+        '<tr><td>Studio／1 房</td><td>400 – 600 平方呎</td><td class="num">RM 2,000 – 3,500</td></tr>' +
+        '<tr><td>2 房</td><td>600 – 900 平方呎</td><td class="num">RM 3,500 – 5,500</td></tr>' +
+        '<tr><td>3 房以上</td><td>900 – 1,200 平方呎</td><td class="num">RM 5,500 – 8,000</td></tr>' +
+      "</tbody></table></div>" +
+      '<p class="note">資料整理自 PropertyGuru、Mudah.my 等公開掛牌資訊（2024–2025），為區域行情，不代表本案未來租金。</p>' +
+      '<div class="grid g3 mt-l">' +
+        '<div class="card"><h3>主力租客</h3><p>企業外派家庭偏好 2–3 房、全裝修、設施完善的物件，且續租意願高。</p></div>' +
+        '<div class="card"><h3>適合的持有方式</h3><p>以長期持有、穩定收租為主的配置型資產，而非短期轉手。</p></div>' +
+        '<div class="card"><h3>需要知道的風險</h3><p>Federal Highway 尖峰壅塞；區域租金漲幅有限；租客集中於企業與專業人士，受景氣與企業進駐影響。</p></div>' +
+      "</div>" +
+      '<div class="band mt-l"><p style="margin:0">本頁為市場資訊整理，不構成投資建議，亦不保證任何租金收益、投資報酬或資本增值。</p></div>' +
+      "</section>";
+  };
+
+  V.process = function () {
+    var total = 0;
+    return '<section class="section view">' +
+      '<div class="eyebrow">For Overseas Buyers</div>' +
+      "<h1>台灣買家購屋流程</h1>" +
+      '<p class="lead">外國人可在吉隆坡購買本案。買賣合約可透過電子簽約遠端完成，不必專程飛到馬來西亞簽約。</p>' +
+      '<ol class="steps mt">' +
+        "<li><div><h3>選房・下訂</h3><p>選定單位後支付訂金 " + rm(CFG.bookingFee) + "，並提供護照等購屋人資料。訂金退款依訂購文件所列條件辦理。</p></div></li>" +
+        "<li><div><h3>簽署買賣合約（SPA）</h3><p>透過 iDsaya 電子簽約平台遠端簽署，請先以訂購時登記的 Email 註冊 iDsaya，並記住 6 位數 PIN。簽約時支付合約價 10%（扣除訂金與折扣）。</p></div></li>" +
+        "<li><div><h3>外國人購屋核准</h3><p>由律師代為向主管機關申請外國人購屋核准。吉隆坡外國人購屋門檻為合約價 RM100 萬以上（以最新法規及律師確認為準）。</p></div></li>" +
+        "<li><div><h3>工程期分期付款</h3><p>其餘 90% 依工程進度分期支付；也可洽配合銀行申請貸款，外國買家貸款成數依銀行審核。</p></div></li>" +
+        "<li><div><h3>交屋（VP）</h3><p>預計 2031 年 5 月交屋，交屋後享 24 個月瑕疵保固（DLP）。</p></div></li>" +
+        "<li><div><h3>產權轉讓（MOT）</h3><p>交屋後辦理產權轉讓並繳納印花稅，取得永久地契分層地契。</p></div></li>" +
+      "</ol>" +
+      '<h3 class="mt-l">工程進度付款表（預估）</h3>' +
+      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>階段</th><th>項目</th><th class="num">比例</th><th class="num">累計</th><th>預估時間</th></tr></thead><tbody>' +
+        SCHED.map(function (s) { total += s[2]; return "<tr><td>" + s[0] + "</td><td>" + s[1] + '</td><td class="num">' + s[2] + '%</td><td class="num">' + total + "%</td><td>" + s[3] + "</td></tr>"; }).join("") +
+      "</tbody></table></div>" +
+      '<p class="note">時程僅供參考，實際依工程進度而定。</p>' +
+      '<h3 class="mt-l">購屋相關費用（現金購屋，估算）</h3>' +
+      '<div class="table-wrap"><table class="table mt-s"><tbody>' +
+        '<tr><td>買賣合約代墊費用</td><td class="num">' + rm(CFG.spaDisbursement) + "</td></tr>" +
+        '<tr><td>外國買家購屋核准相關費用</td><td class="num">約 ' + rm2(CFG.foreignConsentFee) + "</td></tr>" +
+        '<tr><td>產權轉讓印花稅（外國買家）</td><td class="num">約合約價 ' + Math.round(CFG.motRate * 100) + "%</td></tr>" +
+        '<tr><td>管理費＋維修基金</td><td class="num">RM ' + CFG.serviceChargePsf + " / 平方呎 / 月</td></tr>" +
+      "</tbody></table></div>" +
+      '<p class="note">費用以開發商與律師最終確認為準；貸款購屋另有貸款相關費用。</p>' +
+      '<div class="band mt-l"><h3>第二家園（MM2H）</h3><p style="margin:8px 0 0">說明會同場介紹馬來西亞第二家園計畫。申請條件、定存與居住天數要求，以馬來西亞政府最新公告為準。</p></div>' +
+      "</section>";
+  };
+
+  V.faq = function () {
+    var qa = [
+      ["產權是永久的嗎？", "是。Aviera 為永久地契（Freehold），以分層地契（Strata Title）登記。"],
+      ["什麼時候完工交屋？", "自買賣合約簽署日起 54 個月，預計 2031 年 5 月交屋。"],
+      ["交屋後有保固嗎？", "有 24 個月瑕疵保固期（Defect Liability Period）。"],
+      ["管理費多少？", "預估每平方呎每月 RM0.48，已含維修基金。以 954 平方呎的 D 戶型為例，約 RM458 / 月。"],
+      ["可以養寵物嗎？", "可以，依住戶規約及相關限制。"],
+      ["跟 Kerinchi 捷運站有直接連通嗎？", "沒有直接連通通道。Kerinchi 站的連接天橋就在基地旁，Universiti 站約 750 公尺。"],
+      ["樓中樓可以自己加樓板嗎？", "不行。加設樓板會偏離核准的建築圖。"],
+      ["可以改格局嗎？", "D、E 系列的非結構牆可在管理處核准後調整；任何單位都不得拆改戶與戶之間的分戶牆。"],
+      ["室內高度多少？", "樓板到樓板約 3.3 公尺；無包樑處約 3.1 公尺，包樑處約 2.7 公尺；D 系列浴室約 2.4 公尺。"],
+      ["有幾個車位？可以加買嗎？", "D 系列為 1 個縱列車位或 2–3 個獨立車位，E 系列 2–4 個獨立車位，依單位配置。不開放加購車位。"],
+      ["有電動車充電嗎？", "地面層 Tower B 大廳前設有 10 個 AC 充電車位；個人車位無法安裝充電樁。"],
+      ["電費是商用還是住宅費率？", "B、C、D、E 戶型在交屋後可申請轉為住宅電費（與商用費率約差 40–50%）。E 系列為三相電。"],
+      ["有防震設計嗎？", "結構依馬來西亞建築法規與核准的工程標準設計，並非專門的防震設計。"],
+      ["衛浴與熱水器是什麼品牌？", "尚未最終確定，預計為 TOTO、Hansgrohe 或同等級品牌，以最終規格表為準。"],
+      ["水電怎麼繳？", "自來水由 Air Selangor 供應，D、E 系列各戶直接計費；污水由 IWK 管理。"],
+      ["有綠建築認證嗎？", "Aviera Skye 目標 GreenRE 金級（Aviera Flex 為銀級），並設有雨水回收系統用於景觀澆灌。"],
+      ["停車場高度多少？", "車道淨高至少 2.2 公尺，車位處至少 2.1 公尺，高於吉隆坡市政局 2.0 公尺的最低要求。"],
+      ["泳池有多大？", "約 40 公尺長、7.5 公尺寬，位於 6 樓裙樓。"]
+    ];
+    return '<section class="section view">' +
+      '<div class="eyebrow">FAQ</div><h1>常見問題</h1>' +
+      '<div class="mt">' + qa.map(function (x) { return '<details class="faq"><summary>' + x[0] + "</summary><div>" + x[1] + "</div></details>"; }).join("") + "</div>" +
+      '<p class="note mt">整理自開發商 FAQ（2026/10/20 版），以開發商最終確認為準。</p>' +
+      "</section>";
+  };
+
+  V.contact = function () {
+    return '<section class="section view">' +
+      '<div class="eyebrow">Taiwan Seminar</div><h1>台灣首發說明會</h1>' +
+      '<div class="grid g2 mt">' + CFG.events.map(function (e) { return '<div class="card stat"><b>' + e.city + "</b><span>" + e.date + "</span></div>"; }).join("") + "</div>" +
+      '<h3 class="mt-l">聯絡我們</h3>' +
+      '<div class="grid g2 mt-s">' + CFG.contacts.map(function (c) { return '<div class="card"><h3>' + esc(c.name) + '</h3><p>' + esc(c.role) + "<br>LINE：" + esc(c.line) + "<br>電話：" + esc(c.phone) + "</p></div>"; }).join("") + "</div>" +
+      '<div class="band mt"><p style="margin:0">官方網站 <b>www.aviera.com.my</b></p></div>' +
+      disclaimerHTML() + "</section>";
+  };
+
+  /* ---------- Star Buy (team) ---------- */
+  var filt = { series: "all", facing: "all", zone: "all", sort: "price" };
+  V.starbuy = function () {
+    if (!unlocked) {
+      return '<section class="section view"><div class="lockbox">' +
+        '<div class="eyebrow">Team Only</div><h2>業務專區</h2>' +
+        '<p class="muted">Star Buy 價格與試算僅供業務一對一說明使用，請輸入密碼。</p>' +
+        '<form id="pinForm"><div class="pin"><input id="pinInput" type="password" inputmode="numeric" autocomplete="off" aria-label="密碼"></div>' +
+        '<button class="btn" type="submit">進入</button><p class="note" id="pinMsg" role="status"></p></form>' +
+        "</div></section>";
+    }
+    var D = UNITS.filter(function (u) { return u.type[0] === "D"; }), E = UNITS.filter(function (u) { return u.type[0] === "E"; });
+    var minD = Math.min.apply(null, D.map(function (u) { return u.price; })), minE = Math.min.apply(null, E.map(function (u) { return u.price; }));
+    var avail = UNITS.filter(function (u) { return (statuses[u.u] || "open") === "open"; }).length;
+    function chip(group, val, label) { return '<button class="chip" type="button" data-f="' + group + '" data-v="' + val + '" aria-pressed="' + (filt[group] === val) + '">' + label + "</button>"; }
+    return '<section class="section view">' +
+      '<div class="eyebrow">Taiwan Star Buy</div><h1>40 間精選單位</h1>' +
+      '<p class="lead" style="font-size:16px">售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣即為淨價；台幣以 RM1＝NTD' + fx + ' 參考換算。點單位看戶型與完整試算。</p>' +
+      '<div class="summary">' +
+        '<div class="card stat"><b>' + avail + " / 40</b><span>目前可售</span></div>" +
+        '<div class="card stat"><b>' + D.length + ' 間</b><span>D 系列・26.8–32.8 坪</span></div>' +
+        '<div class="card stat"><b>' + E.length + ' 間</b><span>E 系列・37.6–45.7 坪</span></div>' +
+        '<div class="card stat"><b>' + (minD * (1 - CFG.discount) * fx / 10000).toFixed(0) + ' 萬</b><span>D 系列淨價起（新台幣）</span></div>' +
+      "</div>" +
+      '<div class="toolbar">' +
+        '<div class="chips"><span class="label">系列</span>' + chip("series", "all", "全部") + chip("series", "D", "D 系列") + chip("series", "E", "E 系列") + "</div>" +
+        '<div class="chips"><span class="label">景觀</span>' + chip("facing", "all", "全部") + chip("facing", "公設", "公設景觀") + chip("facing", "城市", "城市景觀") + chip("facing", "孟沙", "孟沙南區") + "</div>" +
+        '<div class="chips"><span class="label">樓層</span>' + chip("zone", "all", "全部") + chip("zone", "low", "6–18 樓") + chip("zone", "high", "40–52 樓") + "</div>" +
+        '<div class="chips"><span class="label">排序</span>' + chip("sort", "price", "價格") + chip("sort", "floor", "樓層") + "</div>" +
+      "</div>" +
+      '<div class="units" id="units">' + unitCards() + "</div>" +
+      '<div class="toolbar mt-l">' +
+        '<label class="field">匯率 RM1＝NTD <input id="fxInput" type="number" step="0.01" min="1" value="' + fx + '"></label>' +
+        '<button class="btn small ghost" type="button" id="resetStatus">清除所有保留／已售標記</button>' +
+        '<button class="btn small ghost" type="button" id="themeBtn">切換深色／淺色</button>' +
+        '<button class="btn small" type="button" id="lockBtn">鎖定業務專區</button>' +
+      "</div>" +
+      '<p class="note mt-s">保留／已售標記只存在這台 iPad 的瀏覽器裡，不會同步到其他裝置。單位卡右下角橘點為內部備註：此單位在原始名單標示 BUMI，請先向開發商確認是否開放外國人購買。</p>' +
+      "</section>";
+  };
+  function unitCards() {
+    var list = UNITS.filter(function (u) {
+      if (filt.series !== "all" && u.type[0] !== filt.series) return false;
+      if (filt.facing !== "all" && u.facing.indexOf(filt.facing) < 0) return false;
+      var f = floorOf(u.u);
+      if (filt.zone === "low" && f > 18) return false;
+      if (filt.zone === "high" && f < 40) return false;
+      return true;
+    }).slice().sort(function (a, b) { return filt.sort === "price" ? a.price - b.price || floorOf(a.u) - floorOf(b.u) : floorOf(a.u) - floorOf(b.u) || a.price - b.price; });
+    if (!list.length) return '<p class="muted">沒有符合條件的單位。</p>';
+    return list.map(function (u) {
+      var c = calc(u), st = statuses[u.u] || "open";
+      return '<button class="unit" type="button" data-unit="' + u.u + '" data-status="' + st + '">' +
+        '<div class="no">' + u.u + "</div>" +
+        '<div class="meta">' + u.type + "・" + u.ping + " 坪・" + u.facing + "</div>" +
+        '<div class="price"><s>' + rm(u.price) + "</s><b>" + rm(c.N) + '</b><span class="ntd">' + wan(c.N) + "</span></div>" +
+        (st !== "open" ? '<span class="status">' + (st === "hold" ? "保留" : "已售") + "</span>" : "") +
+        (u.bumi ? '<span class="flag" title="內部備註：需確認是否開放外國人購買"></span>' : "") +
+        "</button>";
+    }).join("");
+  }
+  function unitSheet(id) {
+    var u = UNITS.filter(function (x) { return x.u === id; })[0]; if (!u) return;
+    var c = calc(u), t = TYPES[u.type] || {}, st = statuses[u.u] || "open";
+    var p = "assets/plans/" + u.type + ".webp";
+    function row(label, val, cls) { return "<tr" + (cls ? ' class="' + cls + '"' : "") + "><td>" + label + '</td><td class="num">' + (val < 0 ? "– " + rm(-val) : rm(val)) + '</td><td class="num">' + (val < 0 ? "– " + ntd(-val) : ntd(val)) + "</td></tr>"; }
+    openSheet(
+      '<div class="eyebrow" id="sheetTitle">Star Buy・' + u.type + "</div>" +
+      '<h1 style="color:var(--aura)">' + u.u + "</h1>" +
+      '<p class="muted" style="margin:4px 0 0">' + u.type + "（" + (t.kind || "") + "）・" + u.sqft.toLocaleString("en-US") + " 平方呎（約 " + u.ping + " 坪）・" + u.facing + "・" + floorOf(u.u) + " 樓</p>" +
+      '<div class="status-row mt">' +
+        ["open:可售", "hold:保留", "sold:已售"].map(function (s) { var k = s.split(":"); return '<button class="chip" type="button" data-setstatus="' + k[0] + '" data-for="' + u.u + '" aria-pressed="' + (st === k[0]) + '">' + k[1] + "</button>"; }).join("") +
+      "</div>" +
+      (u.bumi ? '<p class="note" style="color:var(--warn)">內部備註：原始名單標示 BUMI，請先向開發商確認此單位是否開放外國人購買。</p>' : "") +
+      '<div class="planview mt">' +
+        '<div class="planimg" data-zoom="' + p + '"><img src="' + src(p) + '" alt="' + u.type + ' 戶型平面圖"></div>' +
+        "<div>" +
+          "<h3>現金購屋試算</h3>" +
+          '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>項目</th><th class="num">馬幣</th><th class="num">台幣</th></tr></thead><tbody>' +
+            row("買賣合約價", c.P) +
+            row("Star Buy 折扣 " + Math.round(CFG.discount * 100) + "%", -c.D) +
+            row("優惠後房價", c.N, "total") +
+          "</tbody></table></div>" +
+          '<h3 class="mt">付款安排</h3>' +
+          '<div class="table-wrap"><table class="table mt-s"><tbody>' +
+            row("① 訂金", c.dep) +
+            row("② 簽約金（10% − 折扣 − 訂金）", c.sign) +
+            row("③ 工程進度款（90%）", c.prog) +
+          "</tbody></table></div>" +
+          '<h3 class="mt">購屋相關費用（估）</h3>' +
+          '<div class="table-wrap"><table class="table mt-s"><tbody>' +
+            row("買賣合約代墊費用", CFG.spaDisbursement) +
+            row("外國買家購屋核准相關費用", CFG.foreignConsentFee) +
+            row("產權轉讓印花稅（合約價 " + Math.round(CFG.motRate * 100) + "%）", c.mot) +
+            row("房價＋費用合計", c.total, "total") +
+          "</tbody></table></div>" +
+          '<ul class="spec mt"><li><span>管理費＋維修基金</span><span>約 ' + rm2(Math.round(c.mgmt * 100) / 100) + " / 月</span></li><li><span>車位</span><span>" + (t.parking || "依車位配置表") + "</span></li></ul>" +
+          '<p class="note mt-s">試算假設訂金已付、' + Math.round(CFG.discount * 100) + "% 折扣於簽約時全額抵扣。台幣按 RM1＝NTD" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。價格、折扣、付款安排及費用以開發商與律師最終確認為準。</p>" +
+        "</div>" +
+      "</div>"
+    );
+  }
+
+  /* ---------- overlay ---------- */
+  var lastFocus = null;
+  function openSheet(html, full) {
+    lastFocus = document.activeElement;
+    var sh = $(".sheet");
+    sh.classList.toggle("full", !!full);
+    $("#sheetBody").innerHTML = html;
+    $("#overlay").hidden = false;
+    document.body.style.overflow = "hidden";
+    $("#sheetClose").focus();
+  }
+  function closeSheet() {
+    $("#overlay").hidden = true;
+    document.body.style.overflow = "";
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+  function zoom(path) { openSheet('<img src="' + src(path) + '" alt="放大圖">', true); }
+
+  /* ---------- router ---------- */
+  function route() {
+    var id = (location.hash || "#home").slice(1);
+    if (!V[id]) id = "home";
+    renderNav(id);
+    var main = $("#view");
+    main.innerHTML = '<div class="view">' + V[id]() + "</div>";
+    window.scrollTo(0, 0);
+    main.focus({ preventScroll: true });
+  }
+
+  function refreshUnits() { var el = $("#units"); if (el) el.innerHTML = unitCards(); }
+
+  document.addEventListener("click", function (e) {
+    var t = e.target;
+    var z = t.closest("[data-zoom]"); if (z && !t.closest(".sheet.full")) { e.preventDefault(); zoom(z.getAttribute("data-zoom")); return; }
+    var ty = t.closest("[data-type]");
+    if (ty) { currentType = ty.getAttribute("data-type"); $$("#typeChips .chip").forEach(function (b) { b.setAttribute("aria-pressed", b === ty); }); $("#planView").innerHTML = planHTML(currentType); return; }
+    var f = t.closest("[data-f]");
+    if (f) { var g = f.getAttribute("data-f"); filt[g] = f.getAttribute("data-v"); $$('[data-f="' + g + '"]').forEach(function (b) { b.setAttribute("aria-pressed", b === f); }); refreshUnits(); return; }
+    var un = t.closest("[data-unit]"); if (un) { unitSheet(un.getAttribute("data-unit")); return; }
+    var ss = t.closest("[data-setstatus]");
+    if (ss) {
+      var id = ss.getAttribute("data-for"), v = ss.getAttribute("data-setstatus");
+      if (v === "open") delete statuses[id]; else statuses[id] = v;
+      save("aviera_status", statuses);
+      $$("[data-setstatus]").forEach(function (b) { b.setAttribute("aria-pressed", b === ss); });
+      refreshUnits(); return;
+    }
+    if (t.closest("#sheetClose")) { closeSheet(); return; }
+    if (t.id === "overlay" || t.closest(".sheet.full")) { closeSheet(); return; }
+    if (t.closest("#openDisclaimer")) { openSheet('<div class="eyebrow" id="sheetTitle">Disclaimer</div><h2>免責聲明</h2>' + disclaimerHTML()); return; }
+    if (t.closest("#resetStatus")) { if (confirm("清除這台 iPad 上所有保留／已售標記？")) { statuses = {}; save("aviera_status", statuses); route(); } return; }
+    if (t.closest("#lockBtn")) { unlocked = false; try { sessionStorage.removeItem("aviera_unlocked"); } catch (er) {} location.hash = "#home"; return; }
+    if (t.closest("#themeBtn")) {
+      var root = document.documentElement, cur = root.getAttribute("data-theme");
+      var dark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
+      root.setAttribute("data-theme", dark ? "light" : "dark");
+      settings.theme = root.getAttribute("data-theme"); save("aviera_settings", settings); return;
+    }
+  });
+  document.addEventListener("submit", function (e) {
+    if (e.target.id !== "pinForm") return;
+    e.preventDefault();
+    if ($("#pinInput").value === String(CFG.teamPin)) {
+      unlocked = true; try { sessionStorage.setItem("aviera_unlocked", "1"); } catch (er) {}
+      route();
+    } else { $("#pinMsg").textContent = "密碼不正確"; $("#pinInput").value = ""; }
+  });
+  document.addEventListener("change", function (e) {
+    if (e.target.id !== "fxInput") return;
+    var v = parseFloat(e.target.value);
+    if (v > 0) { fx = v; settings.fx = v; save("aviera_settings", settings); route(); }
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#overlay").hidden) closeSheet(); });
+
+  if (settings.theme === "light" || settings.theme === "dark") document.documentElement.setAttribute("data-theme", settings.theme);
+  window.addEventListener("hashchange", route);
+  route();
+})();

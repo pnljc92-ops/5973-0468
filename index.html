@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="AVIERA">
+<meta name="theme-color" content="#7A2620">
+<title>AVIERA 台灣說明會</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gilda+Display&family=Outfit:wght@300;400;500;600&family=Noto+Serif+TC:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="app">
+  <nav class="rail" aria-label="章節">
+    <a class="brand" href="#home" aria-label="AVIERA 首頁">
+      <span class="brand-word">AVIERA</span>
+      <span class="brand-sub">BANGSAR SOUTH</span>
+    </a>
+    <ul class="nav" id="nav"></ul>
+    <button class="rail-foot" id="openDisclaimer" type="button">免責聲明</button>
+  </nav>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<div class="overlay" id="overlay" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <button class="sheet-close" id="sheetClose" type="button" aria-label="關閉">×</button>
+    <div id="sheetBody"></div>
+  </div>
+</div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
