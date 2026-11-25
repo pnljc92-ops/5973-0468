@@ -34,7 +34,9 @@ window.AVIERA_CONFIG = {
   //   { title: "Skye E 戶型樣品屋", type: "E1", kind: "link", url: "https://…" },
   //   { title: "6 樓泳池", kind: "pano", src: "assets/vr/pool.jpg" },
   // 沒有填任何項目時，客戶看不到這個章節（只有業務專區解鎖後會看到設定提示）。
-  vrTours: [],
+  vrTours: [
+    { title: "Aviera 360° VR 導覽", kind: "link", url: "https://360vr.my/aviera/", thumb: "assets/img/living-e.jpg" }
+  ],
   // 說明會場次
   events: [
     { date: "2026/12/5（六）", city: "台中" },

@@ -411,7 +411,9 @@ window.AVIERA_CONFIG = {
   //   { title: "Skye E 戶型樣品屋", type: "E1", kind: "link", url: "https://…" },
   //   { title: "6 樓泳池", kind: "pano", src: "assets/vr/pool.jpg" },
   // 沒有填任何項目時，客戶看不到這個章節（只有業務專區解鎖後會看到設定提示）。
-  vrTours: [],
+  vrTours: [
+    { title: "Aviera 360° VR 導覽", kind: "link", url: "https://360vr.my/aviera/", thumb: "assets/img/living-e.jpg" }
+  ],
   // 說明會場次
   events: [
     { date: "2026/12/5（六）", city: "台中" },
@@ -589,7 +591,7 @@ window.AVIERA_SCHEDULE = [
           '<div class="fact"><b>3 房樓中樓</b><span>雙層挑高・Aviera Skye 57 層</span></div>' +
           '<div class="fact"><b>2031 年</b><span>預計交屋（SPA 後 54 個月）</span></div>' +
         "</div>" +
-        '<div class="cta-row"><a class="btn" href="#residence">看戶型</a><a class="btn ghost" href="#location">看地段</a></div>' +
+        '<div class="cta-row"><a class="btn" href="#residence">看戶型</a>' + ((CFG.vrTours || []).length ? '<a class="btn ghost" href="#vr">360° VR</a>' : "") + '<a class="btn ghost" href="#location">看地段</a></div>' +
       "</div>" +
       '<div class="hero-photo"><img src="' + src("assets/img/living-e.jpg") + '" alt="Aviera Skye E 戶型挑高客餐廳效果圖"><span class="cap">E 戶型客餐廳・效果圖</span></div>' +
     "</section>" +

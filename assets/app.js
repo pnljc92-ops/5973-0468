@@ -85,7 +85,7 @@
           '<div class="fact"><b>3 房樓中樓</b><span>雙層挑高・Aviera Skye 57 層</span></div>' +
           '<div class="fact"><b>2031 年</b><span>預計交屋（SPA 後 54 個月）</span></div>' +
         "</div>" +
-        '<div class="cta-row"><a class="btn" href="#residence">看戶型</a><a class="btn ghost" href="#location">看地段</a></div>' +
+        '<div class="cta-row"><a class="btn" href="#residence">看戶型</a>' + ((CFG.vrTours || []).length ? '<a class="btn ghost" href="#vr">360° VR</a>' : "") + '<a class="btn ghost" href="#location">看地段</a></div>' +
       "</div>" +
       '<div class="hero-photo"><img src="' + src("assets/img/living-e.jpg") + '" alt="Aviera Skye E 戶型挑高客餐廳效果圖"><span class="cap">E 戶型客餐廳・效果圖</span></div>' +
     "</section>" +
