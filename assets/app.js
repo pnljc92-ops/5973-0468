@@ -85,7 +85,7 @@
           '<div class="fact"><b>3 房樓中樓</b><span>雙層挑高・Aviera Skye 57 層</span></div>' +
           '<div class="fact"><b>2031 年</b><span>預計交屋（SPA 後 54 個月）</span></div>' +
         "</div>" +
-        '<div class="cta-row"><a class="btn" href="#residence">看戶型</a>' + ((CFG.vrTours || []).length ? '<a class="btn ghost" href="#vr">360° VR</a>' : "") + '<a class="btn ghost" href="#location">看地段</a></div>' +
+        '<div class="cta-row"><a class="btn" href="#residence">看戶型</a>' + ((CFG.vrTours || []).length ? vrButton("btn ghost", "360° VR") : "") + '<a class="btn ghost" href="#location">看地段</a></div>' +
       "</div>" +
       '<div class="hero-photo"><img src="' + src("assets/img/living-e.jpg") + '" alt="Aviera Skye E 戶型挑高客餐廳效果圖"><span class="cap">E 戶型客餐廳・效果圖</span></div>' +
     "</section>" +
@@ -177,7 +177,7 @@
         '<div class="card stat"><b>最多 4 車位</b><span>E 系列 2–4 個獨立車位</span></div>' +
         '<div class="card stat"><b>RM0.48</b><span>每平方呎每月管理費（含維修基金）</span></div>' +
       "</div>" +
-      ((CFG.vrTours || []).length ? '<div class="cta-row"><a class="btn" href="#vr">360° VR 看房</a></div>' : "") +
+      ((CFG.vrTours || []).length ? '<div class="cta-row">' + vrButton("btn", "360° VR 看房") + '</div>' : "") +
       '<h3 class="mt-l">戶型圖</h3>' +
       '<div class="chips mt-s" id="typeChips">' + keys.map(function (k) { return '<button class="chip" type="button" data-type="' + k + '" aria-pressed="' + (k === currentType) + '">' + k + "</button>"; }).join("") + "</div>" +
       '<div class="planview mt" id="planView">' + planHTML(currentType) + "</div>" +
@@ -327,6 +327,11 @@
   };
 
   /* ---------- 360° VR ---------- */
+  function vrButton(cls, label) {
+    var tours = CFG.vrTours || [];
+    if (tours.length === 1 && tours[0].kind !== "pano") return '<a class="' + cls + '" href="' + esc(tours[0].url) + '" target="_blank" rel="noopener">' + label + "</a>";
+    return '<a class="' + cls + '" href="#vr">' + label + "</a>";
+  }
   V.vr = function () {
     var tours = CFG.vrTours || [];
     var body;
@@ -335,9 +340,11 @@
     } else {
       body = '<div class="grid g3 mt">' + tours.map(function (t, i) {
         var thumb = t.thumb ? '<img loading="lazy" src="' + src(t.thumb) + '" alt="">' : '<span class="vr-badge">360°</span>';
-        return '<button class="vr-card" type="button" data-vr="' + i + '">' +
-          '<span class="vr-thumb">' + thumb + "</span>" +
-          '<span class="vr-meta"><b>' + esc(t.title) + "</b><small>" + (t.type ? "Type " + esc(t.type) + "・" : "") + (t.kind === "pano" ? "360° 全景・可離線" : "VR 導覽・需網路") + "</small></span></button>";
+        var inner = '<span class="vr-thumb">' + thumb + "</span>" +
+          '<span class="vr-meta"><b>' + esc(t.title) + "</b><small>" + (t.type ? "Type " + esc(t.type) + "・" : "") + (t.kind === "pano" ? "360° 全景・可離線" : "VR 導覽・點擊後以新頁面開啟（需網路）") + "</small></span>";
+        // external tours open as their own page: many VR hosts refuse to be embedded, and previews block iframes
+        if (t.kind !== "pano") return '<a class="vr-card" href="' + esc(t.url) + '" target="_blank" rel="noopener">' + inner + "</a>";
+        return '<button class="vr-card" type="button" data-vr="' + i + '">' + inner + "</button>";
       }).join("") + "</div>";
     }
     return '<section class="section view">' +
