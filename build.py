@@ -36,6 +36,10 @@ def main() -> None:
     html = re.sub(r'<script src="assets/data.js"></script>\s*<script src="assets/app.js"></script>', lambda m: bundle, html)
     OUT.parent.mkdir(exist_ok=True)
     OUT.write_text(html, encoding="utf-8")
+    # ready-to-upload copy: a folder whose page is named index.html (Netlify Drop, GitHub Pages, any web host)
+    site = ROOT / "dist" / "aviera-site"
+    site.mkdir(exist_ok=True)
+    (site / "index.html").write_text(html, encoding="utf-8")
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1024 / 1024:.1f} MB, {len(images)} images)")
 
 
