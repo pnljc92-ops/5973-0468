@@ -20,13 +20,15 @@ def main() -> None:
     app_js = (ROOT / "assets/app.js").read_text(encoding="utf-8")
 
     images = {}
-    for folder in ("assets/img", "assets/plans", "assets/vr"):
+    for folder in ("assets/img", "assets/plans", "assets/vr", "assets/logo"):
         if not (ROOT / folder).is_dir():
             continue
         for p in sorted((ROOT / folder).iterdir()):
-            if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
+            if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp", ".svg") and p.name != "apple-touch-icon.png":
                 images[f"{folder}/{p.name}"] = data_uri(p)
 
+    for path, uri in images.items():
+        html = html.replace(f'src="{path}"', f'src="{uri}"')
     html = html.replace('<link rel="stylesheet" href="assets/style.css">', f"<style>\n{css}\n</style>")
     bundle = (
         f"<script>\n{data_js}\n</script>\n"
@@ -40,6 +42,9 @@ def main() -> None:
     site = ROOT / "dist" / "aviera-site"
     site.mkdir(exist_ok=True)
     (site / "index.html").write_text(html, encoding="utf-8")
+    icon = ROOT / "assets/logo/apple-touch-icon.png"
+    if icon.exists():
+        (site / "apple-touch-icon.png").write_bytes(icon.read_bytes())
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1024 / 1024:.1f} MB, {len(images)} images)")
 
 

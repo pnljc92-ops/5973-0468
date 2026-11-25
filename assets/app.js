@@ -49,6 +49,7 @@
   ];
 
   function renderNav(active) {
+    var bl = $(".brand-logo"); if (bl && IMG["assets/logo/aviera-bangsar-south-cream.svg"]) bl.src = IMG["assets/logo/aviera-bangsar-south-cream.svg"];
     var n = 0;
     $("#nav").innerHTML = ROUTES.map(function (r) {
       if (r.sep) return '<li class="sep" aria-hidden="true"></li>';
@@ -75,8 +76,8 @@
   V.home = function () {
     return '<section class="hero">' +
       '<div class="hero-panel">' +
-        '<div class="hero-word">AVIERA</div>' +
-        '<div class="hero-tag">SKYE ・ BANGSAR SOUTH</div>' +
+        '<h1 class="hero-logo"><img class="logo-on-light" src="' + src("assets/logo/aviera-skye-red.svg") + '" alt="AVIERA Skye" width="436" height="139">' +
+          '<img class="logo-on-dark" src="' + src("assets/logo/aviera-skye-cream.svg") + '" alt="" aria-hidden="true" width="436" height="139"></h1>' +
         '<div class="hero-title">吉隆坡・孟沙南區<br>永久地契三房樓中樓</div>' +
         '<p class="lead" style="font-size:17px">把兩層透天的生活格局搬上高空。上層靜、下層動，挑高客廳迎進整片天光，一家人的日常與城市只隔一座輕軌天橋。</p>' +
         '<div class="facts">' +
