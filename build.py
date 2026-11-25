@@ -41,6 +41,13 @@ def main() -> None:
     # ready-to-upload copy: a folder whose page is named index.html (Netlify Drop, GitHub Pages, any web host)
     site = ROOT / "dist" / "aviera-site"
     site.mkdir(exist_ok=True)
+    vids = ROOT / "videos"
+    if vids.is_dir():
+        import shutil
+        (site / "videos").mkdir(exist_ok=True)
+        for v in vids.iterdir():
+            if v.suffix.lower() in (".mp4", ".m4v", ".mov", ".webm"):
+                shutil.copy2(v, site / "videos" / v.name)
     (site / "index.html").write_text(html, encoding="utf-8")
     icon = ROOT / "assets/logo/apple-touch-icon.png"
     if icon.exists():

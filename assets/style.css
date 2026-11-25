@@ -546,3 +546,11 @@ h1 { letter-spacing: .01em; }
   .wipe { display: none !important; }
   .split .ch { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
+
+/* ---------- video ---------- */
+.video-card .play { position: absolute; width: 64px; height: 64px; border-radius: 50%; background: rgba(18,11,10,.55); border: 1px solid rgba(255,239,207,.7); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.video-card .play::after { content: ""; position: absolute; left: 26px; top: 20px; border-left: 18px solid var(--cream); border-top: 12px solid transparent; border-bottom: 12px solid transparent; }
+.video-card .vr-thumb { display: grid; place-items: center; }
+.video-card .vr-thumb img { position: absolute; inset: 0; }
+.video-stage video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
+.video-stage.vertical video { max-width: min(100%, calc(100dvh * 9 / 16)); margin: 0 auto; }

@@ -33,6 +33,27 @@ vrTours: [
 - VR 網址若被對方網站禁止內嵌（畫面空白），按「新分頁開啟」即可。
 - `vrTours` 是空的時候，客戶看不到這個章節；業務專區解鎖後會看到設定提示。
 
+## 影片導覽
+
+影片不會內嵌進 HTML（檔案太大），而是放在網站資料夾裡一起上傳：
+
+1. 把 MP4 放進專案的 `videos/` 資料夾（例：`videos/aviera-ad.mp4`）。
+2. 在 `assets/data.js` 的 `videos` 填入：
+   ```js
+   videos: [
+     { title: "Aviera 台灣廣告", src: "videos/aviera-ad.mp4", poster: "assets/img/living-e.jpg", vertical: true },
+     { title: "樣板房導覽", youtube: "https://youtu.be/xxxxxxxxxxx" }
+   ]
+   ```
+3. 執行 `python3 build.py`，影片會自動複製到 `dist/aviera-site/videos/`，再把整個 `aviera-site` 拖到 Netlify。
+
+**影片匯出建議（iPad 上看不出差別）**：MP4（H.264 或 HEVC）、1080p、30fps、位元率 8–10 Mbps。1 分鐘約 60–75 MB。
+- Mac：用 QuickTime 開啟 → 檔案 → 輸出為 → 1080p。
+- HandBrake（免費）：預設選 “Fast 1080p30”，品質 RF 20。
+- 直式影片（9:16）加上 `vertical: true`。
+
+說明會現場網路不穩時，影片可能會緩衝，建議同時把影片存一份在 iPad「照片」裡備用。
+
 ## 業務專區
 
 - 預設密碼 `2026`，請在 `assets/data.js` 的 `teamPin` 修改。這只是防止客戶誤觸，不是真正的資安保護，價格資料仍在檔案裡。

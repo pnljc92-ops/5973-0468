@@ -39,6 +39,7 @@
     { id: "location", label: "地段生活圈" },
     { id: "residence", label: "樓中樓戶型" },
     { id: "vr", label: "360° VR 看房", hidden: function () { return !(CFG.vrTours || []).length && !unlocked; } },
+    { id: "video", label: "影片導覽", hidden: function () { return !(CFG.videos || []).length && !unlocked; } },
     { id: "facilities", label: "公設" },
     { id: "market", label: "租賃市場" },
     { id: "process", label: "購屋流程" },
@@ -378,6 +379,45 @@
       '<div class="band mt"><p style="margin:0">官方網站 <b>www.aviera.com.my</b></p></div>' +
       disclaimerHTML() + "</section>";
   };
+
+  /* ---------- video ---------- */
+  function ytEmbed(url) {
+    var m = String(url).match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([A-Za-z0-9_-]{6,})/);
+    return m ? "https://www.youtube-nocookie.com/embed/" + m[1] + "?autoplay=1&playsinline=1&rel=0&modestbranding=1" : "";
+  }
+  V.video = function () {
+    var vids = CFG.videos || [];
+    var body;
+    if (!vids.length) {
+      body = '<div class="band mt"><h3>尚未設定影片</h3><p style="margin:8px 0 0">把 MP4 放進網站資料夾的 <code>videos/</code>，再到 <code>assets/data.js</code> 的 <code>videos</code> 填入檔名（或填 YouTube 網址），執行 <code>python3 build.py</code>。未設定前，客戶看不到這個章節。</p></div>';
+    } else {
+      body = '<div class="grid g3 mt">' + vids.map(function (v, i) {
+        var thumb = v.poster ? '<img loading="lazy" src="' + src(v.poster) + '" alt="">' : "";
+        return '<button class="vr-card video-card" type="button" data-video="' + i + '">' +
+          '<span class="vr-thumb">' + thumb + '<span class="play" aria-hidden="true"></span></span>' +
+          '<span class="vr-meta"><b>' + esc(v.title) + "</b><small>" + (v.youtube ? "YouTube・需網路" : "影片") + (v.vertical ? "・直式" : "") + "</small></span></button>";
+      }).join("") + "</div>";
+    }
+    return '<section class="section view">' +
+      '<div class="eyebrow">Film</div><h1>影片導覽</h1>' +
+      '<p class="lead">點影片即可全螢幕播放；播放中可用畫面下方的控制列暫停或拖曳進度。</p>' +
+      body + shortNote() + "</section>";
+  };
+  function openVideo(i) {
+    var v = (CFG.videos || [])[i]; if (!v) return;
+    var inner;
+    if (v.youtube) {
+      var e = ytEmbed(v.youtube);
+      inner = e ? '<iframe src="' + esc(e) + '" title="' + esc(v.title) + '" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>'
+                : '<p class="vr-err">YouTube 網址格式不正確。</p>';
+    } else {
+      inner = '<video src="' + esc(v.src) + '"' + (v.poster ? ' poster="' + src(v.poster) + '"' : "") + ' controls playsinline autoplay preload="metadata"></video>';
+    }
+    openSheet('<div class="vr-stage video-stage' + (v.vertical ? " vertical" : "") + '">' + inner +
+      '<div class="vr-bar"><b>' + esc(v.title) + "</b></div></div>", "vr");
+    var el = $(".video-stage video");
+    if (el) el.addEventListener("error", function () { el.insertAdjacentHTML("afterend", '<p class="vr-err">找不到影片檔：' + esc(v.src) + "<br>請確認已放進網站資料夾的 videos/。</p>"); });
+  }
 
   /* ---------- 360° VR ---------- */
   function vrButton(cls, label) {
@@ -740,6 +780,7 @@
     var f = t.closest("[data-f]");
     if (f) { var g = f.getAttribute("data-f"); filt[g] = f.getAttribute("data-v"); $$('[data-f="' + g + '"]').forEach(function (b) { b.setAttribute("aria-pressed", b === f); }); refreshUnits(); return; }
     var vr = t.closest("[data-vr]"); if (vr) { openTour(+vr.getAttribute("data-vr")); return; }
+    var vd = t.closest("[data-video]"); if (vd) { openVideo(+vd.getAttribute("data-video")); return; }
     var un = t.closest("[data-unit]"); if (un) { unitSheet(un.getAttribute("data-unit")); return; }
     var ss = t.closest("[data-setstatus]");
     if (ss) {

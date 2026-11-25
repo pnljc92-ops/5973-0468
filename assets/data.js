@@ -39,6 +39,15 @@ window.AVIERA_CONFIG = {
   //   { title: "Skye E 戶型樣品屋", type: "E1", kind: "link", url: "https://…" },
   //   { title: "6 樓泳池", kind: "pano", src: "assets/vr/pool.jpg" },
   // 沒有填任何項目時，客戶看不到這個章節（只有業務專區解鎖後會看到設定提示）。
+  // 影片導覽 —— 兩種來源擇一：
+  //   src:     MP4 檔，放在網站資料夾的 videos/ 裡（例：videos/aviera-ad.mp4）。上傳 Netlify 時一起拖上去。
+  //   youtube: YouTube 網址（建議設「不公開」），需要網路。
+  //   poster（選填）：影片封面圖；vertical: true 代表直式影片（9:16）
+  // 例：
+  //   { title: "Aviera 台灣廣告", src: "videos/aviera-ad.mp4", poster: "assets/img/living-e.jpg", vertical: true },
+  //   { title: "樣板房導覽", youtube: "https://youtu.be/xxxxxxxxxxx" },
+  // 沒有填任何項目時，客戶看不到這個章節。
+  videos: [],
   vrTours: [
     { title: "Aviera 360° VR 導覽", kind: "link", url: "https://360vr.my/aviera/", thumb: "assets/img/living-e.jpg" }
   ],
