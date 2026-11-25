@@ -81,35 +81,42 @@
   var V = {};
 
   V.home = function () {
-    return '<section class="hero">' +
-      '<div class="hero-panel">' +
-        '<h1 class="hero-logo"><img class="logo-on-light" src="' + src("assets/logo/aviera-skye-red.svg") + '" alt="AVIERA Skye" width="436" height="139">' +
-          '<img class="logo-on-dark" src="' + src("assets/logo/aviera-skye-cream.svg") + '" alt="" aria-hidden="true" width="436" height="139"></h1>' +
-        '<div class="hero-title">吉隆坡・孟沙南區<br>永久地契三房樓中樓</div>' +
-        '<p class="lead" style="font-size:17px">把兩層透天的生活格局搬上高空。上層靜、下層動，挑高客廳迎進整片天光，一家人的日常與城市只隔一座輕軌天橋。</p>' +
-        '<div class="facts">' +
-          '<div class="fact"><b>永久地契</b><span>Freehold・分層地契</span></div>' +
-          '<div class="fact"><b>26.8–45.7 坪</b><span>954 – 1,625 平方呎</span></div>' +
-          '<div class="fact"><b>3 房樓中樓</b><span>雙層挑高・Aviera Skye 57 層</span></div>' +
-          '<div class="fact"><b>2031 年</b><span>預計交屋（SPA 後 54 個月）</span></div>' +
-        "</div>" +
-        '<div class="cta-row"><a class="btn" href="#residence">看戶型</a>' + ((CFG.vrTours || []).length ? vrButton("btn ghost", "360° VR") : "") + '<a class="btn ghost" href="#location">看地段</a></div>' +
+    var ev = (CFG.events || []).map(function (e) { return e.date.replace(/（.*?）/, "") + " " + e.city; }).join("・");
+    return '<section class="hero2">' +
+      '<img class="hero-bg" src="' + src("assets/img/living-e.jpg") + '" alt="Aviera Skye E 戶型挑高客餐廳效果圖">' +
+      '<div class="hero-shade" aria-hidden="true"></div><div class="hero-lines" aria-hidden="true"></div>' +
+      '<div class="hero-content">' +
+        (ev ? '<div class="hero-kicker"><span class="pulse"></span>台灣首發說明會・' + ev + "</div>" : "") +
+        '<h1 class="hero-logo"><img src="' + src("assets/logo/aviera-skye-cream.svg") + '" alt="AVIERA Skye" width="436" height="139"></h1>' +
+        '<p class="hero-title">吉隆坡・孟沙南區<br>永久地契三房樓中樓</p>' +
+        '<p class="hero-lead">把兩層透天的生活格局搬上高空。上層靜、下層動，挑高客廳迎進整片天光。</p>' +
+        '<div class="cta-row"><a class="btn cream" href="#residence">看戶型</a>' + ((CFG.vrTours || []).length ? vrButton("btn ghost-cream", "360° VR") : "") + '<a class="btn ghost-cream" href="#location">看地段</a></div>' +
       "</div>" +
-      '<div class="hero-photo"><img src="' + src("assets/img/living-e.jpg") + '" alt="Aviera Skye E 戶型挑高客餐廳效果圖"><span class="cap">E 戶型客餐廳・效果圖</span></div>' +
+      '<div class="hero-kpis">' +
+        '<div class="kpi"><b>26.8–45.7</b><span>坪・954–1,625 平方呎</span></div>' +
+        '<div class="kpi"><b>57</b><span>層・Aviera Skye</span></div>' +
+        '<div class="kpi"><b>2031</b><span>年・預計交屋</span></div>' +
+        '<div class="kpi"><b>0</b><span>小時・與台灣時差</span></div>' +
+      "</div>" +
+      '<div class="hero-clock" aria-live="off"><span class="lbl">KUALA LUMPUR</span><b id="klClock">--:--</b><span class="lbl">FREEHOLD・永久地契</span></div>' +
+      '<span class="hero-cap">E 戶型客餐廳・效果圖</span>' +
+    "</section>" +
+    '<section class="luxe">' +
+      '<div class="luxe-inner">' +
+        '<div class="eyebrow light">By the Numbers</div><h2>一個社區，兩種生活</h2>' +
+        '<div class="numbers mt">' +
+          '<div class="stat"><b>3.5</b><span>英畝基地</span></div>' +
+          '<div class="stat"><b>1,033</b><span>戶・兩棟合計</span></div>' +
+          '<div class="stat"><b>27</b><span>項裙樓公設</span></div>' +
+          '<div class="stat"><b>40</b><span>公尺泳池</span></div>' +
+          '<div class="stat"><b>24</b><span>個月瑕疵保固</span></div>' +
+        "</div>" +
+      "</div>" +
     "</section>" +
     '<section class="section">' +
-      '<div class="eyebrow">Two Worlds, One Community</div>' +
-      "<h2>一個社區，兩種生活</h2>" +
-      '<p class="lead">AVIERA 由兩棟塔樓組成：Aviera Flex 給在家工作、追求效率的城市專業人士；Aviera Skye 則是為多代同堂家庭打造的空中樓中樓。這次在台灣推出的，是 Aviera Skye 的三房樓中樓。</p>' +
-      '<div class="grid g4 mt">' +
-        '<div class="card stat"><b>3.5 英畝</b><span>基地面積</span></div>' +
-        '<div class="card stat"><b>1,033 戶</b><span>兩棟合計</span></div>' +
-        '<div class="card stat"><b>57 層</b><span>Aviera Skye・439 戶・6 部電梯</span></div>' +
-        '<div class="card stat"><b>GreenRE 金級</b><span>Aviera Skye 綠建築認證</span></div>' +
-      "</div>" +
-      '<div class="grid g2 mt">' +
-        '<div class="card"><h3>Aviera Skye・樓中樓</h3><p>57 層，439 戶。954 – 1,625 平方呎的雙層樓中樓，D 系列與 E 系列，3 房設計，最多 4 個車位。</p></div>' +
-        '<div class="card"><h3>Aviera Flex・SOHO / Suites</h3><p>35 層，594 戶。260 – 807 平方呎的精巧單位，搭配共享辦公空間，鎖定都市專業族群。</p></div>' +
+      '<div class="grid g2">' +
+        '<a class="tower" href="#residence"><img loading="lazy" src="' + src("assets/img/master-e.jpg") + '" alt=""><span class="tower-body"><span class="eyebrow light">Tower B</span><b>Aviera Skye</b><span>57 層・439 戶・954–1,625 平方呎雙層樓中樓，D、E 系列 3 房，最多 4 個車位。<em>本次台灣推出</em></span></span></a>' +
+        '<div class="tower muted-tower"><img loading="lazy" src="' + src("assets/img/coworking.jpg") + '" alt=""><span class="tower-body"><span class="eyebrow light">Tower A</span><b>Aviera Flex</b><span>35 層・594 戶・260–807 平方呎精巧單位，搭配共享辦公空間，鎖定都市專業族群。</span></span></div>' +
       "</div>" +
       (CFG.showDeveloperLogo ? '<a class="dev-strip mt" href="#developer">' + devLogo() + '<span><span class="eyebrow">開發商</span><br>Tan &amp; Tan Developments Berhad・IGB 集團旗下・1971 年成立</span></a>' : "") +
       '<div class="band mt-l"><div class="eyebrow">名稱由來</div><p style="margin:10px 0 0">Aviera 一字同時有「空氣、氛圍」與「勇敢、無畏」的意涵——象徵開闊與自由，也代表選擇大膽生活的人那份從容自信。</p></div>' +
@@ -165,6 +172,13 @@
         '<div class="card stat"><b>約 18 分</b><span>車程到 KLCC</span></div>' +
       "</div>" +
       '<div class="band mt"><h3>交通</h3><p style="margin:8px 0 0">LRT Kelana Jaya 線（Kerinchi 站、Universiti 站約 750 公尺）、鄰近 Abdullah Hukum 站可轉乘 KTM 與 LRT；開車走 Federal Highway 進出市中心與巴生谷。</p><p class="note mt-s">說明：Aviera 與 Kerinchi 站之間沒有直接連通通道，LRT 連接天橋位於基地旁。車程為一般時段參考，尖峰時段 Federal Highway 較壅塞。</p></div>' +
+      '<div class="luxe radar-wrap mt-l"><div class="radar-grid">' + radarSVG([["購物", shop, "#E8C27A"], ["醫療", med, "#E77F6D"], ["教育", edu, "#9CC3A9"]]) +
+        '<div><div class="eyebrow light">Living Radar</div><h2>10 公里生活圈</h2><p class="muted-light">以 Aviera 為中心，依直線距離標示 29 處購物、醫療與教育設施。</p>' +
+        '<div class="nearest">' + [["購物・生活", shop, "#E8C27A"], ["醫療", med, "#E77F6D"], ["教育", edu, "#9CC3A9"]].map(function (g) {
+          return '<div><h4><i style="background:' + g[2] + '"></i>' + g[0] + "</h4><ol>" + g[1].slice(0, 3).map(function (it) { return "<li><span>" + esc(it[0].replace(/ 馬來亞大學$/, "")) + "</span><b>" + it[1].toFixed(1) + " km</b></li>"; }).join("") + "</ol></div>";
+        }).join("") + "</div>" +
+        '<p class="note light">距離依 Sales Kit；方位為示意，非實際地理方向。</p></div>' +
+      "</div></div>" +
       '<div class="grid g3 mt-l">' +
         "<div><h3>購物・生活</h3>" + list(shop, 10) + "</div>" +
         "<div><h3>醫療</h3>" + list(med, 10) + "</div>" +
@@ -173,6 +187,31 @@
       '<p class="note mt">距離為 Sales Kit 所列直線距離，僅供參考。</p>' +
       shortNote() + "</section>";
   };
+
+
+  function radarSVG(groups) {
+    var C = 260, R = 230, rings = [0.5, 1, 3, 5, 10];
+    function r(km) { return Math.sqrt(Math.min(km, 10) / 10) * R; }
+    var s = '<svg class="radar" viewBox="0 0 520 520" role="img" aria-label="Aviera 周邊 10 公里生活圈示意圖">';
+    s += '<defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7A2721" stop-opacity=".55"/><stop offset="1" stop-color="#7A2721" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFEFCF" stop-opacity="0"/><stop offset="1" stop-color="#FFEFCF" stop-opacity=".12"/></linearGradient></defs>';
+    s += '<circle cx="' + C + '" cy="' + C + '" r="' + R + '" fill="url(#rg)"/>';
+    rings.forEach(function (k) { s += '<circle cx="' + C + '" cy="' + C + '" r="' + r(k).toFixed(1) + '" class="ring"/><text x="' + (C + 4) + '" y="' + (C - r(k) - 4).toFixed(1) + '" class="ring-lbl">' + k + " km</text>"; });
+    for (var a = 0; a < 360; a += 30) { var rad = a * Math.PI / 180; s += '<line class="spoke" x1="' + C + '" y1="' + C + '" x2="' + (C + R * Math.cos(rad)).toFixed(1) + '" y2="' + (C + R * Math.sin(rad)).toFixed(1) + '"/>'; }
+    s += '<g class="sweep"><path d="M' + C + " " + C + " L" + (C + R) + " " + C + " A" + R + " " + R + " 0 0 0 " + (C + R * Math.cos(-0.6)).toFixed(1) + " " + (C + R * Math.sin(-0.6)).toFixed(1) + ' Z" fill="url(#sw)"/></g>';
+    var n = 0;
+    groups.forEach(function (g, gi) {
+      var a0 = -90 + gi * 120, items = g[1];
+      items.forEach(function (it, ii) {
+        var ang = (a0 + 12 + ii * (96 / Math.max(1, items.length - 1))) * Math.PI / 180;
+        var x = C + r(it[1]) * Math.cos(ang), y = C + r(it[1]) * Math.sin(ang);
+        s += '<g class="pt" style="--i:' + (n++) + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="' + g[2] + '"/>';
+        s += "<title>" + esc(it[0]) + " " + it[1].toFixed(1) + " km</title></g>";
+      });
+    });
+    s += '<circle cx="' + C + '" cy="' + C + '" r="9" class="core"/><circle cx="' + C + '" cy="' + C + '" r="9" class="core-pulse"/><text x="' + C + '" y="' + (C + 26) + '" text-anchor="middle" class="core-lbl">AVIERA</text>';
+    return s + "</svg>";
+  }
 
   var currentType = "D2";
   V.residence = function () {
@@ -282,6 +321,10 @@
         "<li><div><h3>產權轉讓（MOT）</h3><p>交屋後辦理產權轉讓並繳納印花稅，取得永久地契分層地契。</p></div></li>" +
       "</ol>" +
       '<h3 class="mt-l">工程進度付款表（預估）</h3>' +
+      '<div class="paybar mt" role="img" aria-label="付款比例：簽約 10%，工程期 70%，交屋 12.5%，交屋後 7.5%">' +
+        SCHED.map(function (s, i) { var phase = i === 0 ? "a" : s[0] === "3" ? "c" : /^[45]/.test(s[0]) ? "d" : "b"; return '<i class="ph-' + phase + '" style="flex:' + s[2] + ";--i:" + i + '"></i>'; }).join("") +
+      "</div>" +
+      '<ul class="paylegend"><li><i class="ph-a"></i>簽約 10%</li><li><i class="ph-b"></i>工程期 70%</li><li><i class="ph-c"></i>交屋 12.5%</li><li><i class="ph-d"></i>交屋後 7.5%</li></ul>' +
       '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>階段</th><th>項目</th><th class="num">比例</th><th class="num">累計</th><th>預估時間</th></tr></thead><tbody>' +
         SCHED.map(function (s) { total += s[2]; return "<tr><td>" + s[0] + "</td><td>" + s[1] + '</td><td class="num">' + s[2] + '%</td><td class="num">' + total + "%</td><td>" + s[3] + "</td></tr>"; }).join("") +
       "</tbody></table></div>" +
@@ -578,6 +621,68 @@
   }
   function zoom(path) { openSheet('<img src="' + src(path) + '" alt="放大圖">', true); }
 
+
+  /* ---------- motion: count-up numbers, reveal, growing bars ---------- */
+  var REDUCE = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var clockTimer = 0;
+  function fmtNum(v, dec, comma) { var s = v.toFixed(dec); if (comma) { var p = s.split("."); p[0] = p[0].replace(/\B(?=(\d{3})+(?!\d))/g, ","); s = p.join("."); } return s; }
+  function wrapNumbers(el) {
+    if (el.getAttribute("data-wrapped")) return; el.setAttribute("data-wrapped", "1");
+    var walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [], nd;
+    while ((nd = walker.nextNode())) nodes.push(nd);
+    nodes.forEach(function (node) {
+      var txt = node.nodeValue, re = /\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g, m, last = 0, frag = document.createDocumentFragment(), hit = false;
+      while ((m = re.exec(txt))) {
+        hit = true;
+        frag.appendChild(document.createTextNode(txt.slice(last, m.index)));
+        var raw = m[0], comma = raw.indexOf(",") >= 0, num = parseFloat(raw.replace(/,/g, "")), dec = (raw.split(".")[1] || "").length;
+        var year = !comma && dec === 0 && num >= 1900 && num <= 2100;
+        var sp = document.createElement("span"); sp.className = "countup";
+        sp.setAttribute("data-to", num); sp.setAttribute("data-from", year ? num - 12 : 0); sp.setAttribute("data-dec", dec); if (comma) sp.setAttribute("data-comma", "1");
+        sp.textContent = REDUCE ? raw : fmtNum(year ? num - 12 : 0, dec, comma);
+        frag.appendChild(sp); last = m.index + raw.length;
+      }
+      if (!hit) return;
+      frag.appendChild(document.createTextNode(txt.slice(last)));
+      node.parentNode.replaceChild(frag, node);
+    });
+  }
+  function countUp(sp, delay) {
+    var to = +sp.getAttribute("data-to"), from = +sp.getAttribute("data-from"), dec = +sp.getAttribute("data-dec"), comma = !!sp.getAttribute("data-comma");
+    var dur = 1500, t0 = 0;
+    setTimeout(function () {
+      function step(ts) { if (!t0) t0 = ts; var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(2, -10 * p); sp.textContent = fmtNum(from + (to - from) * (p === 1 ? 1 : e), dec, comma); if (p < 1) requestAnimationFrame(step); }
+      requestAnimationFrame(step);
+    }, delay || 0);
+  }
+  function initMotion(root) {
+    $$(".stat b, .fact b, .kpi b, .timeline b, .unit .ntd", root).forEach(wrapNumbers);
+    // stagger reveal for common blocks
+    var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary"];
+    groups.forEach(function (g) { $$(g, root).forEach(function (p) { Array.prototype.forEach.call(p.children, function (c, i) { c.setAttribute("data-reveal", ""); c.style.setProperty("--d", Math.min(i, 10) * 70 + "ms"); }); }); });
+    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .dev-strip, .tower", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
+    $$(".dist", root).forEach(function (l) { $$("li", l).forEach(function (li, i) { li.style.setProperty("--k", i); }); });
+    var targets = $$("[data-reveal]", root);
+    if (REDUCE || !("IntersectionObserver" in window)) { targets.forEach(function (el) { el.classList.add("in"); }); return; }
+    document.documentElement.classList.add("motion");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        var el = en.target; el.classList.add("in"); io.unobserve(el);
+        $$(".countup", el).forEach(function (sp, i) { countUp(sp, parseInt(getComputedStyle(el).getPropertyValue("--d"), 10) + 120 + i * 60 || 120); });
+      });
+    }, { threshold: 0.15, rootMargin: "0px 0px -6% 0px" });
+    targets.forEach(function (el) { io.observe(el); });
+    // count-ups not inside a reveal target
+    $$(".countup", root).forEach(function (sp) { if (!sp.closest("[data-reveal]")) countUp(sp, 300); });
+  }
+  function startClock() {
+    clearInterval(clockTimer);
+    var el = $("#klClock"); if (!el) return;
+    function tick() { try { el.textContent = new Intl.DateTimeFormat("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kuala_Lumpur" }).format(new Date()); } catch (e) { el.textContent = ""; } }
+    tick(); clockTimer = setInterval(tick, 15000);
+  }
+
   /* ---------- router ---------- */
   function route() {
     var id = (location.hash || "#home").slice(1);
@@ -586,10 +691,12 @@
     var main = $("#view");
     main.innerHTML = '<div class="view">' + V[id]() + "</div>";
     window.scrollTo(0, 0);
+    initMotion(main);
+    startClock();
     main.focus({ preventScroll: true });
   }
 
-  function refreshUnits() { var el = $("#units"); if (el) el.innerHTML = unitCards(); }
+  function refreshUnits() { var el = $("#units"); if (el) { el.innerHTML = unitCards(); $$(".unit", el).forEach(function (u) { u.classList.add("in"); }); } }
 
   document.addEventListener("click", function (e) {
     var t = e.target;
