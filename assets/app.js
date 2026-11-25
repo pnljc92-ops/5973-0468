@@ -38,6 +38,7 @@
     { id: "developer", label: "開發商" },
     { id: "location", label: "地段生活圈" },
     { id: "residence", label: "樓中樓戶型" },
+    { id: "vr", label: "360° VR 看房", hidden: function () { return !(CFG.vrTours || []).length && !unlocked; } },
     { id: "facilities", label: "公設" },
     { id: "market", label: "租賃市場" },
     { id: "process", label: "購屋流程" },
@@ -51,6 +52,7 @@
     var n = 0;
     $("#nav").innerHTML = ROUTES.map(function (r) {
       if (r.sep) return '<li class="sep" aria-hidden="true"></li>';
+      if (r.hidden && r.hidden()) return "";
       n++;
       return '<li><a href="#' + r.id + '"' + (r.id === active ? ' aria-current="page"' : "") + '>' +
         '<span class="num">' + (r.team ? "" : String(n).padStart(2, "0")) + "</span>" + r.label +
@@ -175,6 +177,7 @@
         '<div class="card stat"><b>最多 4 車位</b><span>E 系列 2–4 個獨立車位</span></div>' +
         '<div class="card stat"><b>RM0.48</b><span>每平方呎每月管理費（含維修基金）</span></div>' +
       "</div>" +
+      ((CFG.vrTours || []).length ? '<div class="cta-row"><a class="btn" href="#vr">360° VR 看房</a></div>' : "") +
       '<h3 class="mt-l">戶型圖</h3>' +
       '<div class="chips mt-s" id="typeChips">' + keys.map(function (k) { return '<button class="chip" type="button" data-type="' + k + '" aria-pressed="' + (k === currentType) + '">' + k + "</button>"; }).join("") + "</div>" +
       '<div class="planview mt" id="planView">' + planHTML(currentType) + "</div>" +
@@ -323,6 +326,117 @@
       disclaimerHTML() + "</section>";
   };
 
+  /* ---------- 360° VR ---------- */
+  V.vr = function () {
+    var tours = CFG.vrTours || [];
+    var body;
+    if (!tours.length) {
+      body = '<div class="band mt"><h3>尚未設定 VR 內容</h3><p style="margin:8px 0 0">請在 <code>assets/data.js</code> 的 <code>vrTours</code> 填入開發商提供的 VR 導覽網址，或把 360° 全景照片（2:1 JPG）放進 <code>assets/vr/</code>，再執行 <code>python3 build.py</code>。未設定前，客戶看不到這個章節。</p></div>';
+    } else {
+      body = '<div class="grid g3 mt">' + tours.map(function (t, i) {
+        var thumb = t.thumb ? '<img loading="lazy" src="' + src(t.thumb) + '" alt="">' : '<span class="vr-badge">360°</span>';
+        return '<button class="vr-card" type="button" data-vr="' + i + '">' +
+          '<span class="vr-thumb">' + thumb + "</span>" +
+          '<span class="vr-meta"><b>' + esc(t.title) + "</b><small>" + (t.type ? "Type " + esc(t.type) + "・" : "") + (t.kind === "pano" ? "360° 全景・可離線" : "VR 導覽・需網路") + "</small></span></button>";
+      }).join("") + "</div>";
+    }
+    return '<section class="section view">' +
+      '<div class="eyebrow">Virtual Tour</div><h1>360° VR 看房</h1>' +
+      '<p class="lead">用手指拖曳就能 360° 環顧，雙指縮放看細節；人在台灣，也能先走一趟吉隆坡的家。</p>' +
+      body + shortNote() + "</section>";
+  };
+
+  function openTour(i) {
+    var t = (CFG.vrTours || [])[i]; if (!t) return;
+    if (t.kind === "pano") {
+      openSheet('<div class="vr-stage"><canvas id="panoCanvas" aria-label="' + esc(t.title) + ' 360° 全景"></canvas>' +
+        '<div class="vr-bar"><b>' + esc(t.title) + '</b><span class="vr-hint">拖曳環顧・雙指縮放</span></div></div>', "vr");
+      startPano($("#panoCanvas"), src(t.src));
+    } else {
+      openSheet('<div class="vr-stage"><iframe src="' + esc(t.url) + '" title="' + esc(t.title) + '" allow="fullscreen; gyroscope; accelerometer; xr-spatial-tracking" allowfullscreen></iframe>' +
+        '<div class="vr-bar"><b>' + esc(t.title) + '</b><a class="btn small" href="' + esc(t.url) + '" target="_blank" rel="noopener">新分頁開啟</a><span class="vr-hint">畫面空白時請改用新分頁開啟</span></div></div>', "vr");
+    }
+  }
+
+  /* Minimal WebGL equirectangular viewer — no dependencies */
+  var pano = null;
+  function stopPano() { if (pano) { pano.stop(); pano = null; } }
+  function startPano(canvas, url) {
+    stopPano();
+    var gl = canvas.getContext("webgl", { antialias: false }) || canvas.getContext("experimental-webgl");
+    if (!gl) { canvas.insertAdjacentHTML("afterend", '<p class="vr-err">這台裝置不支援 WebGL，無法顯示 360° 全景。</p>'); return; }
+    var vs = "attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}";
+    var fs = "precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,fov,asp;" +
+      "void main(){float k=tan(fov*.5);vec3 d=normalize(vec3(v.x*k*asp,v.y*k,-1.));" +
+      "float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp-d.z*sp,d.y*sp+d.z*cp);" +
+      "float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);" +
+      "float lon=atan(d.x,-d.z),lat=asin(clamp(d.y,-1.,1.));" +
+      "gl_FragColor=texture2D(t,vec2(lon/6.2831853+.5,.5-lat/3.1415927));}";
+    function sh(type, s) { var o = gl.createShader(type); gl.shaderSource(o, s); gl.compileShader(o); return o; }
+    var pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(pr); gl.useProgram(pr);
+    var buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var U = {}; ["yaw", "pitch", "fov", "asp"].forEach(function (n) { U[n] = gl.getUniformLocation(pr, n); });
+    var st = { yaw: 0, pitch: 0, fov: 1.35, ready: false, auto: true, raf: 0, alive: true };
+
+    var img = new Image();
+    img.onload = function () {
+      if (!st.alive) return;
+      // resample to power-of-two so the seam wraps cleanly
+      var max = Math.min(gl.getParameter(gl.MAX_TEXTURE_SIZE), 8192);
+      var w = 1; while (w * 2 <= Math.min(max, img.naturalWidth * 1.2)) w *= 2;
+      var c = document.createElement("canvas"); c.width = w; c.height = w / 2;
+      c.getContext("2d").drawImage(img, 0, 0, w, w / 2);
+      var tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, c);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      st.ready = true;
+    };
+    img.onerror = function () { canvas.insertAdjacentHTML("afterend", '<p class="vr-err">全景圖載入失敗。</p>'); };
+    img.src = url;
+
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function frame() {
+      if (!st.alive) return;
+      var dpr = Math.min(window.devicePixelRatio || 1, 2);
+      var w = canvas.clientWidth * dpr | 0, h = canvas.clientHeight * dpr | 0;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+      if (st.ready) {
+        if (st.auto && !reduce) st.yaw += 0.0012;
+        gl.viewport(0, 0, w, h);
+        gl.uniform1f(U.yaw, st.yaw); gl.uniform1f(U.pitch, st.pitch); gl.uniform1f(U.fov, st.fov); gl.uniform1f(U.asp, w / h);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      st.raf = requestAnimationFrame(frame);
+    }
+    st.raf = requestAnimationFrame(frame);
+
+    // pointer drag + pinch
+    var pts = {}, last = null, pinch0 = 0, fov0 = st.fov;
+    function clampPitch() { st.pitch = Math.max(-1.45, Math.min(1.45, st.pitch)); }
+    function clampFov() { st.fov = Math.max(0.5, Math.min(1.9, st.fov)); }
+    function dist() { var k = Object.keys(pts); if (k.length < 2) return 0; var a = pts[k[0]], b = pts[k[1]]; return Math.hypot(a.x - b.x, a.y - b.y); }
+    canvas.style.touchAction = "none";
+    canvas.addEventListener("pointerdown", function (e) { st.auto = false; canvas.setPointerCapture(e.pointerId); pts[e.pointerId] = { x: e.clientX, y: e.clientY }; last = { x: e.clientX, y: e.clientY }; if (Object.keys(pts).length === 2) { pinch0 = dist(); fov0 = st.fov; } });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!pts[e.pointerId]) return;
+      pts[e.pointerId] = { x: e.clientX, y: e.clientY };
+      if (Object.keys(pts).length >= 2) { var d = dist(); if (pinch0) { st.fov = fov0 * pinch0 / d; clampFov(); } return; }
+      var k = st.fov / canvas.clientHeight;
+      st.yaw += (e.clientX - last.x) * k; st.pitch += (e.clientY - last.y) * k; clampPitch();
+      last = { x: e.clientX, y: e.clientY };
+    });
+    function up(e) { delete pts[e.pointerId]; var k = Object.keys(pts); pinch0 = 0; if (k.length) last = pts[k[0]]; }
+    canvas.addEventListener("pointerup", up); canvas.addEventListener("pointercancel", up);
+    canvas.addEventListener("wheel", function (e) { e.preventDefault(); st.auto = false; st.fov *= Math.exp(e.deltaY * 0.001); clampFov(); }, { passive: false });
+
+    pano = { stop: function () { st.alive = false; cancelAnimationFrame(st.raf); var ext = gl.getExtension("WEBGL_lose_context"); if (ext) ext.loseContext(); } };
+  }
+
   /* ---------- Star Buy (team) ---------- */
   var filt = { series: "all", facing: "all", zone: "all", sort: "price" };
   V.starbuy = function () {
@@ -432,12 +546,15 @@
     lastFocus = document.activeElement;
     var sh = $(".sheet");
     sh.classList.toggle("full", !!full);
+    sh.classList.toggle("vr", full === "vr");
     $("#sheetBody").innerHTML = html;
     $("#overlay").hidden = false;
     document.body.style.overflow = "hidden";
     $("#sheetClose").focus();
   }
   function closeSheet() {
+    stopPano();
+    $("#sheetBody").innerHTML = "";
     $("#overlay").hidden = true;
     document.body.style.overflow = "";
     if (lastFocus && lastFocus.focus) lastFocus.focus();
@@ -464,6 +581,7 @@
     if (ty) { currentType = ty.getAttribute("data-type"); $$("#typeChips .chip").forEach(function (b) { b.setAttribute("aria-pressed", b === ty); }); $("#planView").innerHTML = planHTML(currentType); return; }
     var f = t.closest("[data-f]");
     if (f) { var g = f.getAttribute("data-f"); filt[g] = f.getAttribute("data-v"); $$('[data-f="' + g + '"]').forEach(function (b) { b.setAttribute("aria-pressed", b === f); }); refreshUnits(); return; }
+    var vr = t.closest("[data-vr]"); if (vr) { openTour(+vr.getAttribute("data-vr")); return; }
     var un = t.closest("[data-unit]"); if (un) { unitSheet(un.getAttribute("data-unit")); return; }
     var ss = t.closest("[data-setstatus]");
     if (ss) {
@@ -474,7 +592,7 @@
       refreshUnits(); return;
     }
     if (t.closest("#sheetClose")) { closeSheet(); return; }
-    if (t.id === "overlay" || t.closest(".sheet.full")) { closeSheet(); return; }
+    if (t.id === "overlay" || t.closest(".sheet.full:not(.vr)")) { closeSheet(); return; }
     if (t.closest("#openDisclaimer")) { openSheet('<div class="eyebrow" id="sheetTitle">Disclaimer</div><h2>免責聲明</h2>' + disclaimerHTML()); return; }
     if (t.closest("#resetStatus")) { if (confirm("清除這台 iPad 上所有保留／已售標記？")) { statuses = {}; save("aviera_status", statuses); route(); } return; }
     if (t.closest("#lockBtn")) { unlocked = false; try { sessionStorage.removeItem("aviera_unlocked"); } catch (er) {} location.hash = "#home"; return; }

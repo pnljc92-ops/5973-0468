@@ -20,7 +20,9 @@ def main() -> None:
     app_js = (ROOT / "assets/app.js").read_text(encoding="utf-8")
 
     images = {}
-    for folder in ("assets/img", "assets/plans"):
+    for folder in ("assets/img", "assets/plans", "assets/vr"):
+        if not (ROOT / folder).is_dir():
+            continue
         for p in sorted((ROOT / folder).iterdir()):
             if p.suffix.lower() in (".jpg", ".jpeg", ".png", ".webp"):
                 images[f"{folder}/{p.name}"] = data_uri(p)

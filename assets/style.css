@@ -275,6 +275,25 @@ details.faq div { padding: 0 0 18px; color: var(--muted); }
 .field { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; }
 .field input { width: 84px; min-height: 40px; border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; background: var(--card); color: var(--ink); font: inherit; }
 
+/* ---------- 360° VR ---------- */
+.vr-card { display: block; width: 100%; text-align: left; padding: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--card); box-shadow: var(--shadow); cursor: pointer; }
+.vr-thumb { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; background: linear-gradient(135deg, var(--aura), var(--aura-deep)); }
+.vr-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.vr-badge { font-family: "Gilda Display", serif; font-size: 44px; color: var(--aura-ink); letter-spacing: .06em; }
+.vr-meta { display: block; padding: 14px 16px; }
+.vr-meta b { display: block; font-weight: 500; font-size: 17px; }
+.vr-meta small { color: var(--muted); font-size: 13px; }
+.sheet.vr { display: block; background: #000; }
+.vr-stage { position: absolute; inset: 0; }
+.vr-stage canvas, .vr-stage iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+.vr-bar { position: absolute; left: 16px; right: 80px; top: calc(14px + env(safe-area-inset-top)); display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; color: #fff; pointer-events: none; }
+.vr-bar b { font-weight: 500; font-size: 17px; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.vr-bar a { pointer-events: auto; }
+.vr-hint { font-size: 13px; opacity: .8; text-shadow: 0 1px 4px rgba(0,0,0,.7); }
+.vr-err { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; margin: 0; }
+.sheet.vr .sheet-close { top: calc(14px + env(safe-area-inset-top)); }
+code { font-size: .9em; background: var(--sand); padding: 1px 6px; border-radius: 6px; }
+
 /* ---------- Responsive ---------- */
 @media (max-width: 1100px) {
   :root { --rail: 200px; --gutter: 32px; }
