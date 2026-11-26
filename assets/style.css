@@ -554,3 +554,17 @@ h1 { letter-spacing: .01em; }
 .video-card .vr-thumb img { position: absolute; inset: 0; }
 .video-stage video { width: 100%; height: 100%; object-fit: contain; background: #000; display: block; }
 .video-stage.vertical video { max-width: min(100%, calc(100dvh * 9 / 16)); margin: 0 auto; }
+
+/* ---------- hero: official exterior render on the right ---------- */
+@media (min-width: 901px) {
+  .hero-bg { left: 44%; width: 56%; object-position: 62% 0%; transform-origin: 58% 22%; }
+  .hero-shade { background:
+    linear-gradient(90deg, var(--night) 0%, var(--night) 44%, rgba(18,11,10,.6) 51%, rgba(18,11,10,0) 64%),
+    linear-gradient(0deg, rgba(18,11,10,.85) 0%, rgba(18,11,10,0) 30%),
+    linear-gradient(180deg, rgba(18,11,10,.55) 0%, rgba(18,11,10,0) 16%); }
+  .hero-lines { mask-image: linear-gradient(90deg, #000 0%, transparent 48%); -webkit-mask-image: linear-gradient(90deg, #000 0%, transparent 48%); }
+}
+@media (max-width: 900px) {
+  .hero-bg { object-position: 60% 0%; }
+}
+@media (min-width: 901px) { .hero-lead { max-width: 22em; } }

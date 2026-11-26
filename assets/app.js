@@ -84,7 +84,7 @@
   V.home = function () {
     var ev = (CFG.events || []).map(function (e) { return e.date.replace(/（.*?）/, "") + " " + e.city; }).join("・");
     return '<section class="hero2">' +
-      '<img class="hero-bg" src="' + src("assets/img/living-e.jpg") + '" alt="Aviera Skye E 戶型挑高客餐廳效果圖">' +
+      '<img class="hero-bg" src="' + src("assets/img/facade.jpg") + '" alt="Aviera Bangsar South 雙塔外觀效果圖">' +
       '<div class="hero-shade" aria-hidden="true"></div><div class="hero-lines" aria-hidden="true"></div>' +
       '<div class="hero-content">' +
         (ev ? '<div class="hero-kicker"><span class="pulse"></span>台灣首發說明會・' + ev + "</div>" : "") +
@@ -100,7 +100,7 @@
         '<div class="kpi"><b>0</b><span>小時・與台灣時差</span></div>' +
       "</div>" +
       '<div class="hero-clock" aria-live="off"><span class="lbl">KUALA LUMPUR</span><b id="klClock">--:--</b><span class="lbl">FREEHOLD・永久地契</span></div>' +
-      '<span class="hero-cap">E 戶型客餐廳・效果圖</span>' +
+      '<span class="hero-cap">Aviera Bangsar South 外觀・效果圖</span>' +
     "</section>" +
     '<section class="luxe">' +
       '<div class="luxe-inner">' +
@@ -116,7 +116,7 @@
     "</section>" +
     '<section class="section">' +
       '<div class="grid g2">' +
-        '<a class="tower" href="#residence"><img loading="lazy" src="' + src("assets/img/master-e.jpg") + '" alt=""><span class="tower-body"><span class="eyebrow light">Tower B</span><b>Aviera Skye</b><span>57 層・439 戶・954–1,625 平方呎雙層樓中樓，D、E 系列 3 房，最多 4 個車位。<em>本次台灣推出</em></span></span></a>' +
+        '<a class="tower" href="#residence"><img loading="lazy" src="' + src("assets/img/living-e.jpg") + '" alt=""><span class="tower-body"><span class="eyebrow light">Tower B</span><b>Aviera Skye</b><span>57 層・439 戶・954–1,625 平方呎雙層樓中樓，D、E 系列 3 房，最多 4 個車位。<em>本次台灣推出</em></span></span></a>' +
         '<div class="tower muted-tower"><img loading="lazy" src="' + src("assets/img/coworking.jpg") + '" alt=""><span class="tower-body"><span class="eyebrow light">Tower A</span><b>Aviera Flex</b><span>35 層・594 戶・260–807 平方呎精巧單位，搭配共享辦公空間，鎖定都市專業族群。</span></span></div>' +
       "</div>" +
       (CFG.showDeveloperLogo ? '<a class="dev-strip mt" href="#developer">' + devLogo() + '<span><span class="eyebrow">開發商</span><br>Tan &amp; Tan Developments Berhad・IGB 集團旗下・1971 年成立</span></a>' : "") +
