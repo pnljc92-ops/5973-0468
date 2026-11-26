@@ -49,7 +49,9 @@
     { id: "starbuy", label: "Star Buy 40", team: true }
   ];
 
+  var BUILD = window.AVIERA_BUILD || "開發版";
   function renderNav(active) {
+    var bv = $("#buildVer"); if (bv) bv.textContent = "版本 " + BUILD;
     var bl = $(".brand-logo"); if (bl && IMG["assets/logo/aviera-bangsar-south-cream.svg"]) bl.src = IMG["assets/logo/aviera-bangsar-south-cream.svg"];
     var n = 0;
     $("#nav").innerHTML = ROUTES.map(function (r) {
@@ -67,6 +69,7 @@
       "<p>本頁所有圖片、效果圖與示意圖均為藝術家構想，僅供參考。開發商保留依主管機關核准修改、調整本案任何部分之權利；所有資訊、規格、格局與公設以最終核准為準，不構成任何陳述或契約義務。實際規格以買賣合約（SPA）為準。台幣金額以 RM1＝NTD" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。</p>" +
       "<p lang=\"en\">All illustrations, renderings, photographs, and visual representations are artist’s impressions and are intended for visualisation purposes only. The Developer reserves the right to amend, modify, or vary any aspect of the development as approved by the relevant authorities. All information, specifications, layouts, and facilities are subject to final approval and shall not constitute any representation or contractual obligation.</p>" +
       "<p lang=\"en\">Developer: Corpool Holdings Sdn. Bhd. (198101010723) • Address: Level 32, The Gardens South Tower, Mid Valley City, Lingkaran Syed Putra, Kuala Lumpur, Malaysia • Developer License No.: 31438/07-2031/0185(N) • Validity Period: 16/07/2026 – 15/07/2031 • Advertising &amp; Sales Permit No.: 31438-2/09-2029/0726(A)-(S) • Validity Period: 30/09/2026 – 29/09/2029 • Approving Authority: Dewan Bandaraya Kuala Lumpur (DBKL) • Building Plan No.: DBKL.JKB.BPS1OSC20260652(5) • Land Tenure: Freehold • Type of Property: Serviced Apartment • Block 1A (230 units) • Built-up: Type B – 543 sq. ft. (180 units), Type C – 807 sq. ft. (50 units) • Selling Price: RM666,000 (Min.) – RM985,000 (Max.) • Block 1B (439 units) • Built-up: Type D1–D3 – 954 sq. ft. (310 units), Type D4–D5 – 1,107 sq. ft. (2 units), Type D6–D7 – 1,168 sq. ft. (4 units), Type E1–E2 – 1,338 sq. ft. (121 units), Type E3 – 1,559 sq. ft. (1 unit), Type E4 – 1,625 sq. ft. (1 unit) • Selling Price: RM996,000 (Min.) – RM1,846,000 (Max.) • Bumiputra Discount: 5% • Land Encumbrances: None • Expected Completion: May 2031 • IKLAN INI TELAH DILULUSKAN OLEH JABATAN PERUMAHAN NEGARA</p>" +
+      "<p>網頁版本：" + BUILD + "</p>" +
       "</div>";
   }
   function mood(img, en, zh) {

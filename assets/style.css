@@ -590,3 +590,6 @@ h1 { letter-spacing: .01em; }
 
 .gallery figure.full { grid-column: 1 / -1; grid-row: span 2; }
 @media (max-width: 560px) { .gallery figure.full { grid-row: auto; } }
+
+.build-ver { padding: 0 28px 4px; font-size: 11px; letter-spacing: .04em; opacity: .55; color: var(--aura-ink); font-variant-numeric: tabular-nums; }
+@media (max-width: 900px) { .build-ver { display: none; } }

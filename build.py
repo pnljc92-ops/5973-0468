@@ -2,7 +2,8 @@
 """把 index.html + assets/ 打包成單一檔案 dist/aviera-ipad.html（圖片內嵌，可離線開啟）。
 用法：python3 build.py
 """
-import base64, json, mimetypes, pathlib, re
+import base64, datetime, json, mimetypes, pathlib, re, zipfile
+from zoneinfo import ZoneInfo
 
 ROOT = pathlib.Path(__file__).resolve().parent
 OUT = ROOT / "dist" / "aviera-ipad.html"
@@ -30,7 +31,10 @@ def main() -> None:
     for path, uri in images.items():
         html = html.replace(f'src="{path}"', f'src="{uri}"')
     html = html.replace('<link rel="stylesheet" href="assets/style.css">', f"<style>\n{css}\n</style>")
+    now = datetime.datetime.now(ZoneInfo("Asia/Taipei"))
+    build = now.strftime("%Y-%m-%d %H:%M")
     bundle = (
+        f"<script>window.AVIERA_BUILD = {json.dumps(build)};</script>\n"
         f"<script>\n{data_js}\n</script>\n"
         f"<script>window.AVIERA_IMAGES = {json.dumps(images)};</script>\n"
         f"<script>\n{app_js}\n</script>"
@@ -52,7 +56,16 @@ def main() -> None:
     icon = ROOT / "assets/logo/apple-touch-icon.png"
     if icon.exists():
         (site / "apple-touch-icon.png").write_bytes(icon.read_bytes())
+    # versioned upload package: dist/aviera-site_YYYY-MM-DD_HHMM.zip (older packages are removed)
+    for old_zip in (ROOT / "dist").glob("aviera-site*.zip"):
+        old_zip.unlink()
+    zpath = ROOT / "dist" / f"aviera-site_{now.strftime('%Y-%m-%d_%H%M')}.zip"
+    with zipfile.ZipFile(zpath, "w", zipfile.ZIP_DEFLATED) as z:
+        for f in sorted(site.rglob("*")):
+            if f.is_file():
+                z.write(f, f.relative_to(site.parent))
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1024 / 1024:.1f} MB, {len(images)} images)")
+    print(f"version {build} → {zpath.relative_to(ROOT)} ({zpath.stat().st_size / 1024 / 1024:.1f} MB)")
 
 
 if __name__ == "__main__":
