@@ -25,6 +25,18 @@ window.AVIERA_CONFIG = {
   //   "Developer logos are strictly prohibited in all advertisements and marketing materials."
   //   本頁僅供內部業務於 iPad 使用（2026/11/25 決定開啟）。若連結對外公開，請先取得開發商同意。
   showDeveloperLogo: true,
+  // 預估月租（來源：Aviera 銷售素材_台灣.pdf 第 24 頁「樓中樓租賃市場」）
+  rent: {
+    D: { min: 5000, max: 5500, ping: 26.8 },
+    E: { min: 6500, max: 7500, ping: 37.6 }
+  },
+  rentComps: [
+    { name: "Novum", ping: 27.7, rent: 5000, kind: "刊登開價" },
+    { name: "Laurel Residence", ping: 25.4, rent: 5500, kind: "刊登開價" },
+    { name: "Bangsar Hill Park", ping: 37.8, rent: 6500, kind: "刊登開價" },
+    { name: "Bangsar Hill Park", ping: 37.8, rent: 7500, kind: "企業租賃成交報導" }
+  ],
+  rentSource: "引用 iProperty 2026 年 9–11 月刊登資料、EdgeProp 2026 年 7 月企業租賃報導。依原研究整理，非即時行情。",
   // 業務專區密碼（只是防止客戶誤觸，不是安全保護）
   teamPin: "2026",
   // 台灣團隊聯絡方式 —— 請自行填入

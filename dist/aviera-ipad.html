@@ -609,6 +609,26 @@ h1 { letter-spacing: .01em; }
 .build-ver { padding: 0 28px 4px; font-size: 11px; letter-spacing: .04em; opacity: .55; color: var(--aura-ink); font-variant-numeric: tabular-nums; }
 @media (max-width: 900px) { .build-ver { display: none; } }
 
+/* ---------- rent simulation ---------- */
+.rent-card .rc-lbl { display: block; margin-top: 14px; font-size: 13px; color: var(--muted); }
+.rent-card b { font-size: 30px; }
+.rent-card .rc-yield { color: var(--aura); }
+.rentsim { background: var(--beige); border-radius: 16px; padding: 20px 22px; }
+.rentsim h3 { margin: 0 0 12px; }
+.rs-row { display: flex; justify-content: space-between; align-items: baseline; }
+.rs-row b { font-family: "Gilda Display", serif; font-weight: 400; font-size: 28px; color: var(--aura); font-variant-numeric: tabular-nums; }
+.rentsim input[type=range] { width: 100%; margin: 10px 0 2px; accent-color: var(--aura); height: 32px; }
+.rs-scale { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); }
+.rs-out { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin-top: 16px; }
+.rs-out > div { background: var(--card); border-radius: 12px; padding: 12px 14px; }
+.rs-out span { display: block; font-size: 12px; color: var(--muted); }
+.rs-out b { display: block; font-family: "Gilda Display", serif; font-weight: 400; font-size: 24px; font-variant-numeric: tabular-nums; }
+.rs-out small { display: block; font-size: 12px; color: var(--muted); }
+.rs-out > div:first-child b { color: var(--aura); }
+@media (max-width: 560px) { .rs-out { grid-template-columns: 1fr; } }
+.rs-out b { font-size: 21px; white-space: nowrap; }
+.rs-out span { white-space: nowrap; }
+
 </style>
 </head>
 <body>
@@ -641,7 +661,7 @@ h1 { letter-spacing: .01em; }
   </div>
 </div>
 
-<script>window.AVIERA_BUILD = "2026-11-26 11:11";</script>
+<script>window.AVIERA_BUILD = "2026-11-26 11:35";</script>
 <script>
 /* =========================================================
    AVIERA 台灣說明會 iPad 網頁 — 資料檔
@@ -670,6 +690,18 @@ window.AVIERA_CONFIG = {
   //   "Developer logos are strictly prohibited in all advertisements and marketing materials."
   //   本頁僅供內部業務於 iPad 使用（2026/11/25 決定開啟）。若連結對外公開，請先取得開發商同意。
   showDeveloperLogo: true,
+  // 預估月租（來源：Aviera 銷售素材_台灣.pdf 第 24 頁「樓中樓租賃市場」）
+  rent: {
+    D: { min: 5000, max: 5500, ping: 26.8 },
+    E: { min: 6500, max: 7500, ping: 37.6 }
+  },
+  rentComps: [
+    { name: "Novum", ping: 27.7, rent: 5000, kind: "刊登開價" },
+    { name: "Laurel Residence", ping: 25.4, rent: 5500, kind: "刊登開價" },
+    { name: "Bangsar Hill Park", ping: 37.8, rent: 6500, kind: "刊登開價" },
+    { name: "Bangsar Hill Park", ping: 37.8, rent: 7500, kind: "企業租賃成交報導" }
+  ],
+  rentSource: "引用 iProperty 2026 年 9–11 月刊登資料、EdgeProp 2026 年 7 月企業租賃報導。依原研究整理，非即時行情。",
   // 業務專區密碼（只是防止客戶誤觸，不是安全保護）
   teamPin: "2026",
   // 台灣團隊聯絡方式 —— 請自行填入
@@ -814,6 +846,15 @@ window.AVIERA_SCHEDULE = [
   function floorOf(u) { return parseInt(u.split("-")[1], 10); }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
+  function rentOf(type) { return (CFG.rent || {})[type.charAt(0)] || null; }
+  function pct(x) { return (x * 100).toFixed(2) + "%"; }
+  /* yield range over Star Buy units of the standard size for each series (954 / 1,338 sq ft) */
+  function yieldRange(series, sqft) {
+    var r = (CFG.rent || {})[series]; if (!r) return null;
+    var nets = UNITS.filter(function (u) { return u.type.charAt(0) === series && u.sqft === sqft; }).map(function (u) { return u.price * (1 - CFG.discount); });
+    if (!nets.length) return null;
+    return { lo: r.min * 12 / Math.max.apply(null, nets), hi: r.max * 12 / Math.min.apply(null, nets) };
+  }
   function calc(unit) {
     var P = unit.price, D = Math.round(P * CFG.discount), N = P - D;
     var sign = P * 0.10 - D - CFG.bookingFee;
@@ -1084,18 +1125,30 @@ window.AVIERA_SCHEDULE = [
       shortNote() + "</section>";
   };
 
+  function rentBlock() {
+    var R = CFG.rent || {}, yd = yieldRange("D", 954), ye = yieldRange("E", 1338);
+    function card(k, y) {
+      var r = R[k]; if (!r) return "";
+      return '<div class="card stat rent-card"><div class="eyebrow">' + k + ' 戶型・' + r.ping + ' 坪</div>' +
+        '<span class="rc-lbl">預估月租</span><b>RM ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") + "</b>" +
+        (y ? '<span class="rc-lbl">預估年毛租金投報率</span><b class="rc-yield">' + (y.lo * 100).toFixed(2) + "–" + (y.hi * 100).toFixed(2) + "%</b>" : "") + "</div>";
+    }
+    return '<h3 class="mt-l">Aviera Skye 樓中樓租金預估</h3>' +
+      '<div class="grid g2 mt-s">' + card("D", yd) + card("E", ye) + "</div>" +
+      '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。個別單位試算請見業務專區。</p>' +
+      '<h3 class="mt">周邊全配家具租金參考</h3>' +
+      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>社區</th><th class="num">面積</th><th class="num">月租（RM）</th><th>資料性質</th></tr></thead><tbody>' +
+        (CFG.rentComps || []).map(function (c) { return "<tr><td>" + esc(c.name) + '</td><td class="num">' + c.ping + ' 坪</td><td class="num">' + c.rent.toLocaleString("en-US") + "</td><td>" + esc(c.kind) + "</td></tr>"; }).join("") +
+      "</tbody></table></div>" +
+      '<p class="note">資料來源：' + esc(CFG.rentSource || "") + "預估租金與投報率僅供參考，不代表保證收益。</p>";
+  }
+
   V.market = function () {
     return '<section class="section view">' +
       '<div class="eyebrow">Rental Market</div>' +
       "<h1>企業租客撐起的租賃需求</h1>" +
       '<p class="lead">孟沙南區的租屋需求主要來自區內的就業人口：跨國企業區域總部、金融科技、共享服務中心與醫療相關產業。這類租客多為外派人員與專業人士，租期普遍 1–3 年。</p>' +
-      '<h3 class="mt-l">區域租金行情參考（每月）</h3>' +
-      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>格局</th><th>面積</th><th class="num">月租區間</th></tr></thead><tbody>' +
-        '<tr><td>Studio／1 房</td><td>400 – 600 平方呎</td><td class="num">RM 2,000 – 3,500</td></tr>' +
-        '<tr><td>2 房</td><td>600 – 900 平方呎</td><td class="num">RM 3,500 – 5,500</td></tr>' +
-        '<tr><td>3 房以上</td><td>900 – 1,200 平方呎</td><td class="num">RM 5,500 – 8,000</td></tr>' +
-      "</tbody></table></div>" +
-      '<p class="note">資料整理自 PropertyGuru、Mudah.my 等公開掛牌資訊（2024–2025），為區域行情，不代表本案未來租金。</p>' +
+      rentBlock() +
       '<div class="grid g3 mt-l">' +
         '<div class="card"><h3>主力租客</h3><p>企業外派家庭偏好 2–3 房、全裝修、設施完善的物件，且續租意願高。</p></div>' +
         '<div class="card"><h3>適合的持有方式</h3><p>以長期持有、穩定收租為主的配置型資產，而非短期轉手。</p></div>' +
@@ -1396,6 +1449,35 @@ window.AVIERA_SCHEDULE = [
         "</button>";
     }).join("");
   }
+  function rentSim(u, c) {
+    var r = rentOf(u.type); if (!r) return "";
+    var mid = r.min;
+    return '<div class="rentsim mt" data-net="' + c.N + '" data-mgmt="' + c.mgmt + '">' +
+      '<h3>租金投報試算</h3>' +
+      '<label class="rs-row"><span>預估月租</span><b id="rsRent">RM ' + mid.toLocaleString("en-US") + "</b></label>" +
+      '<input id="rsSlider" type="range" min="' + r.min + '" max="' + r.max + '" step="100" value="' + mid + '" aria-label="預估月租">' +
+      '<div class="rs-scale"><span>RM ' + r.min.toLocaleString("en-US") + "</span><span>RM " + r.max.toLocaleString("en-US") + "</span></div>" +
+      '<div class="rs-out">' +
+        '<div><span>年毛租金投報率</span><b id="rsYield"></b></div>' +
+        '<div><span>年租金（12 個月）</span><b id="rsYear"></b><small id="rsYearNtd"></small></div>' +
+        '<div><span>扣管理費後</span><b id="rsNet"></b><small>年租金 − 12 個月管理費</small></div>' +
+      "</div>" +
+      '<p class="note mt-s">預估月租依銷售素材 ' + u.type.charAt(0) + ' 戶型（' + r.ping + ' 坪）RM ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") +
+        (Math.abs(u.ping - r.ping) > 1 ? "；本單位為 " + u.ping + " 坪，實際租金可能不同" : "") +
+        "。投報率＝年租金 ÷ 優惠後淨價（" + rm(c.N) + "）× 100%。預估值，不代表保證收益。</p>" +
+    "</div>";
+  }
+  function updateRentSim() {
+    var box = $(".rentsim"), s = $("#rsSlider"); if (!box || !s) return;
+    var rent = +s.value, net = +box.getAttribute("data-net"), mgmt = +box.getAttribute("data-mgmt");
+    var yr = rent * 12;
+    $("#rsRent").textContent = "RM " + rent.toLocaleString("en-US");
+    $("#rsYield").textContent = pct(yr / net);
+    $("#rsYear").textContent = rm(yr);
+    $("#rsYearNtd").textContent = ntd(yr);
+    $("#rsNet").textContent = pct((yr - mgmt * 12) / net);
+  }
+
   function unitSheet(id) {
     var u = UNITS.filter(function (x) { return x.u === id; })[0]; if (!u) return;
     var c = calc(u), t = TYPES[u.type] || {}, st = statuses[u.u] || "open";
@@ -1432,10 +1514,12 @@ window.AVIERA_SCHEDULE = [
             row("房價＋費用合計", c.total, "total") +
           "</tbody></table></div>" +
           '<ul class="spec mt"><li><span>管理費＋維修基金</span><span>約 ' + rm2(Math.round(c.mgmt * 100) / 100) + " / 月</span></li><li><span>車位</span><span>" + (t.parking || "依車位配置表") + "</span></li></ul>" +
+          rentSim(u, c) +
           '<p class="note mt-s">試算假設訂金已付、' + Math.round(CFG.discount * 100) + "% 折扣於簽約時全額抵扣。台幣按 RM1＝NTD" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。價格、折扣、付款安排及費用以開發商與律師最終確認為準。</p>" +
         "</div>" +
       "</div>"
     );
+    updateRentSim();
   }
 
   /* ---------- overlay ---------- */
@@ -1608,6 +1692,7 @@ window.AVIERA_SCHEDULE = [
       route();
     } else { $("#pinMsg").textContent = "密碼不正確"; $("#pinInput").value = ""; }
   });
+  document.addEventListener("input", function (e) { if (e.target.id === "rsSlider") updateRentSim(); });
   document.addEventListener("change", function (e) {
     if (e.target.id !== "fxInput") return;
     var v = parseFloat(e.target.value);
