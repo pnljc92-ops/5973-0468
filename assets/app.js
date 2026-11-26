@@ -110,7 +110,6 @@
     { id: "market", label: "租賃市場" },
     { id: "process", label: "購屋流程" },
     { id: "faq", label: "常見問題" },
-    { id: "contact", label: "說明會・聯絡" },
     { sep: true },
     { id: "starbuy", label: "Star Buy 40", team: true }
   ];
@@ -162,7 +161,7 @@
         (ev ? '<div class="hero-kicker"><span class="pulse"></span>台灣首發說明會・' + ev + "</div>" : "") +
         '<h1 class="hero-logo"><img src="' + src("assets/logo/aviera-skye-cream.svg") + '" alt="AVIERA Skye" width="436" height="139"></h1>' +
         '<p class="hero-title">吉隆坡・孟沙南區<br>永久地契三房樓中樓</p>' +
-        '<p class="hero-lead">把兩層透天的生活格局搬上高空。上層靜、下層動，挑高客廳迎進整片天光。</p>' +
+        '<p class="hero-lead">把兩層透天的生活格局搬上高空。上層靜、下層動，6.2 米挑高客廳迎進整片天光。</p>' +
         '<div class="cta-row"><a class="btn cream" href="#residence">看戶型</a>' + ((CFG.vrTours || []).length ? vrButton("btn ghost-cream", "360° VR") : "") + '<a class="btn ghost-cream" href="#location">看地段</a></div>' +
       "</div>" +
       '<div class="hero-kpis">' +
@@ -310,7 +309,7 @@
       '<p class="lead">Aviera Skye 把雙層透天的格局帶進高樓：下層是客餐廳與廚房，上層是臥室與家庭空間；挑高客廳讓採光與空間感加倍，一家人有共處的地方，也各自有安靜的角落。</p>' +
       mood("assets/img/mood-family.jpg", "A Landed Sanctuary Up High", "一道樓梯，連起一家人的日常") +
       '<div class="grid g4 mt">' +
-        '<div class="card stat"><b>約 3.3 m</b><span>樓板到樓板高度・無包樑處約 3.1 m</span></div>' +
+        '<div class="card stat"><b>6.2 m</b><span>客廳雙層挑高・其餘空間樓板到樓板約 3.3 m</span></div>' +
         '<div class="card stat"><b>D・E 系列</b><span>954 – 1,625 平方呎，共 11 種戶型</span></div>' +
         '<div class="card stat"><b>最多 4 車位</b><span>E 系列 2–4 個獨立車位</span></div>' +
         '<div class="card stat"><b>RM0.48</b><span>每平方呎每月管理費（含維修基金）</span></div>' +
@@ -454,7 +453,7 @@
       ["跟 Kerinchi 捷運站有直接連通嗎？", "沒有直接連通通道。Kerinchi 站的連接天橋就在基地旁，Universiti 站約 750 公尺。"],
       ["樓中樓可以自己加樓板嗎？", "不行。加設樓板會偏離核准的建築圖。"],
       ["可以改格局嗎？", "D、E 系列的非結構牆可在管理處核准後調整；任何單位都不得拆改戶與戶之間的分戶牆。"],
-      ["室內高度多少？", "樓板到樓板約 3.3 公尺；無包樑處約 3.1 公尺，包樑處約 2.7 公尺；D 系列浴室約 2.4 公尺。"],
+      ["室內高度多少？", "客廳為雙層挑高，約 6.2 公尺；其餘空間樓板到樓板約 3.3 公尺；無包樑處約 3.1 公尺，包樑處約 2.7 公尺；D 系列浴室約 2.4 公尺。"],
       ["有幾個車位？可以加買嗎？", "D 系列為 1 個縱列車位或 2–3 個獨立車位，E 系列 2–4 個獨立車位，依單位配置。不開放加購車位。"],
       ["有電動車充電嗎？", "地面層 Tower B 大廳前設有 10 個 AC 充電車位；個人車位無法安裝充電樁。"],
       ["電費是商用還是住宅費率？", "B、C、D、E 戶型在交屋後可申請轉為住宅電費（與商用費率約差 40–50%）。E 系列為三相電。"],
@@ -470,16 +469,6 @@
       '<div class="mt">' + qa.map(function (x) { return '<details class="faq"><summary>' + x[0] + "</summary><div>" + x[1] + "</div></details>"; }).join("") + "</div>" +
       '<p class="note mt">整理自開發商 FAQ（2026/10/20 版），以開發商最終確認為準。</p>' +
       "</section>";
-  };
-
-  V.contact = function () {
-    return '<section class="section view">' +
-      '<div class="eyebrow">Taiwan Seminar</div><h1>台灣首發說明會</h1>' +
-      '<div class="grid g2 mt">' + CFG.events.map(function (e) { return '<div class="card stat"><b>' + e.city + "</b><span>" + e.date + "</span></div>"; }).join("") + "</div>" +
-      '<h3 class="mt-l">聯絡我們</h3>' +
-      '<div class="grid g2 mt-s">' + CFG.contacts.map(function (c) { return '<div class="card"><h3>' + esc(c.name) + '</h3><p>' + esc(c.role) + "<br>LINE：" + esc(c.line) + "<br>電話：" + esc(c.phone) + "</p></div>"; }).join("") + "</div>" +
-      '<div class="band mt"><p style="margin:0">官方網站 <b>www.aviera.com.my</b></p></div>' +
-      disclaimerHTML() + "</section>";
   };
 
   /* ---------- video ---------- */
