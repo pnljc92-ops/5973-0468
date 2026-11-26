@@ -764,3 +764,156 @@ ul.note { padding-left: 1.2em; }
 @media (max-width: 1100px) { .tiers.g4 { grid-template-columns: repeat(2, minmax(0,1fr)); } }
 @media (max-width: 560px) { .tiers.g4, .docs.g2 { grid-template-columns: 1fr; } }
 .tier-sez dd.big { font-size: 18px; line-height: 1.45; }
+
+/* ---------- MM2H motion: hero ---------- */
+.mm2h-hero { position: relative; overflow: hidden; color: var(--cream); background: radial-gradient(90% 120% at 50% 0%, #3A1B16 0%, var(--night) 62%); }
+.mm2h-hero::after { content: ""; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(90deg, rgba(255,239,207,.04) 1px, transparent 1px); background-size: 120px 100%; }
+.mm2h-hero .luxe-inner { padding-top: 0; padding-bottom: 0; }
+.mm2h-hero .mh-text { padding-top: 64px; position: relative; z-index: 2; }
+.mm2h-hero h1 { color: var(--cream); font-size: clamp(34px, 4.8vw, 58px); line-height: 1.15; margin: 14px 0 0; max-width: 6.4em; }
+.mh-lead { color: rgba(255,239,207,.78); max-width: 34em; font-size: 17px; line-height: 1.8; margin: 18px 0 0; }
+.mh-sky { position: relative; z-index: 1; margin-top: -10px; }
+.mh-sky svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mh-sky .ln { fill: none; stroke: rgba(255,239,207,.32); stroke-width: 1.3; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: lnDraw 2.4s cubic-bezier(.6,0,.2,1) calc(var(--i) * 35ms + 250ms) forwards; }
+.mh-sky .ln.lm { stroke: var(--gold); stroke-width: 1.8; animation-duration: 3s; }
+.mh-sky .ln.palm { stroke: rgba(232,194,122,.75); }
+.mh-sky .ln.ground { stroke: rgba(232,194,122,.55); animation-delay: 0ms; }
+@keyframes lnDraw { to { stroke-dashoffset: 0; } }
+.mh-sky .win circle { fill: var(--gold); opacity: 0; animation: twinkle 5s ease-in-out calc(var(--t) + 2.4s) infinite; }
+@keyframes twinkle { 0%, 100% { opacity: .08; } 40% { opacity: .95; } 70% { opacity: .35; } }
+.mh-sky .moon circle:last-child { fill: rgba(232,194,122,.14); stroke: rgba(232,194,122,.55); stroke-width: 1; }
+.mh-sky .moon { animation: moonRise 2.6s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes moonRise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+.mh-sky .trail { fill: none; stroke: rgba(255,239,207,.22); stroke-width: 1; stroke-dasharray: 2 9; animation: march 1.4s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -11; } }
+.mh-plane path { fill: var(--cream); filter: drop-shadow(0 0 6px rgba(232,194,122,.7)); }
+.mh-nums { position: relative; z-index: 1; padding-top: 6px !important; padding-bottom: 48px !important; }
+.mh-flower { position: absolute; top: 28px; right: 3%; width: min(30vw, 300px); z-index: 1; pointer-events: none; }
+.mh-flower svg { width: 100%; height: auto; display: block; overflow: visible; }
+.hib { transform-origin: 0 0; animation: hibSpin 90s linear infinite; }
+@keyframes hibSpin { to { transform: rotate(360deg); } }
+.hib .petal { fill: rgba(200,48,58,0); stroke: var(--gold); stroke-width: 1.1; stroke-dasharray: 1; stroke-dashoffset: 1; animation: lnDraw 1.8s ease calc(var(--i) * 160ms + 500ms) forwards, petalFill 1.4s ease calc(var(--i) * 160ms + 1.9s) forwards; }
+@keyframes petalFill { to { fill: rgba(200,48,58,.30); } }
+.hib .vein, .hib .stamen { fill: none; stroke: rgba(232,194,122,.7); stroke-width: .9; stroke-dasharray: 1; stroke-dashoffset: 1; animation: lnDraw 1.4s ease 2.2s forwards; }
+.hib .stamen { stroke: var(--gold); stroke-width: 1.6; }
+.hib .pollen circle, .hib .core { fill: var(--gold); opacity: 0; animation: mhFade .8s ease 3.2s forwards; }
+.hib .core { fill: rgba(232,194,122,.5); }
+@keyframes mhFade { to { opacity: 1; } }
+
+/* ---------- MM2H motion: why Malaysia tiles ---------- */
+.why { position: relative; padding: 24px 22px 22px; overflow: hidden; }
+.why svg { width: 54px; height: 54px; display: block; overflow: visible; }
+.why .ic { fill: none; stroke: var(--aura); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.why .ic.gold { stroke: #C99A45; }
+.motion .why[data-reveal] .ic { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.5s cubic-bezier(.6,0,.2,1) calc(var(--d, 0ms) + 250ms); }
+.motion .why[data-reveal].in .ic { stroke-dashoffset: 0; }
+.motion .why[data-reveal].in .ic.dashy { stroke-dasharray: .06 .08; animation: march2 1.2s linear infinite; }
+@keyframes march2 { to { stroke-dashoffset: -.14; } }
+.why .sec { transform-origin: 24px 24px; transform-box: view-box; animation: spin 8s steps(60) infinite; }
+.why .spin { transform-origin: 24px 24px; transform-box: view-box; animation: spin 28s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.why .bob { animation: bob 3.2s ease-in-out infinite; }
+@keyframes bob { 50% { transform: translate(2px, -3px); } }
+.why .beat { transform-origin: 24px 26px; transform-box: view-box; animation: beat 1.6s ease-in-out infinite; }
+@keyframes beat { 0%, 60%, 100% { transform: scale(1); } 15% { transform: scale(1.08); } 30% { transform: scale(.98); } 45% { transform: scale(1.05); } }
+.why .swing { transform-origin: 44px 18px; transform-box: view-box; animation: swing 2.6s ease-in-out infinite; }
+@keyframes swing { 50% { transform: rotate(14deg); } }
+.why .dot { fill: #C99A45; animation: typing 1.4s ease-in-out infinite; }
+.why .dot:nth-of-type(2) { animation-delay: .2s; } .why .dot:nth-of-type(3) { animation-delay: .4s; }
+@keyframes typing { 0%, 60%, 100% { opacity: .25; transform: translateY(0); } 30% { opacity: 1; transform: translateY(-2px); } }
+.why .glow { fill: #E8C27A; animation: glowWin 3s ease-in-out infinite; }
+@keyframes glowWin { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+.why b { display: block; font-family: "Gilda Display", var(--serif); font-weight: 400; font-size: 34px; line-height: 1.1; color: var(--aura); margin-top: 16px; white-space: nowrap; }
+.why b small { font-family: var(--sans); font-size: 13.5px; color: var(--muted); margin-left: 6px; letter-spacing: .02em; }
+.why h3 { margin: 6px 0; font-size: 18px; }
+.why p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.65; }
+.why::after { content: ""; position: absolute; right: -40px; bottom: -40px; width: 120px; height: 120px; border-radius: 50%; background: radial-gradient(circle, rgba(232,194,122,.18), transparent 70%); }
+
+/* ---------- MM2H motion: flight + clocks ---------- */
+.flight { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 36px; align-items: center; }
+.fl-map svg { width: 100%; height: auto; max-height: 560px; overflow: visible; display: block; }
+.fl-map .land circle { fill: rgba(255,239,207,.2); }
+.fl-map .route { fill: none; stroke: var(--gold); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; }
+.flight.in .fl-map .route { animation: lnDraw 1.8s cubic-bezier(.6,0,.2,1) .3s forwards; }
+.fl-map .route-dash { fill: none; stroke: var(--cream); stroke-width: 2; stroke-dasharray: 3 12; opacity: 0; }
+.flight.in .fl-map .route-dash { animation: mhFade .6s ease 2.1s forwards, march3 1s linear infinite; }
+@keyframes march3 { to { stroke-dashoffset: -15; } }
+.fl-plane { opacity: 0; }
+.flight.in .fl-plane { animation: mhFade .5s ease 2s forwards; }
+.fl-plane path { fill: var(--cream); filter: drop-shadow(0 0 8px rgba(232,194,122,.9)); }
+.fl-map .city .core { fill: var(--gold); stroke: var(--night); stroke-width: 2; }
+.fl-map .city .pulse-ring { fill: none; stroke: var(--gold); stroke-width: 2; transform-box: fill-box; transform-origin: center; animation: pinPulse 2.4s ease-out infinite; }
+.fl-map .city text { fill: var(--cream); font-size: 26px; font-family: var(--sans); paint-order: stroke; stroke: rgba(18,11,10,.9); stroke-width: 5px; }
+.fl-map .city text.en { font-size: 14px; letter-spacing: .22em; fill: var(--gold); }
+.dclocks { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; }
+.dclock { text-align: center; }
+.dclock svg { width: 100%; max-width: 180px; display: block; margin: 0 auto; }
+.dclock .face { fill: rgba(255,239,207,.04); stroke: rgba(255,239,207,.3); stroke-width: 1; }
+.dclock .tk { stroke: rgba(255,239,207,.35); stroke-width: .8; }
+.dclock .tk.q { stroke: var(--gold); stroke-width: 2; }
+.dclock line { stroke-linecap: round; }
+.dclock .hh line { stroke: var(--cream); stroke-width: 3.4; }
+.dclock .mm line { stroke: var(--cream); stroke-width: 2.2; }
+.dclock .ss line { stroke: var(--gold); stroke-width: 1; }
+.dclock .pin { fill: var(--gold); }
+.dclock b { display: block; font-family: "Gilda Display", serif; font-weight: 400; font-size: 30px; color: var(--cream); margin-top: 10px; font-variant-numeric: tabular-nums; letter-spacing: .04em; }
+.dclock span { font-size: 13px; letter-spacing: .24em; color: var(--gold); }
+.dclocks .eq { font-family: "Gilda Display", serif; font-size: 44px; color: var(--gold); animation: eqPulse 2.4s ease-in-out infinite; }
+@keyframes eqPulse { 50% { opacity: .35; } }
+.numbers.fl-nums { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+/* ---------- MM2H motion: mini visuals ---------- */
+.viz-fig { height: 150px; display: grid; place-items: center; margin-bottom: 14px; }
+.ring-fig { position: relative; }
+.ring-fig svg { width: 140px; height: 140px; }
+.ring-fig .track { fill: none; stroke: var(--line); stroke-width: 10; }
+.ring-fig .arc { fill: none; stroke: var(--aura); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 77.5 400; stroke-dashoffset: 0; transition: stroke-dashoffset 1.8s cubic-bezier(.6,0,.2,1) calc(var(--d, 0ms) + 300ms); }
+.motion .viz[data-reveal]:not(.in) .ring-fig .arc { stroke-dashoffset: 77.5; }
+.ring-num { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ring-num b { font-family: "Gilda Display", serif; font-weight: 400; font-size: 40px; line-height: 1; color: var(--aura); }
+.ring-num span { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+.fd-fig { width: 100%; align-content: center; gap: 10px; }
+.fd-labels { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+.fd-labels b { font-family: "Gilda Display", serif; font-weight: 400; font-size: 30px; color: var(--aura); margin-right: 4px; }
+.fdbar { height: 16px; border-radius: 99px; background: repeating-linear-gradient(135deg, var(--line) 0 6px, transparent 6px 12px); border: 1px solid var(--line); overflow: hidden; }
+.fdbar i { display: block; height: 100%; width: 50%; border-radius: 99px; background: linear-gradient(90deg, var(--aura), #C99A45); transform-origin: left; transition: transform 1.6s cubic-bezier(.6,0,.2,1) calc(var(--d, 0ms) + 300ms); }
+.motion .viz[data-reveal]:not(.in) .fdbar i { transform: scaleX(0); }
+.fd-uses { display: flex; gap: 6px; flex-wrap: wrap; }
+.fd-uses span { font-size: 12.5px; padding: 3px 10px; border-radius: 99px; border: 1px solid var(--line); color: var(--muted); }
+.yr-fig { width: 100%; align-content: center; gap: 12px; }
+.years { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.years i { height: 44px; border-radius: 6px; background: var(--aura); position: relative; display: grid; place-items: end center; transition: opacity .4s ease calc(var(--k) * 110ms + var(--d, 0ms) + 200ms), transform .4s ease calc(var(--k) * 110ms + var(--d, 0ms) + 200ms); }
+.years i em { font-style: normal; font-size: 11px; color: var(--aura-ink); padding-bottom: 4px; }
+.motion .viz[data-reveal]:not(.in) .years i { opacity: .12; transform: scaleY(.4); }
+.yr-cap { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.yr-cap .up { color: #2f6b4b; }
+
+/* ---------- tier cards: metallic sheen ---------- */
+.tier::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.55) 47%, rgba(255,255,255,.1) 53%, transparent 66%); transform: translateX(-130%); }
+.tier-platinum::after { background: linear-gradient(115deg, transparent 32%, rgba(255,239,207,.22) 48%, transparent 64%); }
+.motion .tier[data-reveal].in::after, .tier:not([data-reveal])::after { animation: sheen 6s ease-in-out calc(var(--d, 0ms) + 700ms) infinite; }
+@keyframes sheen { 0% { transform: translateX(-130%); } 30%, 100% { transform: translateX(130%); } }
+
+@media (max-width: 1000px) {
+  .flight { grid-template-columns: 1fr; }
+  .whys.g4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mh-flower { width: 200px; right: -30px; opacity: .55; }
+}
+@media (max-width: 700px) {
+  .mh-flower { width: 150px; top: 8px; right: -40px; opacity: .35; }
+  .mm2h-hero .mh-text { padding-top: 40px; }
+  .whys.g4, .vizs.g3 { grid-template-columns: 1fr; }
+  .numbers.fl-nums { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mh-sky .ln, .hib .petal, .hib .vein, .hib .stamen, .fl-map .route { stroke-dashoffset: 0 !important; animation: none !important; }
+  .hib .petal { fill: rgba(200,48,58,.3); }
+  .hib, .mh-sky .moon, .mh-sky .trail, .why *, .dclocks .eq, .fl-map .route-dash, .fl-map .city .pulse-ring, .tier::after { animation: none !important; }
+  .mh-sky .win circle, .hib .pollen circle, .hib .core { animation: none; opacity: .6; }
+  .fl-map .route-dash { opacity: .5; }
+}
+
+.why b.txt { font-family: var(--serif); font-size: 26px; padding-top: 6px; white-space: normal; }
+.fd-fig, .yr-fig { place-items: stretch; }
+.fd-fig > *, .yr-fig > * { width: 100%; }
+.fd-labels { align-items: baseline; }

@@ -600,6 +600,111 @@
       "</section>";
   };
 
+  /* ---------- MM2H motion graphics ---------- */
+  var PLANE = "M14 0 L-6 -3 L-10 -12 L-14 -12 L-11 -3 L-17 -2 L-20 -7 L-22 -7 L-20 0 L-22 7 L-20 7 L-17 2 L-11 3 L-14 12 L-10 12 L-6 3 Z";
+  function skylineSVG() {
+    var W = 1200, G = 250, seed = 11, i = 0, d = [], wins = "";
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    function ln(path, cls) { d.push('<path class="ln' + (cls ? " " + cls : "") + '" pathLength="1" style="--i:' + (i++) + '" d="' + path + '"/>'); }
+    var skip = [[96, 164], [300, 362], [520, 692], [852, 918], [1070, 1146]], x = 4;
+    while (x < W - 10) {
+      var w = 26 + Math.round(rnd() * 44), h = 36 + Math.round(rnd() * 92), hit = null;
+      skip.forEach(function (s) { if (x + w > s[0] && x < s[1]) hit = s; });
+      if (hit) { x = hit[1] + 6; continue; }
+      if (x + w > W) w = W - x;
+      ln("M" + x + " " + G + " V" + (G - h) + " H" + (x + w) + " V" + G);
+      for (var k = 0; k < 3; k++) if (rnd() > 0.3) wins += '<circle cx="' + (x + 5 + rnd() * (w - 10)).toFixed(0) + '" cy="' + (G - 8 - rnd() * (h - 14)).toFixed(0) + '" r="1.7" style="--t:' + (rnd() * 5).toFixed(2) + 's"/>';
+      x += w + 5;
+    }
+    // landmarks: KL Tower, twin towers + skybridge, Merdeka 118, palms
+    ln("M326 250 L327 142 M334 250 L333 142 M312 142 H348 L343 129 Q330 117 317 129 Z M330 119 V48 M323 104 H337", "lm");
+    [0, 92].forEach(function (o) {
+      ln("M" + (540 + o) + " 250 V122 H" + (546 + o) + " V102 H" + (552 + o) + " V82 H" + (556 + o) + " L" + (558 + o) + " 58 L" + (560 + o) + " 16 L" + (562 + o) + " 58 L" + (564 + o) + " 82 H" + (568 + o) + " V102 H" + (574 + o) + " V122 H" + (580 + o) + " V250", "lm");
+    });
+    ln("M580 170 H632 M580 178 H632 M580 196 L594 178 M632 196 L618 178", "lm");
+    ln("M862 250 L866 120 L876 78 L885 64 L894 78 L904 120 L908 250 M866 120 L885 142 L904 120 M876 78 L885 98 L894 78 M885 64 V4", "lm");
+    [[128, 1], [1106, -1]].forEach(function (p) {
+      var c = p[0], s = p[1];
+      ln("M" + c + " 250 Q" + (c - 4 * s) + " 210 " + (c + 6 * s) + " 176 M" + (c + 6 * s) + " 176 Q" + (c - 14 * s) + " 166 " + (c - 26 * s) + " 182 M" + (c + 6 * s) + " 176 Q" + (c + 22 * s) + " 160 " + (c + 38 * s) + " 172 M" + (c + 6 * s) + " 176 Q" + (c - 4 * s) + " 156 " + (c - 20 * s) + " 154 M" + (c + 6 * s) + " 176 Q" + (c + 16 * s) + " 150 " + (c + 32 * s) + " 148", "lm palm");
+    });
+    ln("M0 250 H1200", "ground");
+    var fly = "M-60 128 C 280 40, 820 10, 1260 84";
+    return '<svg viewBox="0 0 1200 262" preserveAspectRatio="xMidYMax meet" role="img" aria-label="吉隆坡天際線：吉隆坡塔、雙子星塔、默迪卡 118">' +
+      '<defs><radialGradient id="mhMoon"><stop offset="0" stop-color="#E8C27A" stop-opacity=".45"/><stop offset="1" stop-color="#E8C27A" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="mhGround" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E8C27A" stop-opacity=".16"/><stop offset="1" stop-color="#E8C27A" stop-opacity="0"/></linearGradient></defs>' +
+      '<g class="moon"><circle cx="606" cy="70" r="120" fill="url(#mhMoon)"/><circle cx="606" cy="70" r="36"/></g>' +
+      '<path class="trail" d="' + fly + '"/>' +
+      (REDUCE ? "" : '<g class="mh-plane"><path d="' + PLANE + '"/><animateMotion dur="18s" repeatCount="indefinite" rotate="auto" path="' + fly + '"/></g>') +
+      d.join("") + '<g class="win">' + wins + "</g>" +
+      '<rect x="0" y="250" width="1200" height="12" fill="url(#mhGround)"/></svg>';
+  }
+  function hibiscusSVG() {
+    var petals = "";
+    for (var i = 0; i < 5; i++) petals += '<g transform="rotate(' + (i * 72) + ')"><path class="petal" pathLength="1" style="--i:' + i + '" d="M0 -8 C -28 -22 -44 -62 -18 -86 C -8 -95 8 -95 18 -86 C 44 -62 28 -22 0 -8 Z"/><path class="vein" pathLength="1" d="M0 -12 L0 -72 M0 -40 L-12 -62 M0 -40 L12 -62"/></g>';
+    var pollen = "";
+    for (var j = 0; j < 5; j++) { var a = (-60 + j * 9) * Math.PI / 180; pollen += '<circle cx="' + (40 + Math.cos(a) * 9).toFixed(1) + '" cy="' + (-52 + Math.sin(a) * 9).toFixed(1) + '" r="2.6"/>'; }
+    return '<svg viewBox="-100 -100 200 200" aria-hidden="true"><g class="hib">' + petals +
+      '<path class="stamen" pathLength="1" d="M0 0 Q 16 -26 40 -52"/><g class="pollen">' + pollen + '</g><circle class="core" r="6"/></g></svg>';
+  }
+  var FLAND = {"lon0":94,"lat0":29,"step":0.5,"cols":69,"rows":59,"hexPerRow":18,"hex":"ffffffffffffff0000ffffffffffffff0000fffffffffffffc0000fffffffffffffc0000fffffffffffff80000fffffffffffff00000fffffffffffff00000fffffffffffff00000ffffffffffffc10000ffffffffffff830000ffffffffffff070000fffffffffffc060000fffffffffefc060000ffffffffff00040000fffffffffc00000000fffffff0e000000000ffffffe0c000000000ffffffc0c000000000ffffff804000000000ffffff03c0000000007fffff03c0000000007fffff0380000200007fffff8000000780003fffffc000000780007dffffe0000007800078fffff0000007800070fffff800000f000000fffffc00000e000000fffffc000007800000fffffe0000070000007ffffe0000036000007bfffe000004d000003bfffe000002180000307ffe000002860000703ffe0000000a0000301ffe000000470000700ff80000104e00006007c0000010aa00002001c00000003400006803800000402100007002000000800180007800000000001780003800000002007f800018000000000007c0000c00000000008f800007000000070087000007800000078203001007e000001fc000001f07e000003fc000000f83e00000ffc0000007c3e00000ff00000001e1e00001fe00000001f1e00007ff00000000f8f0001fff000000007f38001fff000000003f1001dfff800208013fe403ffff438418001fe003ffff0bf808000ff001fffe080000"};
+  function flightSVG() {
+    var lonA = 94, lonB = 128, latT = 29, latB = 0, k = 20;
+    function xy(lon, lat) { return [+((lon - lonA) * k).toFixed(1), +((latT - lat) * k).toFixed(1)]; }
+    var dots = "";
+    for (var r = 0; r < FLAND.rows; r++) {
+      var row = FLAND.hex.substr(r * FLAND.hexPerRow, FLAND.hexPerRow), lat = FLAND.lat0 - r * FLAND.step;
+      for (var c = 0; c < FLAND.cols; c++) {
+        var lon = FLAND.lon0 + c * FLAND.step;
+        if ((parseInt(row.charAt(c >> 2), 16) >> (3 - (c & 3))) & 1) { var p = xy(lon, lat); dots += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.3"/>'; }
+      }
+    }
+    var T = xy(121.56, 25.04), K = xy(101.69, 3.14), dx = K[0] - T[0], dy = K[1] - T[1], len = Math.sqrt(dx * dx + dy * dy);
+    var cx = (T[0] + K[0]) / 2 + dy / len * len * 0.2, cy = (T[1] + K[1]) / 2 - dx / len * len * 0.2;
+    var route = "M" + T[0] + " " + T[1] + " Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + K[0] + " " + K[1];
+    function city(p, name, en, side) {
+      var lx = side === "r" ? 20 : -20, anchor = side === "r" ? "start" : "end";
+      return '<g class="city"><circle class="pulse-ring" cx="' + p[0] + '" cy="' + p[1] + '" r="10"/><circle class="core" cx="' + p[0] + '" cy="' + p[1] + '" r="9"/>' +
+        '<text x="' + (p[0] + lx) + '" y="' + (p[1] - 2) + '" text-anchor="' + anchor + '">' + name + '</text><text class="en" x="' + (p[0] + lx) + '" y="' + (p[1] + 22) + '" text-anchor="' + anchor + '">' + en + "</text></g>";
+    }
+    return '<svg viewBox="-30 -30 ' + ((lonB - lonA) * k + 60) + " " + ((latT - latB) * k + 60) + '" role="img" aria-label="台北直飛吉隆坡航線圖，約 3,246 公里">' +
+      '<defs><radialGradient id="flGlow"><stop offset="0" stop-color="#E8C27A" stop-opacity=".3"/><stop offset="1" stop-color="#E8C27A" stop-opacity="0"/></radialGradient></defs>' +
+      '<g class="land">' + dots + "</g>" +
+      '<circle cx="' + K[0] + '" cy="' + K[1] + '" r="140" fill="url(#flGlow)"/>' +
+      '<path class="route" pathLength="1" d="' + route + '"/><path class="route-dash" d="' + route + '"/>' +
+      (REDUCE ? "" : '<g class="fl-plane"><path d="' + PLANE + '" transform="scale(1.5)"/><animateMotion dur="7s" repeatCount="indefinite" rotate="auto" path="' + route + '"/></g>') +
+      city(T, "台北", "TAIPEI", "r") + city(K, "吉隆坡", "KUALA LUMPUR", "l") + "</svg>";
+  }
+  function clockFace(tz, name) {
+    var ticks = "";
+    for (var i = 0; i < 60; i++) { var q = i % 5 === 0; ticks += '<line class="tk' + (q ? " q" : "") + '" y1="-44" y2="' + (q ? -37 : -41) + '" transform="rotate(' + i * 6 + ')"/>'; }
+    return '<div class="dclock" data-tz="' + tz + '"><svg viewBox="-50 -50 100 100" aria-hidden="true"><circle class="face" r="47"/>' + ticks +
+      '<g class="hh"><line y1="5" y2="-24"/></g><g class="mm"><line y1="6" y2="-35"/></g><g class="ss"><line y1="9" y2="-40"/></g><circle class="pin" r="2.6"/></svg>' +
+      "<b>--:--</b><span>" + name + "</span></div>";
+  }
+  var WHY = [
+    ["clock", '0<small>小時時差</small>', "零時差", "與台灣同屬 UTC+8，聯絡家人、遠端工作、處理台灣事務都不必換算時間。"],
+    ["plane", '4.5<small>小時航程</small>', "直飛就到", "台北直飛吉隆坡約 4.5 小時，往返台灣方便。"],
+    ["chat", '4<small>種常用語言</small>', "華語通行", "馬來語、英語、華語、粵語皆通行，華人社群完整，生活溝通無障礙。"],
+    ["sun", "24–36°C", "四季如夏", "全年溫暖，沒有冬天；吉隆坡位於颱風帶之外。"],
+    ["cap", "國際教育", "子女就學", "英式、美式、IB 等國際學校選擇多；MM2H 子女可在馬就學至大專。"],
+    ["heart", "醫療旅遊", "醫療完善", "私立醫院體系完善，是亞洲熱門的醫療旅遊目的地；MM2H 持證者可在馬長期就醫。"],
+    ["shield", "海外收入免稅", "稅務友善", "MM2H 持證者的海外收入，以及匯入馬來西亞的資金（如定存）享免稅。"],
+    ["home", "永久地契", "安心置產", "外國人可購買永久地契房產；Aviera 即為永久地契，可長期持有、傳承下一代。"]
+  ];
+  function whyIcon(k) {
+    var P = {
+      clock: '<path class="ic" pathLength="1" d="M24 6 a18 18 0 1 0 0.01 0"/><path class="ic" pathLength="1" d="M24 14 V24 L31 28"/><g class="sec"><path class="ic gold" pathLength="1" d="M24 24 V9"/></g>',
+      plane: '<g class="bob"><path class="ic" pathLength="1" d="M6 30 L42 14 M42 14 L30 36 L25 27 Z M42 14 L16 25 L6 22 Z M25 27 L22 36"/></g><path class="ic gold dashy" pathLength="1" d="M4 40 Q16 44 26 40"/>',
+      chat: '<path class="ic" pathLength="1" d="M10 9 H38 A5 5 0 0 1 43 14 V28 A5 5 0 0 1 38 33 H22 L13 40 V33 H10 A5 5 0 0 1 5 28 V14 A5 5 0 0 1 10 9 Z"/><circle class="dot" cx="16" cy="21" r="2.2"/><circle class="dot" cx="24" cy="21" r="2.2"/><circle class="dot" cx="32" cy="21" r="2.2"/>',
+      sun: '<path class="ic" pathLength="1" d="M24 15 a9 9 0 1 0 0.01 0"/><g class="spin"><path class="ic gold" pathLength="1" d="M24 3 V9 M24 39 V45 M3 24 H9 M39 24 H45 M9 9 L13 13 M35 35 L39 39 M39 9 L35 13 M13 35 L9 39"/></g>',
+      cap: '<path class="ic" pathLength="1" d="M4 18 L24 9 L44 18 L24 27 Z M12 22 V32 C12 37 36 37 36 32 V22"/><g class="swing"><path class="ic gold" pathLength="1" d="M44 18 V30 M42 30 H46"/></g>',
+      heart: '<g class="beat"><path class="ic" pathLength="1" d="M24 40 C10 30 4 22 8 14 C12 6 21 7 24 13 C27 7 36 6 40 14 C44 22 38 30 24 40 Z"/></g><path class="ic gold" pathLength="1" d="M24 18 V28 M19 23 H29"/>',
+      shield: '<path class="ic" pathLength="1" d="M24 5 L40 11 V23 C40 33 33 40 24 43 C15 40 8 33 8 23 V11 Z"/><path class="ic gold" pathLength="1" d="M17 24 L22 29 L31 19"/>',
+      home: '<path class="ic" pathLength="1" d="M6 22 L24 8 L42 22 M11 18 V40 H37 V18"/><path class="ic gold" pathLength="1" d="M20 40 V29 H28 V40"/><rect class="glow" x="29" y="20" width="5" height="5" rx="1"/>'
+    };
+    return '<svg viewBox="0 0 48 48" aria-hidden="true">' + P[k] + "</svg>";
+  }
+
   /* ---------- MM2H (Malaysia My Second Home) ---------- */
   var MM2H = {
     source: "Starlight MM2H〈MM2H Summary〉2024/11/27、〈MM2H Document Checklist〉2025/03/01",
@@ -635,19 +740,39 @@
       ["單身與未就業法定聲明", "21–34 歲同行子女需簽署"],
       ["保證金（Security Bond）", "須經馬來西亞內陸稅收局蓋印（代辦服務費已含）"]
     ];
-    return '<section class="section view">' +
-      '<div class="eyebrow">Malaysia My Second Home</div>' +
-      "<h1>第二家園 MM2H 申請條件</h1>" +
-      '<p class="lead">馬來西亞政府為外國人提供的長期居留計畫。依定存金額分為四種類別，取得准證後可攜家人長住馬來西亞，並可每 5 年續簽。</p>' +
-    "</section>" +
-    '<section class="luxe"><div class="luxe-inner">' +
-      '<div class="eyebrow light">At a Glance</div><h2>重點一次看</h2>' +
-      '<div class="numbers mt">' +
+    return '<section class="mm2h-hero view">' +
+      '<div class="mh-flower" aria-hidden="true">' + hibiscusSVG() + "</div>" +
+      '<div class="luxe-inner mh-text"><div class="eyebrow light">Malaysia My Second Home</div><h1>在馬來西亞，擁有第二個家</h1>' +
+        '<p class="mh-lead">第二家園（MM2H）是馬來西亞政府為外國人提供的長期居留計畫。依定存金額分為四種類別，取得准證後可攜家人長住，並每 5 年續簽。</p></div>' +
+      '<div class="mh-sky">' + skylineSVG() + "</div>" +
+      '<div class="luxe-inner mh-nums"><div class="numbers">' +
         '<div class="stat"><b>4</b><span>種類別：白銀、黃金、鉑金、特區</span></div>' +
         '<div class="stat"><b>25</b><span>歲起可申請（特區 21 歲起）</span></div>' +
         '<div class="stat"><b>20</b><span>年・鉑金准證最長效期</span></div>' +
         '<div class="stat"><b>90</b><span>天・每年最低累計居住（50 歲以上豁免）</span></div>' +
         '<div class="stat"><b>50%</b><span>定存本金背書後可提領，用於購屋、教育、醫療</span></div>' +
+      "</div></div>" +
+    "</section>" +
+    '<section class="section">' +
+      '<div class="eyebrow">Why Malaysia</div>' +
+      "<h2>為什麼選擇馬來西亞</h2>" +
+      '<div class="grid g4 whys mt">' + WHY.map(function (w) {
+        return '<div class="card why why-' + w[0] + '">' + whyIcon(w[0]) + "<b" + (/^[0-9]/.test(w[1]) ? "" : ' class="txt"') + ">" + w[1] + "</b><h3>" + w[2] + "</h3><p>" + w[3] + "</p></div>";
+      }).join("") + "</div>" +
+      '<p class="note mt">航程依航空公司與航班而定；氣候、語言、教育與醫療資訊為一般性介紹，僅供參考。</p>' +
+    "</section>" +
+    '<section class="luxe"><div class="luxe-inner">' +
+      '<div class="eyebrow light">Taipei ⇄ Kuala Lumpur</div><h2>零時差，飛 4.5 小時就到家</h2>' +
+      '<div class="flight mt" data-reveal>' +
+        '<div class="fl-map">' + flightSVG() + "</div>" +
+        '<div class="fl-side">' +
+          '<div class="dclocks">' + clockFace("Asia/Taipei", "台北") + '<div class="eq" aria-hidden="true">=</div>' + clockFace("Asia/Kuala_Lumpur", "吉隆坡") + "</div>" +
+          '<div class="numbers fl-nums mt">' +
+            '<div class="stat"><b>0</b><span>小時時差・同屬 UTC+8</span></div>' +
+            '<div class="stat"><b>4.5</b><span>小時・台北直飛約略航程</span></div>' +
+            '<div class="stat"><b>3,246</b><span>公里・桃園—吉隆坡大圓距離</span></div>' +
+          "</div>" +
+        "</div>" +
       "</div>" +
     "</div></section>" +
     '<section class="section">' +
@@ -680,10 +805,13 @@
           "<li>海外收入與匯入馬來西亞的資金（如定存）免稅</li><li>可在馬來西亞長期就醫</li><li>子女可在馬來西亞就學至大專（須為政府認可院校），可使用 MM2H 准證或自動取得學生簽證</li><li>主申請人身故，准證可轉給登記在案的家屬（須於 3 個月內通報）</li>" +
         "</ul></div>" +
       "</div>" +
-      '<div class="grid g3 mt">' +
-        '<div class="card"><h3>定存提領</h3><p>完成背書後，憑收據或支出證明，最多可提領定存本金 50%，用於在馬來西亞購屋、教育、醫療及國內旅遊。</p></div>' +
-        '<div class="card"><h3>購屋規定</h3><p>所購房產 10 年內不可出售，但可換購價值更高的房產；可由主申請人與 MM2H 家屬共同持有。</p></div>' +
-        '<div class="card"><h3>居住天數</h3><p>每年須在馬來西亞累計居住至少 90 天。主申請人 25–49 歲：可由本人或家屬滿足；50 歲以上：豁免。</p></div>' +
+      '<div class="grid g3 vizs mt">' +
+        '<div class="card viz"><div class="viz-fig ring-fig"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="50"/><circle class="arc" cx="60" cy="60" r="50" transform="rotate(-90 60 60)"/></svg><div class="ring-num"><b>90</b><span>/ 365 天</span></div></div>' +
+          '<h3>居住天數</h3><p>每年須在馬來西亞累計居住至少 90 天。主申請人 25–49 歲：可由本人或家屬滿足；50 歲以上：豁免。</p></div>' +
+        '<div class="card viz"><div class="viz-fig fd-fig"><div class="fd-labels"><span><b>50%</b> 可提領</span><span>保留 50%</span></div><div class="fdbar"><i></i></div><div class="fd-uses"><span>購屋</span><span>教育</span><span>醫療</span><span>國內旅遊</span></div></div>' +
+          '<h3>定存提領</h3><p>完成背書後，憑收據或支出證明，最多可提領定存本金 50%，用於在馬來西亞購屋、教育、醫療及國內旅遊。</p></div>' +
+        '<div class="card viz"><div class="viz-fig yr-fig"><div class="years">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<i style="--k:' + n + '"><em>' + n + "</em></i>"; }).join("") + '</div><div class="yr-cap"><span>10 年內不可出售</span><span class="up">可換購更高價值房產 ↗</span></div></div>' +
+          '<h3>購屋規定</h3><p>所購房產 10 年內不可出售，但可換購價值更高的房產；可由主申請人與 MM2H 家屬共同持有。</p></div>' +
       "</div>" +
       '<div class="band mt-l"><div class="eyebrow">Aviera × MM2H</div><p style="margin:10px 0 0">Aviera Skye 所有單位皆超過白銀 RM60 萬購屋門檻；是否符合黃金 RM100 萬門檻，依實際成交合約價而定，請與業務確認。</p></div>' +
       '<h2 class="mt-l">申請流程</h2>' +
@@ -1087,11 +1215,11 @@
     }, delay || 0);
   }
   function initMotion(root) {
-    $$(".stat b, .fact b, .kpi b, .timeline b, .proj figcaption b, .unit .ntd", root).forEach(wrapNumbers);
+    $$(".stat b, .fact b, .kpi b, .timeline b, .proj figcaption b, .unit .ntd, .why b, .ring-num b, .fd-labels b", root).forEach(wrapNumbers);
     // stagger reveal for common blocks
     var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary", ".projgrid", ".segs"];
     groups.forEach(function (g) { $$(g, root).forEach(function (p) { Array.prototype.forEach.call(p.children, function (c, i) { c.setAttribute("data-reveal", ""); c.style.setProperty("--d", Math.min(i, 10) * 70 + "ms"); }); }); });
-    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .footprint, .ring-wrap, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .dev-strip, .tower", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
+    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .footprint, .ring-wrap, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .dev-strip, .tower, .mm2h-hero h1, .mh-lead", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
     $$(".dist", root).forEach(function (l) { $$("li", l).forEach(function (li, i) { li.style.setProperty("--k", i); }); });
     var targets = $$("[data-reveal]", root);
     if (REDUCE || !("IntersectionObserver" in window)) { targets.forEach(function (el) { el.classList.add("in"); }); return; }
@@ -1109,9 +1237,23 @@
   }
   function startClock() {
     clearInterval(clockTimer);
-    var el = $("#klClock"); if (!el) return;
-    function tick() { try { el.textContent = new Intl.DateTimeFormat("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kuala_Lumpur" }).format(new Date()); } catch (e) { el.textContent = ""; } }
-    tick(); clockTimer = setInterval(tick, 15000);
+    var el = $("#klClock"), dc = $$(".dclock[data-tz]");
+    if (!el && !dc.length) return;
+    function pad(n) { return (n < 10 ? "0" : "") + n; }
+    function parts(tz) { var p = {}; new Intl.DateTimeFormat("en-GB", { hour: "numeric", minute: "numeric", second: "numeric", hour12: false, timeZone: tz }).formatToParts(new Date()).forEach(function (x) { p[x.type] = +x.value; }); return p; }
+    function tick() {
+      if (el) { try { el.textContent = new Intl.DateTimeFormat("zh-TW", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Kuala_Lumpur" }).format(new Date()); } catch (e) { el.textContent = ""; } }
+      dc.forEach(function (c) {
+        try {
+          var p = parts(c.getAttribute("data-tz")), h = p.hour % 24;
+          c.querySelector(".hh").setAttribute("transform", "rotate(" + ((h % 12) * 30 + p.minute * 0.5) + ")");
+          c.querySelector(".mm").setAttribute("transform", "rotate(" + (p.minute * 6 + p.second * 0.1) + ")");
+          c.querySelector(".ss").setAttribute("transform", "rotate(" + p.second * 6 + ")");
+          c.querySelector("b").textContent = pad(h) + ":" + pad(p.minute);
+        } catch (e) {}
+      });
+    }
+    tick(); clockTimer = setInterval(tick, dc.length ? 1000 : 15000);
   }
 
   /* ---------- router ---------- */
@@ -1153,7 +1295,7 @@
     wipe(id, function () {
       main.innerHTML = '<div class="view">' + V[id]() + "</div>";
       window.scrollTo(0, 0);
-      $$(".section > h1, .luxe h2, .radar-grid h2", main).forEach(splitHeading);
+      $$(".section > h1, .luxe h2, .radar-grid h2, .mm2h-hero h1", main).forEach(splitHeading);
       initMotion(main);
       initRing(main);
       startClock();
