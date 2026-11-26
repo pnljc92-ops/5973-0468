@@ -629,6 +629,9 @@ h1 { letter-spacing: .01em; }
 .rs-out b { font-size: 21px; white-space: nowrap; }
 .rs-out span { white-space: nowrap; }
 
+.rent-card .rc-ntd { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rs-ntd { text-align: right; font-size: 14px; color: var(--muted); margin-top: -2px; font-variant-numeric: tabular-nums; }
+
 </style>
 </head>
 <body>
@@ -661,7 +664,7 @@ h1 { letter-spacing: .01em; }
   </div>
 </div>
 
-<script>window.AVIERA_BUILD = "2026-11-26 11:35";</script>
+<script>window.AVIERA_BUILD = "2026-11-26 11:36";</script>
 <script>
 /* =========================================================
    AVIERA 台灣說明會 iPad 網頁 — 資料檔
@@ -847,6 +850,7 @@ window.AVIERA_SCHEDULE = [
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   function rentOf(type) { return (CFG.rent || {})[type.charAt(0)] || null; }
+  function ntdN(n) { return Math.round(n * fx).toLocaleString("en-US"); }
   function pct(x) { return (x * 100).toFixed(2) + "%"; }
   /* yield range over Star Buy units of the standard size for each series (954 / 1,338 sq ft) */
   function yieldRange(series, sqft) {
@@ -1131,14 +1135,15 @@ window.AVIERA_SCHEDULE = [
       var r = R[k]; if (!r) return "";
       return '<div class="card stat rent-card"><div class="eyebrow">' + k + ' 戶型・' + r.ping + ' 坪</div>' +
         '<span class="rc-lbl">預估月租</span><b>RM ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") + "</b>" +
+        '<span class="rc-ntd">約 NT$ ' + ntdN(r.min) + "–" + ntdN(r.max) + " / 月・年租金約 NT$ " + ntdN(r.min * 12) + "–" + ntdN(r.max * 12) + "</span>" +
         (y ? '<span class="rc-lbl">預估年毛租金投報率</span><b class="rc-yield">' + (y.lo * 100).toFixed(2) + "–" + (y.hi * 100).toFixed(2) + "%</b>" : "") + "</div>";
     }
     return '<h3 class="mt-l">Aviera Skye 樓中樓租金預估</h3>' +
       '<div class="grid g2 mt-s">' + card("D", yd) + card("E", ye) + "</div>" +
-      '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。個別單位試算請見業務專區。</p>' +
+      '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。台幣以 RM1＝NT$' + fx + ' 參考換算。個別單位試算請見業務專區。</p>' +
       '<h3 class="mt">周邊全配家具租金參考</h3>' +
-      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>社區</th><th class="num">面積</th><th class="num">月租（RM）</th><th>資料性質</th></tr></thead><tbody>' +
-        (CFG.rentComps || []).map(function (c) { return "<tr><td>" + esc(c.name) + '</td><td class="num">' + c.ping + ' 坪</td><td class="num">' + c.rent.toLocaleString("en-US") + "</td><td>" + esc(c.kind) + "</td></tr>"; }).join("") +
+      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>社區</th><th class="num">面積</th><th class="num">月租（RM）</th><th class="num">約合新台幣</th><th>資料性質</th></tr></thead><tbody>' +
+        (CFG.rentComps || []).map(function (c) { return "<tr><td>" + esc(c.name) + '</td><td class="num">' + c.ping + ' 坪</td><td class="num">' + c.rent.toLocaleString("en-US") + '</td><td class="num">NT$ ' + ntdN(c.rent) + "</td><td>" + esc(c.kind) + "</td></tr>"; }).join("") +
       "</tbody></table></div>" +
       '<p class="note">資料來源：' + esc(CFG.rentSource || "") + "預估租金與投報率僅供參考，不代表保證收益。</p>";
   }
@@ -1455,16 +1460,17 @@ window.AVIERA_SCHEDULE = [
     return '<div class="rentsim mt" data-net="' + c.N + '" data-mgmt="' + c.mgmt + '">' +
       '<h3>租金投報試算</h3>' +
       '<label class="rs-row"><span>預估月租</span><b id="rsRent">RM ' + mid.toLocaleString("en-US") + "</b></label>" +
+      '<div class="rs-ntd" id="rsRentNtd"></div>' +
       '<input id="rsSlider" type="range" min="' + r.min + '" max="' + r.max + '" step="100" value="' + mid + '" aria-label="預估月租">' +
       '<div class="rs-scale"><span>RM ' + r.min.toLocaleString("en-US") + "</span><span>RM " + r.max.toLocaleString("en-US") + "</span></div>" +
       '<div class="rs-out">' +
         '<div><span>年毛租金投報率</span><b id="rsYield"></b></div>' +
         '<div><span>年租金（12 個月）</span><b id="rsYear"></b><small id="rsYearNtd"></small></div>' +
-        '<div><span>扣管理費後</span><b id="rsNet"></b><small>年租金 − 12 個月管理費</small></div>' +
+        '<div><span>扣管理費後投報率</span><b id="rsNet"></b><small id="rsNetNtd"></small></div>' +
       "</div>" +
       '<p class="note mt-s">預估月租依銷售素材 ' + u.type.charAt(0) + ' 戶型（' + r.ping + ' 坪）RM ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") +
         (Math.abs(u.ping - r.ping) > 1 ? "；本單位為 " + u.ping + " 坪，實際租金可能不同" : "") +
-        "。投報率＝年租金 ÷ 優惠後淨價（" + rm(c.N) + "）× 100%。預估值，不代表保證收益。</p>" +
+        "。投報率＝年租金 ÷ 優惠後淨價（" + rm(c.N) + "）× 100%。台幣以 RM1＝NT$" + fx + " 參考換算。預估值，不代表保證收益。</p>" +
     "</div>";
   }
   function updateRentSim() {
@@ -1476,6 +1482,8 @@ window.AVIERA_SCHEDULE = [
     $("#rsYear").textContent = rm(yr);
     $("#rsYearNtd").textContent = ntd(yr);
     $("#rsNet").textContent = pct((yr - mgmt * 12) / net);
+    $("#rsRentNtd").textContent = "約 NT$ " + ntdN(rent) + " / 月";
+    $("#rsNetNtd").textContent = "年淨收約 NT$ " + ntdN(yr - mgmt * 12);
   }
 
   function unitSheet(id) {

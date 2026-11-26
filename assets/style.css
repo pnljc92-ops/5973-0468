@@ -613,3 +613,6 @@ h1 { letter-spacing: .01em; }
 @media (max-width: 560px) { .rs-out { grid-template-columns: 1fr; } }
 .rs-out b { font-size: 21px; white-space: nowrap; }
 .rs-out span { white-space: nowrap; }
+
+.rent-card .rc-ntd { display: block; margin-top: 4px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.rs-ntd { text-align: right; font-size: 14px; color: var(--muted); margin-top: -2px; font-variant-numeric: tabular-nums; }
