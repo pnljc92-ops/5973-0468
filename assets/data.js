@@ -47,7 +47,9 @@ window.AVIERA_CONFIG = {
   //   { title: "Aviera 台灣廣告", src: "videos/aviera-ad.mp4", poster: "assets/img/living-e.jpg", vertical: true },
   //   { title: "樣板房導覽", youtube: "https://youtu.be/xxxxxxxxxxx" },
   // 沒有填任何項目時，客戶看不到這個章節。
-  videos: [],
+  videos: [
+    { title: "Aviera 影片導覽", youtube: "https://youtu.be/HBRpcPN8b-Y", poster: "assets/img/facade.jpg" }
+  ],
   vrTours: [
     { title: "Aviera 360° VR 導覽", kind: "link", url: "https://360vr.my/aviera/", thumb: "assets/img/living-e.jpg" }
   ],
