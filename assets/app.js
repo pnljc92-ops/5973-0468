@@ -719,11 +719,19 @@
   V.mm2h = function () {
     var T = MM2H.tiers;
     function propTxt(x) { return x.prop ? rm(x.prop) : "依州政府規定"; }
-    var STATES = [["吉隆坡", "Kuala Lumpur", 1000000], ["雪蘭莪", "Selangor", 2000000]];
+    var STATES = [
+      ["吉隆坡", "Kuala Lumpur", 1000000, "Aviera 所在地"],
+      ["雪蘭莪", "Selangor", 2000000, ""],
+      ["檳城島", "Penang Island", 1000000, "高樓（分層）"],
+      ["檳城島", "Penang Island", 3000000, "有地住宅"],
+      ["檳城威省", "Seberang Perai", 500000, "高樓（分層）"],
+      ["檳城威省", "Seberang Perai", 1000000, "有地住宅"],
+      ["柔佛", "Johor", 1000000, ""]
+    ];
     function effCell(x, s) {
       if (!x.prop) return '<td class="eff na">依特區所在州屬規定</td>';
       var st = s[2] > x.prop, v = Math.max(x.prop, s[2]);
-      return '<td class="eff ' + (st ? "by-state" : "by-tier") + '"><b>' + rm(v) + "</b><small>" + (st ? "州屬門檻較高" : s[2] === x.prop ? "兩者相同" : "類別門檻較高") + "・約 " + ntd(v) + "</small></td>";
+      return '<td class="eff ' + (st ? "by-state" : "by-tier") + '"><b>' + rm(v) + "</b><small>" + (st ? "州屬門檻較高" : s[2] === x.prop ? "兩者相同" : "類別門檻較高") + '</small><small class="nt">約 ' + ntd(v) + "</small></td>";
     }
     function yes(b) { return b ? '<span class="yn y">可</span>' : '<span class="yn n">不可</span>'; }
     function row(label, f) { return "<tr><th scope=\"row\">" + label + "</th>" + T.map(function (x) { return "<td>" + f(x) + "</td>"; }).join("") + "</tr>"; }
@@ -810,10 +818,14 @@
         '<div class="cmp-row"><span>白銀類別門檻</span><div class="cmp-bar"><i style="--w:30%"></i></div><em>RM 60 萬</em></div>' +
         '<div class="cmp-row win"><span>吉隆坡外國人門檻</span><div class="cmp-bar"><i style="--w:50%"></i></div><em>RM 100 萬 ✓ 適用</em></div>' +
       "</div>" +
-      '<div class="table-wrap"><table class="table eff-table mt"><thead><tr><th>類別</th><th>類別門檻</th>' + STATES.map(function (s) { return "<th>" + s[0] + " " + s[1] + "<small>州屬門檻 " + rm(s[2]) + "</small></th>"; }).join("") + "</tr></thead><tbody>" +
-        T.map(function (x) { return "<tr><th scope=\"row\">" + x.zh + " " + x.en + "</th><td>" + propTxt(x) + "</td>" + STATES.map(function (s) { return effCell(x, s); }).join("") + "</tr>"; }).join("") +
+      '<div class="table-wrap"><table class="table eff-table mt"><thead><tr><th>州屬</th><th class="num">州屬門檻</th>' +
+        T.filter(function (x) { return x.prop; }).map(function (x) { return "<th>" + x.zh + " " + x.en + "<small>類別門檻 " + rm(x.prop) + "</small></th>"; }).join("") + "</tr></thead><tbody>" +
+        STATES.map(function (s) {
+          return '<tr' + (s[0] === "吉隆坡" ? ' class="home-state"' : "") + '><th scope="row">' + s[0] + "<small>" + s[1] + (s[3] ? "・" + s[3] : "") + '</small></th><td class="num">' + rm(s[2]) + "</td>" +
+            T.filter(function (x) { return x.prop; }).map(function (x) { return effCell(x, s); }).join("") + "</tr>";
+        }).join("") +
       "</tbody></table></div>" +
-      '<p class="note">州屬門檻以吉隆坡、雪蘭莪為例；其他州屬（如檳城、柔佛）門檻不同，部分州屬依房產類型或地區另有規定，且可能調整。購買前請以律師及州政府最新規定為準。</p>' +
+      '<p class="note">表中為各州外國人購屋門檻與 MM2H 類別門檻取較高者後的實際門檻。特區類別依特區所在州屬規定。檳城、柔佛數字整理自公開資料；柔佛部分地區（如依斯干達特區）另有規定，其他州屬（如馬六甲）請洽業務。各州門檻可能調整，購買前請以律師及州政府最新規定為準。</p>' +
       '<div class="grid g2 mt-l">' +
         '<div class="card"><h3>可同行的家屬</h3><ul class="ticks">' +
           "<li>配偶</li><li>未滿 21 歲的子女（親生、繼子女、養子女）</li><li>21–34 歲、在馬期間未婚且未就業的子女</li><li>經專科醫師證明的身心障礙子女（不限年齡）</li><li>父母及岳父母／公婆</li>" +

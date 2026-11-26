@@ -938,3 +938,8 @@ ul.note { padding-left: 1.2em; }
 .eff-table td.by-state small { color: var(--aura); }
 .eff-table td.na { color: var(--muted); font-size: 13.5px; }
 @media (max-width: 700px) { .cmp-row { grid-template-columns: 1fr; gap: 6px; } }
+
+.eff-table th[scope=row] small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; margin-top: 2px; }
+.eff-table tr.home-state th[scope=row] { color: var(--aura); }
+.eff-table tr.home-state th[scope=row]::before { content: "●"; font-size: 9px; margin-right: 6px; vertical-align: 2px; }
+.eff-table td.eff small.nt { color: var(--muted); }
