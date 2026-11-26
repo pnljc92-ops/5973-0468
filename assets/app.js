@@ -109,6 +109,7 @@
     { id: "facilities", label: "公設" },
     { id: "market", label: "租賃市場" },
     { id: "process", label: "購屋流程" },
+    { id: "mm2h", label: "第二家園 MM2H" },
     { id: "faq", label: "常見問題" },
     { sep: true },
     { id: "starbuy", label: "Star Buy 40", team: true }
@@ -595,8 +596,116 @@
         '<tr><td>管理費＋維修基金</td><td class="num">RM ' + CFG.serviceChargePsf + " / 平方呎 / 月</td></tr>" +
       "</tbody></table></div>" +
       '<p class="note">費用以開發商與律師最終確認為準；貸款購屋另有貸款相關費用。</p>' +
-      '<div class="band mt-l"><h3>第二家園（MM2H）</h3><p style="margin:8px 0 0">說明會同場介紹馬來西亞第二家園計畫。申請條件、定存與居住天數要求，以馬來西亞政府最新公告為準。</p></div>' +
+      '<a class="band mm2h-link mt-l" href="#mm2h"><span><span class="eyebrow">Malaysia My Second Home</span><h3>第二家園（MM2H）申請條件</h3><p style="margin:8px 0 0">四種類別的定存、購屋門檻、居住天數與所需文件，一頁看完。</p></span><b aria-hidden="true">→</b></a>' +
       "</section>";
+  };
+
+  /* ---------- MM2H (Malaysia My Second Home) ---------- */
+  var MM2H = {
+    source: "Starlight MM2H〈MM2H Summary〉2024/11/27、〈MM2H Document Checklist〉2025/03/01",
+    tiers: [
+      { k: "silver", en: "Silver", zh: "銀卡", age: "25 歲以上", fd: "USD 15 萬", prop: 600000, pass: "5 年", fee: "RM 1,000", agency: "RM 40,000", renew: "RM 1,500", helper: false, work: false },
+      { k: "gold", en: "Gold", zh: "金卡", age: "25 歲以上", fd: "USD 50 萬", prop: 1000000, pass: "15 年", fee: "RM 3,000", agency: "RM 55,000", renew: "RM 3,000", helper: false, work: false },
+      { k: "platinum", en: "Platinum", zh: "白金卡", age: "25 歲以上", fd: "USD 100 萬", prop: 2000000, pass: "20 年", fee: "RM 200,000", agency: "RM 70,000", renew: "RM 5,000", helper: true, work: true },
+      { k: "sez", en: "Special Zone", zh: "經濟特區", age: "21 歲以上", fd: "USD 6.5 萬<small>21 歲以上</small>USD 3.2 萬<small>50 歲以上</small>", prop: 0, pass: "10 年", fee: "RM 1,000", agency: "RM 40,000", renew: "RM 300", helper: false, work: false }
+    ]
+  };
+
+  V.mm2h = function () {
+    var T = MM2H.tiers;
+    function propTxt(x) { return x.prop ? rm(x.prop) : "依州政府規定"; }
+    function yes(b) { return b ? '<span class="yn y">可</span>' : '<span class="yn n">不可</span>'; }
+    function row(label, f) { return "<tr><th scope=\"row\">" + label + "</th>" + T.map(function (x) { return "<td>" + f(x) + "</td>"; }).join("") + "</tr>"; }
+    var apply = [
+      ["主申請人與受撫養人護照", "護照資料頁彩色掃描，效期至少 24 個月；換發未滿一年者需附舊護照"],
+      ["護照規格照片", "電子檔，白色或藍色背景"],
+      ["主申請人與配偶履歷", "代辦機構提供範本"],
+      ["在職證明／退休自述書", "在職證明需公司抬頭、英文姓名、護照號碼、到職年份、職稱、月薪與年薪，並由授權人簽名蓋章；退休者說明退休年份、財務狀況與生活費來源"],
+      ["MM2H 申請信", "授權代辦、申請原因、財務與收入來源說明（由代辦依資料撰寫）"],
+      ["IMM.12 表格", "主申請人與每位受撫養人各一份（代辦填寫）"],
+      ["良民證（警察刑事紀錄證明）", "18 歲以上申請人皆需提供；非英文須翻譯並公證"],
+      ["親屬關係證明", "結婚證書、子女出生證明、監護權文件、身心障礙子女醫師證明、父母／岳父母相關證明等（依同行家屬而定），須經馬來西亞駐外館處或外交部認證，認證效期 6 個月"]
+    ];
+    var endorse = [
+      ["有條件批准信（Conditional Approval Letter）", "收到後 90 天內須完成背書"],
+      ["護照正本・馬來西亞數位入境卡（MDAC）", "背書當天須攜帶所有人護照正本"],
+      ["醫療保險保單與收據", "未滿 60 歲者須提供；馬來西亞或海外（全球保障）保單皆可"],
+      ["定存證明與銀行確認函", "代辦協助預約銀行開戶"],
+      ["體檢表（MF II）", "於馬來西亞指定診所／醫院體檢"],
+      ["單身與未就業法定聲明", "21–34 歲同行子女需簽署"],
+      ["保證金（Security Bond）", "須經馬來西亞內陸稅收局蓋印（代辦服務費已含）"]
+    ];
+    return '<section class="section view">' +
+      '<div class="eyebrow">Malaysia My Second Home</div>' +
+      "<h1>第二家園 MM2H 申請條件</h1>" +
+      '<p class="lead">馬來西亞政府為外國人提供的長期居留計畫。依定存金額分為四種類別，取得准證後可攜家人長住馬來西亞，並可每 5 年續簽。</p>' +
+    "</section>" +
+    '<section class="luxe"><div class="luxe-inner">' +
+      '<div class="eyebrow light">At a Glance</div><h2>重點一次看</h2>' +
+      '<div class="numbers mt">' +
+        '<div class="stat"><b>4</b><span>種類別：銀卡、金卡、白金卡、經濟特區</span></div>' +
+        '<div class="stat"><b>25</b><span>歲起可申請（經濟特區 21 歲起）</span></div>' +
+        '<div class="stat"><b>20</b><span>年・白金卡准證最長效期</span></div>' +
+        '<div class="stat"><b>90</b><span>天・每年最低累計居住（50 歲以上豁免）</span></div>' +
+        '<div class="stat"><b>50%</b><span>定存本金背書後可提領，用於購屋、教育、醫療</span></div>' +
+      "</div>" +
+    "</div></section>" +
+    '<section class="section">' +
+      '<h2>四種類別</h2>' +
+      '<div class="grid g4 tiers mt">' + T.map(function (x) {
+        return '<div class="card tier tier-' + x.k + '"><div class="tier-head"><span class="eyebrow">' + x.en + "</span><h3>" + x.zh + "</h3></div>" +
+          '<dl><dt>定存</dt><dd class="big">' + x.fd + "</dd>" +
+          "<dt>購屋門檻</dt><dd>" + propTxt(x) + (x.prop ? '<small>約 ' + ntd(x.prop) + "</small>" : "") + "</dd>" +
+          "<dt>准證效期</dt><dd>" + x.pass + "</dd>" +
+          "<dt>申請年齡</dt><dd>" + x.age + "</dd></dl></div>";
+      }).join("") + "</div>" +
+      '<h3 class="mt-l">條件比較</h3>' +
+      '<div class="table-wrap"><table class="table mm2h-table mt-s"><thead><tr><th></th>' + T.map(function (x) { return "<th>" + x.zh + " " + x.en + "</th>"; }).join("") + "</tr></thead><tbody>" +
+        row("主申請人年齡", function (x) { return x.age; }) +
+        row("定存（美元或等值馬幣）", function (x) { return x.fd; }) +
+        row("購屋門檻", propTxt) +
+        row("准證效期", function (x) { return x.pass + "（每 5 年續簽）"; }) +
+        row("參與費（主申請人一次性）", function (x) { return x.fee; }) +
+        row("代辦服務費", function (x) { return x.agency; }) +
+        row("續簽費（含家屬）", function (x) { return x.renew; }) +
+        row("聘請外籍幫傭", function (x) { return yes(x.helper); }) +
+        row("在馬經商／投資／工作", function (x) { return yes(x.work); }) +
+      "</tbody></table></div>" +
+      '<p class="note">受撫養家屬不需另付參與費。</p>' +
+      '<div class="grid g2 mt-l">' +
+        '<div class="card"><h3>可同行的家屬</h3><ul class="ticks">' +
+          "<li>配偶</li><li>未滿 21 歲的子女（親生、繼子女、養子女）</li><li>21–34 歲、在馬期間未婚且未就業的子女</li><li>經專科醫師證明的身心障礙子女（不限年齡）</li><li>父母及岳父母／公婆</li>" +
+        "</ul></div>" +
+        '<div class="card"><h3>持證福利</h3><ul class="ticks">' +
+          "<li>海外收入與匯入馬來西亞的資金（如定存）免稅</li><li>可在馬來西亞長期就醫</li><li>子女可在馬來西亞就學至大專（須為政府認可院校）</li><li>主申請人身故，准證可轉給登記在案的家屬（須於 3 個月內通報）</li>" +
+        "</ul></div>" +
+      "</div>" +
+      '<div class="grid g3 mt">' +
+        '<div class="card"><h3>定存提領</h3><p>完成背書後，憑收據或支出證明，最多可提領定存本金 50%，用於在馬來西亞購屋、教育、醫療及國內旅遊。</p></div>' +
+        '<div class="card"><h3>購屋規定</h3><p>所購房產 10 年內不可出售，但可換購價值更高的房產；可由主申請人與 MM2H 家屬共同持有。</p></div>' +
+        '<div class="card"><h3>居住天數</h3><p>每年須在馬來西亞累計居住至少 90 天。主申請人 25–49 歲：可由本人或家屬滿足；50 歲以上：豁免。</p></div>' +
+      "</div>" +
+      '<div class="band mt-l"><div class="eyebrow">Aviera × MM2H</div><p style="margin:10px 0 0">Aviera Skye 所有單位皆超過銀卡 RM60 萬購屋門檻；是否符合金卡 RM100 萬門檻，依實際成交合約價而定，請與業務確認。</p></div>' +
+      '<h2 class="mt-l">申請流程</h2>' +
+      '<ol class="steps mt">' +
+        "<li><div><h3>準備文件・送件</h3><p>由 MM2H 代辦機構協助備齊文件，向 MM2H 一站式中心提出申請。</p></div></li>" +
+        "<li><div><h3>審查</h3><p>所有申請皆經馬來西亞皇家警察安全審查。</p></div></li>" +
+        "<li><div><h3>有條件批准</h3><p>收到有條件批准信（Conditional Approval Letter）後，90 天內須完成背書。</p></div></li>" +
+        "<li><div><h3>來馬背書</h3><p>開立定存、購買醫療保險、指定醫院體檢、繳交保證金，攜護照正本辦理背書。</p></div></li>" +
+        "<li><div><h3>取得准證</h3><p>依類別取得 5–20 年准證，每 5 年續簽；符合條件後依規定購屋。</p></div></li>" +
+      "</ol>" +
+      '<h2 class="mt-l">所需文件</h2>' +
+      '<div class="grid g2 docs mt">' +
+        '<div class="card"><div class="eyebrow">Step 1</div><h3>申請送件</h3><ol class="doclist">' + apply.map(function (d) { return "<li><b>" + d[0] + "</b><span>" + d[1] + "</span></li>"; }).join("") + "</ol></div>" +
+        '<div class="card"><div class="eyebrow">Step 2</div><h3>背書階段（收到批准信後）</h3><ol class="doclist">' + endorse.map(function (d) { return "<li><b>" + d[0] + "</b><span>" + d[1] + "</span></li>"; }).join("") + "</ol></div>" +
+      "</div>" +
+      '<ul class="note mt">' +
+        "<li>所有文件須為英文；非英文文件須由合格翻譯人員翻譯。</li>" +
+        "<li>僅受理文件齊全的申請；送件文件不予退還。</li>" +
+        "<li>提供不實資料屬違反馬來西亞移民法之罪行，可處最高 RM10,000 罰款或 5 年以下徒刑，或兩者併罰。</li>" +
+      "</ul>" +
+      '<div class="band mt-l"><p style="margin:0">資料來源：' + MM2H.source + "。MM2H 條件由馬來西亞觀光、藝術及文化部（MOTAC）不定期調整，實際申請條件、費用與文件以官方最新公告為準。本頁不構成移民或法律意見。</p></div>" +
+    "</section>";
   };
 
   V.faq = function () {
