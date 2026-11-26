@@ -724,8 +724,6 @@
       ["雪蘭莪", "Selangor", 2000000, ""],
       ["檳城島", "Penang Island", 1000000, "高樓（分層）"],
       ["檳城島", "Penang Island", 3000000, "有地住宅"],
-      ["檳城威省", "Seberang Perai", 500000, "高樓（分層）"],
-      ["檳城威省", "Seberang Perai", 1000000, "有地住宅"],
       ["柔佛", "Johor", 1000000, ""]
     ];
     function effCell(x, s) {
