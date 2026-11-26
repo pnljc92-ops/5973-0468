@@ -21,7 +21,7 @@ def main() -> None:
     app_js = (ROOT / "assets/app.js").read_text(encoding="utf-8")
 
     images = {}
-    for folder in ("assets/img", "assets/plans", "assets/vr", "assets/logo"):
+    for folder in ("assets/img", "assets/plans", "assets/vr", "assets/logo", "assets/projects"):
         if not (ROOT / folder).is_dir():
             continue
         for p in sorted((ROOT / folder).iterdir()):

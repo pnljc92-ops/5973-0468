@@ -13,6 +13,62 @@
   var settings = load("aviera_settings", {});
   var fx = Number(settings.fx) > 0 ? Number(settings.fx) : CFG.fxRate;
   var statuses = load("aviera_status", {});
+  /* ---- team sync (Netlify Function + Blobs). Falls back to this iPad only when offline / file:// ---- */
+  var SYNC = { url: "/.netlify/functions/status", ok: null, at: 0, timer: 0, pending: {}, enabled: location.protocol.indexOf("http") === 0 };
+  function teamPin() { try { return sessionStorage.getItem("aviera_pin") || String(CFG.teamPin); } catch (e) { return String(CFG.teamPin); } }
+  function syncBadge() {
+    var el = $("#syncState"); if (!el) return;
+    if (!SYNC.enabled) { el.className = "sync off"; el.textContent = "本機模式（未上線）"; return; }
+    if (SYNC.ok === null) { el.className = "sync"; el.textContent = "同步中…"; return; }
+    if (SYNC.ok) {
+      var d = new Date(SYNC.at), hh = String(d.getHours()).padStart(2, "0"), mm = String(d.getMinutes()).padStart(2, "0"), ss = String(d.getSeconds()).padStart(2, "0");
+      el.className = "sync on"; el.textContent = "全團隊同步・" + hh + ":" + mm + ":" + ss;
+    } else { el.className = "sync off"; el.textContent = "離線：標記暫存本機，連線後自動上傳"; }
+  }
+  function applyStatuses(remote) {
+    var next = {};
+    Object.keys(remote).forEach(function (k) { if (remote[k] && remote[k].s && remote[k].s !== "open") next[k] = remote[k].s; });
+    Object.keys(SYNC.pending).forEach(function (k) {
+      var pv = SYNC.pending[k], rv = next[k] || "open";
+      if (pv.sent && (rv === pv.v || Date.now() - pv.t > 180000)) { delete SYNC.pending[k]; return; }
+      if (pv.v === "open") delete next[k]; else next[k] = pv.v;
+    });
+    var changed = JSON.stringify(next) !== JSON.stringify(statuses);
+    statuses = next; save("aviera_status", statuses);
+    if (changed) refreshStatusUI();
+  }
+  function refreshStatusUI() {
+    refreshUnits();
+    var a = $("#availN"); if (a) a.textContent = UNITS.filter(function (u) { return !statuses[u.u]; }).length;
+    $$("[data-setstatus]").forEach(function (b) { b.setAttribute("aria-pressed", (statuses[b.getAttribute("data-for")] || "open") === b.getAttribute("data-setstatus")); });
+  }
+  function syncPull() {
+    if (!SYNC.enabled) { syncBadge(); return; }
+    flushPending();
+    fetch(SYNC.url, { cache: "no-store" }).then(function (r) { if (!r.ok) throw r.status; return r.json(); })
+      .then(function (d) { SYNC.ok = true; SYNC.at = Date.now(); applyStatuses(d.statuses || {}); syncBadge(); })
+      .catch(function () { SYNC.ok = false; syncBadge(); });
+  }
+  function syncPush(unit, status) {
+    var entry = SYNC.pending[unit] = { v: status, t: Date.now(), sent: false };
+    if (!SYNC.enabled) return;
+    return fetch(SYNC.url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ unit: unit, status: status, pin: teamPin() }) })
+      .then(function (r) {
+        if (r.status === 403) { delete SYNC.pending[unit]; alert("業務專區密碼已變更，請鎖定後重新輸入密碼。"); return; }
+        if (!r.ok) throw r.status;
+        entry.sent = true; entry.t = Date.now(); SYNC.ok = true; SYNC.at = Date.now(); syncBadge();
+      })
+      .catch(function () { SYNC.ok = false; syncBadge(); });
+  }
+  function flushPending() { Object.keys(SYNC.pending).forEach(function (k) { if (!SYNC.pending[k].sent) syncPush(k, SYNC.pending[k].v); }); }
+  function startSync() {
+    clearInterval(SYNC.timer);
+    syncBadge(); syncPull();
+    SYNC.timer = setInterval(function () { if (!document.hidden && unlocked) syncPull(); }, 8000);
+  }
+  function stopSync() { clearInterval(SYNC.timer); SYNC.timer = 0; }
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && SYNC.timer) syncPull(); });
+  window.addEventListener("online", function () { if (SYNC.timer) syncPull(); });
   var unlocked = false;
   try { unlocked = sessionStorage.getItem("aviera_unlocked") === "1"; } catch (e) {}
 
@@ -141,6 +197,15 @@
     "</section>";
   };
 
+  var PROJ_IMG = { "Desa Kudalari": "kudalari", "MiCasa All Suite Hotel": "micasa", "Desa Angkasa": "angkasa", "Sri Murni": "srimurni",
+    "Sierramas Resort Homes": "sierramas", "Hampshire Park": "hampshirepark", "Sri Bukit Persekutuan": "sbp", "U-Thant Residence": "uthant",
+    "Hampshire Place": "hampshireplace", "Seri Ampang Hilir": "ampanghilir", "Three28 Tun Razak": "three28", "Stonor 3": "stonor3" };
+  var PROJ_POS = { ampanghilir: "50% 30%", angkasa: "50% 35%", kudalari: "50% 40%" };
+  function firstCard(img, title, text) {
+    return '<div class="card first-card"><figure data-zoom="assets/projects/' + img + '.jpg"><img loading="lazy" src="' + src("assets/projects/" + img + ".jpg") + '" alt="' + esc(title) + ' 外觀"></figure>' +
+      '<div class="tag aura">馬來西亞第一</div><h3 class="mt-s">' + esc(title) + "</h3><p>" + text + "</p></div>";
+  }
+
   V.developer = function () {
     var ms = [["1984", "Desa Kudalari", "Lorong Kuda, KL"], ["1988", "MiCasa All Suite Hotel", "Taman U-Thant, KL"], ["1989", "Desa Angkasa", "Taman U-Thant, KL"], ["1993", "Sri Murni", "Bukit Damansara, KL"], ["1999", "Sierramas Resort Homes", "Sungai Buloh, Selangor"], ["1999", "Hampshire Park", "Persiaran Hampshire, KL"], ["2006", "Sri Bukit Persekutuan", "Federal Hill, KL"], ["2009", "U-Thant Residence", "Taman U-Thant, KL"], ["2010", "Hampshire Place", "Jalan Mayang Sari, KL"], ["2013", "Seri Ampang Hilir", "Taman U-Thant, KL"], ["2016", "Three28 Tun Razak", "Jalan Tun Razak, KL"], ["2019", "Stonor 3", "Jalan Stonor, KL"]];
     var aw = [["ASEAN Best Developer Award", "2025 / 2026"], ["The Edge Top Developer Award", "2025（第 16 度獲獎）"], ["The Star Developer Top-of-The-Chart Award", "2025"], ["Joint Development Award", "2023"], ["FIABCI Malaysia Award of Distinction", "2012 & 2002"]];
@@ -150,12 +215,18 @@
       "<h1>Tan &amp; Tan Developments Berhad</h1>" +
       '<p class="lead">1971 年成立，是 IGB Berhad 集團旗下的房地產開發公司。IGB 集團的業務涵蓋商用不動產投資與管理、REIT 管理，並持有及營運 Mid Valley Megamall、The Gardens Mall 等商場與飯店——就在 Aviera 一站之遙。</p>' +
       '<div class="grid g3 mt">' +
-        '<div class="card"><div class="tag aura">馬來西亞第一</div><h3 class="mt-s">Desa Kudalari</h3><p>馬來西亞第一個公寓（Condominium）建案，開啟國內高樓住宅時代。</p></div>' +
-        '<div class="card"><div class="tag aura">馬來西亞第一</div><h3 class="mt-s">MiCasa All Suite Hotel</h3><p>國內第一個結合服務式公寓與飯店設施的開發案。</p></div>' +
-        '<div class="card"><div class="tag aura">馬來西亞第一</div><h3 class="mt-s">Sierramas Resort Homes</h3><p>國內第一個封閉式門禁社區，安全、私密的居住環境。</p></div>' +
+        firstCard("kudalari", "Desa Kudalari・1984", "馬來西亞第一個公寓（Condominium）建案，開啟國內高樓住宅時代。") +
+        firstCard("micasa", "MiCasa All Suite Hotel・1988", "國內第一個結合服務式公寓與飯店設施的開發案。") +
+        firstCard("sierramas", "Sierramas Resort Homes・1999", "國內第一個封閉式門禁社區，安全、私密的居住環境。") +
       "</div>" +
       '<h3 class="mt-l">五十年代表作</h3>' +
-      '<ul class="timeline mt-s">' + ms.map(function (m) { return "<li><b>" + m[0] + "</b><span>" + m[1] + "</span><small>" + m[2] + "</small></li>"; }).join("") + "</ul>" +
+      '<div class="projgrid mt-s">' + ms.map(function (m) {
+        var img = PROJ_IMG[m[1]];
+        return '<figure class="proj"' + (img ? ' data-zoom="assets/projects/' + img + '.jpg"' : "") + ">" +
+          (img ? '<img loading="lazy" src="' + src("assets/projects/" + img + ".jpg") + '" alt="' + esc(m[1]) + ' 外觀"' + (PROJ_POS[img] ? ' style="object-position:' + PROJ_POS[img] + '"' : "") + ">" : "") +
+          '<figcaption><b>' + m[0] + "</b><span>" + esc(m[1]) + "</span><small>" + esc(m[2]) + "</small></figcaption></figure>";
+      }).join("") + "</div>" +
+      '<p class="note">項目照片來源：Tan &amp; Tan 官方網站（tantan.com）。</p>' +
       '<div class="grid g2 mt-l">' +
         '<div><h3>獲獎紀錄</h3><table class="table mt-s"><tbody>' + aw.map(function (a) { return "<tr><td>" + a[0] + '</td><td class="num">' + a[1] + "</td></tr>"; }).join("") + "</tbody></table></div>" +
         '<div><h3>專業團隊</h3><table class="table mt-s"><tbody>' +
@@ -581,13 +652,13 @@
     }
     var D = UNITS.filter(function (u) { return u.type[0] === "D"; }), E = UNITS.filter(function (u) { return u.type[0] === "E"; });
     var minD = Math.min.apply(null, D.map(function (u) { return u.price; })), minE = Math.min.apply(null, E.map(function (u) { return u.price; }));
-    var avail = UNITS.filter(function (u) { return (statuses[u.u] || "open") === "open"; }).length;
+    var avail = UNITS.filter(function (u) { return !statuses[u.u]; }).length;
     function chip(group, val, label) { return '<button class="chip" type="button" data-f="' + group + '" data-v="' + val + '" aria-pressed="' + (filt[group] === val) + '">' + label + "</button>"; }
     return '<section class="section view">' +
       '<div class="eyebrow">Taiwan Star Buy</div><h1>40 間精選單位</h1>' +
       '<p class="lead" style="font-size:16px">售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣即為淨價；台幣以 RM1＝NTD' + fx + ' 參考換算。點單位看戶型與完整試算。</p>' +
       '<div class="summary">' +
-        '<div class="card stat"><b>' + avail + " / 40</b><span>目前可售</span></div>" +
+        '<div class="card stat"><b><span id="availN">' + avail + '</span> / 40</b><span>目前可售</span></div>' +
         '<div class="card stat"><b>' + D.length + ' 間</b><span>D 系列・26.8–32.8 坪</span></div>' +
         '<div class="card stat"><b>' + E.length + ' 間</b><span>E 系列・37.6–45.7 坪</span></div>' +
         '<div class="card stat"><b>' + (minD * (1 - CFG.discount) * fx / 10000).toFixed(0) + ' 萬</b><span>D 系列淨價起（新台幣）</span></div>' +
@@ -601,11 +672,12 @@
       '<div class="units" id="units">' + unitCards() + "</div>" +
       '<div class="toolbar mt-l">' +
         '<label class="field">匯率 RM1＝NTD <input id="fxInput" type="number" step="0.01" min="1" value="' + fx + '"></label>' +
-        '<button class="btn small ghost" type="button" id="resetStatus">清除所有保留／已售標記</button>' +
+        '<span class="sync" id="syncState"></span>' +
+        '<button class="btn small ghost" type="button" id="resetStatus">清除全部保留／已售標記</button>' +
         '<button class="btn small ghost" type="button" id="themeBtn">切換深色／淺色</button>' +
         '<button class="btn small" type="button" id="lockBtn">鎖定業務專區</button>' +
       "</div>" +
-      '<p class="note mt-s">保留／已售標記只存在這台 iPad 的瀏覽器裡，不會同步到其他裝置。單位卡右下角橘點為內部備註：此單位在原始名單標示 BUMI，請先向開發商確認是否開放外國人購買。</p>' +
+      '<p class="note mt-s">保留／已售標記會同步到全團隊的 iPad（通常 30 秒內更新，自己按的會立即顯示）；離線時先存在本機，恢復連線後自動上傳。標記僅供現場協調，實際銷控以開發商實時價格表為準。單位卡右下角橘點為內部備註：此單位在原始名單標示 BUMI，請先向開發商確認是否開放外國人購買。</p>' +
       "</section>";
   };
   function unitCards() {
@@ -761,9 +833,9 @@
     }, delay || 0);
   }
   function initMotion(root) {
-    $$(".stat b, .fact b, .kpi b, .timeline b, .unit .ntd", root).forEach(wrapNumbers);
+    $$(".stat b, .fact b, .kpi b, .timeline b, .proj figcaption b, .unit .ntd", root).forEach(wrapNumbers);
     // stagger reveal for common blocks
-    var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary"];
+    var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary", ".projgrid"];
     groups.forEach(function (g) { $$(g, root).forEach(function (p) { Array.prototype.forEach.call(p.children, function (c, i) { c.setAttribute("data-reveal", ""); c.style.setProperty("--d", Math.min(i, 10) * 70 + "ms"); }); }); });
     $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .dev-strip, .tower", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
     $$(".dist", root).forEach(function (l) { $$("li", l).forEach(function (li, i) { li.style.setProperty("--k", i); }); });
@@ -830,6 +902,7 @@
       $$(".section > h1, .luxe h2, .radar-grid h2", main).forEach(splitHeading);
       initMotion(main);
       startClock();
+      if (id === "starbuy" && unlocked) startSync(); else stopSync();
       main.focus({ preventScroll: true });
     });
     firstRoute = false;
@@ -852,14 +925,19 @@
       var id = ss.getAttribute("data-for"), v = ss.getAttribute("data-setstatus");
       if (v === "open") delete statuses[id]; else statuses[id] = v;
       save("aviera_status", statuses);
-      $$("[data-setstatus]").forEach(function (b) { b.setAttribute("aria-pressed", b === ss); });
-      refreshUnits(); return;
+      refreshStatusUI();
+      syncPush(id, v); return;
     }
     if (t.closest("#sheetClose")) { closeSheet(); return; }
     if (t.id === "overlay" || t.closest(".sheet.full:not(.vr)")) { closeSheet(); return; }
     if (t.closest("#openDisclaimer")) { openSheet('<div class="eyebrow" id="sheetTitle">Disclaimer</div><h2>免責聲明</h2>' + disclaimerHTML()); return; }
-    if (t.closest("#resetStatus")) { if (confirm("清除這台 iPad 上所有保留／已售標記？")) { statuses = {}; save("aviera_status", statuses); route(); } return; }
-    if (t.closest("#lockBtn")) { unlocked = false; try { sessionStorage.removeItem("aviera_unlocked"); } catch (er) {} location.hash = "#home"; return; }
+    if (t.closest("#resetStatus")) {
+      if (!confirm("清除全團隊所有保留／已售標記？所有 iPad 都會恢復為可售。")) return;
+      statuses = {}; SYNC.pending = {}; save("aviera_status", statuses); refreshStatusUI();
+      if (SYNC.enabled) fetch(SYNC.url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ reset: true, pin: teamPin() }) }).then(syncPull, syncPull);
+      return;
+    }
+    if (t.closest("#lockBtn")) { unlocked = false; stopSync(); try { sessionStorage.removeItem("aviera_unlocked"); sessionStorage.removeItem("aviera_pin"); } catch (er) {} location.hash = "#home"; return; }
     if (t.closest("#themeBtn")) {
       var root = document.documentElement, cur = root.getAttribute("data-theme");
       var dark = cur ? cur === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -871,7 +949,7 @@
     if (e.target.id !== "pinForm") return;
     e.preventDefault();
     if ($("#pinInput").value === String(CFG.teamPin)) {
-      unlocked = true; try { sessionStorage.setItem("aviera_unlocked", "1"); } catch (er) {}
+      unlocked = true; try { sessionStorage.setItem("aviera_unlocked", "1"); sessionStorage.setItem("aviera_pin", $("#pinInput").value); } catch (er) {}
       route();
     } else { $("#pinMsg").textContent = "密碼不正確"; $("#pinInput").value = ""; }
   });
