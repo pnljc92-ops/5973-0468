@@ -276,7 +276,7 @@
       ["親子", "The Family Zone", "兒童戲水池、兒童遊戲場、小小探險家花園、攀岩牆"],
       ["綠意", "The Green Haven", "都市農園、靜心花園"]
     ];
-    var pics = [["rooftop.jpg", "53A 樓空中花園・夜景", "wide"], ["gym.jpg", "健身房（6 樓）"], ["yoga.jpg", "瑜珈室（6 樓）"], ["lobby-b.jpg", "Aviera Skye 大廳", "wide"], ["lobby-flex.jpg", "Aviera Flex 大廳", "wide"], ["coworking.jpg", "共享辦公室（6 樓）"], ["games.jpg", "遊戲室（3A 樓）"], ["playground.jpg", "兒童遊戲場・攀岩牆", "wide"]];
+    var pics = [["pool.jpg", "40 公尺泳池（6 樓裙樓）", "full"], ["rooftop.jpg", "53A 樓空中花園・夜景", "wide"], ["gym.jpg", "健身房（6 樓）"], ["yoga.jpg", "瑜珈室（6 樓）"], ["lobby-b.jpg", "Aviera Skye 大廳", "wide"], ["lobby-flex.jpg", "Aviera Flex 大廳", "wide"], ["coworking.jpg", "共享辦公室（6 樓）"], ["games.jpg", "遊戲室（3A 樓）"], ["playground.jpg", "兒童遊戲場・攀岩牆", "wide"]];
     return '<section class="section view">' +
       '<div class="eyebrow">Facilities</div>' +
       "<h1>27 項裙樓公設＋空中花園</h1>" +

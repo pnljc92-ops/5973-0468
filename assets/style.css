@@ -587,3 +587,6 @@ h1 { letter-spacing: .01em; }
 .mood-tag { text-shadow: 0 1px 4px rgba(0,0,0,.6); }
 @media (max-width: 900px) { .gallery { grid-auto-rows: 220px; } }
 @media (max-width: 560px) { .gallery { grid-auto-rows: 230px; } }
+
+.gallery figure.full { grid-column: 1 / -1; grid-row: span 2; }
+@media (max-width: 560px) { .gallery figure.full { grid-row: auto; } }
