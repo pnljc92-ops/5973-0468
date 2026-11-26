@@ -917,3 +917,24 @@ ul.note { padding-left: 1.2em; }
 .fd-fig, .yr-fig { place-items: stretch; }
 .fd-fig > *, .yr-fig > * { width: 100%; }
 .fd-labels { align-items: baseline; }
+
+/* ---------- MM2H: state threshold (whichever higher) ---------- */
+.sub-lead { color: var(--muted); max-width: 62ch; margin: 8px 0 0; line-height: 1.75; }
+.sub-lead b { color: var(--aura); }
+.cmp { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; display: grid; gap: 12px; max-width: 760px; }
+.cmp-title { font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+.cmp-row { display: grid; grid-template-columns: 150px 1fr 150px; gap: 14px; align-items: center; font-size: 14.5px; }
+.cmp-row em { font-style: normal; color: var(--muted); }
+.cmp-row.win span, .cmp-row.win em { color: var(--aura); font-weight: 600; }
+.cmp-bar { height: 12px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.cmp-bar i { display: block; height: 100%; width: var(--w); border-radius: 99px; background: rgba(122,39,33,.35); transform-origin: left; transition: transform 1.3s cubic-bezier(.6,0,.2,1) .3s; }
+.cmp-row.win .cmp-bar i { background: linear-gradient(90deg, var(--aura), #C99A45); transition-delay: .6s; }
+.motion .cmp[data-reveal]:not(.in) .cmp-bar i { transform: scaleX(0); }
+.eff-table th small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; letter-spacing: 0; margin-top: 2px; }
+.eff-table th[scope=row] { color: var(--ink); font-size: 14px; white-space: nowrap; letter-spacing: 0; }
+.eff-table td.eff b { display: block; font-weight: 600; }
+.eff-table td.eff small { display: block; font-size: 12px; color: var(--muted); }
+.eff-table td.by-state { background: rgba(122,39,33,.06); }
+.eff-table td.by-state small { color: var(--aura); }
+.eff-table td.na { color: var(--muted); font-size: 13.5px; }
+@media (max-width: 700px) { .cmp-row { grid-template-columns: 1fr; gap: 6px; } }

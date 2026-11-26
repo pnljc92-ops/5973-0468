@@ -719,6 +719,12 @@
   V.mm2h = function () {
     var T = MM2H.tiers;
     function propTxt(x) { return x.prop ? rm(x.prop) : "依州政府規定"; }
+    var STATES = [["吉隆坡", "Kuala Lumpur", 1000000], ["雪蘭莪", "Selangor", 2000000]];
+    function effCell(x, s) {
+      if (!x.prop) return '<td class="eff na">依特區所在州屬規定</td>';
+      var st = s[2] > x.prop, v = Math.max(x.prop, s[2]);
+      return '<td class="eff ' + (st ? "by-state" : "by-tier") + '"><b>' + rm(v) + "</b><small>" + (st ? "州屬門檻較高" : s[2] === x.prop ? "兩者相同" : "類別門檻較高") + "・約 " + ntd(v) + "</small></td>";
+    }
     function yes(b) { return b ? '<span class="yn y">可</span>' : '<span class="yn n">不可</span>'; }
     function row(label, f) { return "<tr><th scope=\"row\">" + label + "</th>" + T.map(function (x) { return "<td>" + f(x) + "</td>"; }).join("") + "</tr>"; }
     var apply = [
@@ -780,7 +786,7 @@
       '<div class="grid g4 tiers mt">' + T.map(function (x) {
         return '<div class="card tier tier-' + x.k + '"><div class="tier-head"><span class="eyebrow">' + x.en + "</span><h3>" + x.zh + "</h3></div>" +
           '<dl><dt>定存</dt><dd class="big">' + x.fd + "</dd>" +
-          "<dt>購屋門檻</dt><dd>" + propTxt(x) + (x.prop ? '<small>約 ' + ntd(x.prop) + "</small>" : "") + "</dd>" +
+          "<dt>購屋門檻</dt><dd>" + propTxt(x) + '<small>' + (x.prop ? "並須符合州屬門檻，取較高者" : "依特區所在州屬規定") + "</small></dd>" +
           "<dt>准證效期</dt><dd>" + x.pass + "</dd>" +
           "<dt>申請年齡</dt><dd>" + x.age + "</dd></dl></div>";
       }).join("") + "</div>" +
@@ -788,7 +794,8 @@
       '<div class="table-wrap"><table class="table mm2h-table mt-s"><thead><tr><th></th>' + T.map(function (x) { return "<th>" + x.zh + " " + x.en + "</th>"; }).join("") + "</tr></thead><tbody>" +
         row("主申請人年齡", function (x) { return x.age; }) +
         row("定存（美元或等值馬幣）", function (x) { return x.fd; }) +
-        row("購屋門檻", propTxt) +
+        row("購屋門檻（類別）", propTxt) +
+        row("吉隆坡實際門檻", function (x) { return x.prop ? rm(Math.max(x.prop, 1000000)) : "—"; }) +
         row("准證效期", function (x) { return x.pass + "（每 5 年續簽）"; }) +
         row("參與費（主申請人一次性）", function (x) { return x.fee; }) +
         row("代辦服務費", function (x) { return x.agency; }) +
@@ -797,6 +804,16 @@
         row("在馬經商／投資／工作", function (x) { return yes(x.work); }) +
       "</tbody></table></div>" +
       '<p class="note">受撫養家屬不需另付參與費。</p>' +
+      '<h3 class="mt-l">購屋門檻：類別與州屬，取較高者</h3>' +
+      '<p class="sub-lead">以 MM2H 身分購屋，除了類別門檻，也必須符合房產所在州屬的外國人購屋門檻，以兩者中<b>較高者</b>為準。例如持白銀准證在吉隆坡購屋，門檻是 RM100 萬，不是 RM60 萬。</p>' +
+      '<div class="cmp mt" data-reveal><div class="cmp-title">例：白銀 × 吉隆坡</div>' +
+        '<div class="cmp-row"><span>白銀類別門檻</span><div class="cmp-bar"><i style="--w:30%"></i></div><em>RM 60 萬</em></div>' +
+        '<div class="cmp-row win"><span>吉隆坡外國人門檻</span><div class="cmp-bar"><i style="--w:50%"></i></div><em>RM 100 萬 ✓ 適用</em></div>' +
+      "</div>" +
+      '<div class="table-wrap"><table class="table eff-table mt"><thead><tr><th>類別</th><th>類別門檻</th>' + STATES.map(function (s) { return "<th>" + s[0] + " " + s[1] + "<small>州屬門檻 " + rm(s[2]) + "</small></th>"; }).join("") + "</tr></thead><tbody>" +
+        T.map(function (x) { return "<tr><th scope=\"row\">" + x.zh + " " + x.en + "</th><td>" + propTxt(x) + "</td>" + STATES.map(function (s) { return effCell(x, s); }).join("") + "</tr>"; }).join("") +
+      "</tbody></table></div>" +
+      '<p class="note">州屬門檻以吉隆坡、雪蘭莪為例；其他州屬（如檳城、柔佛）門檻不同，部分州屬依房產類型或地區另有規定，且可能調整。購買前請以律師及州政府最新規定為準。</p>' +
       '<div class="grid g2 mt-l">' +
         '<div class="card"><h3>可同行的家屬</h3><ul class="ticks">' +
           "<li>配偶</li><li>未滿 21 歲的子女（親生、繼子女、養子女）</li><li>21–34 歲、在馬期間未婚且未就業的子女</li><li>經專科醫師證明的身心障礙子女（不限年齡）</li><li>父母及岳父母／公婆</li>" +
@@ -813,7 +830,7 @@
         '<div class="card viz"><div class="viz-fig yr-fig"><div class="years">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<i style="--k:' + n + '"><em>' + n + "</em></i>"; }).join("") + '</div><div class="yr-cap"><span>10 年內不可出售</span><span class="up">可換購更高價值房產 ↗</span></div></div>' +
           '<h3>購屋規定</h3><p>所購房產 10 年內不可出售，但可換購價值更高的房產；可由主申請人與 MM2H 家屬共同持有。</p></div>' +
       "</div>" +
-      '<div class="band mt-l"><div class="eyebrow">Aviera × MM2H</div><p style="margin:10px 0 0">Aviera Skye 所有單位皆超過白銀 RM60 萬購屋門檻；是否符合黃金 RM100 萬門檻，依實際成交合約價而定，請與業務確認。</p></div>' +
+      '<div class="band mt-l"><div class="eyebrow">Aviera × MM2H</div><p style="margin:10px 0 0">Aviera 位於吉隆坡。以 MM2H 身分購買 Aviera，白銀與黃金須合約價 RM100 萬以上、鉑金須 RM200 萬以上（取類別門檻與吉隆坡外國人門檻之較高者）。單位合約價是否達標，請與業務確認。</p></div>' +
       '<h2 class="mt-l">申請流程</h2>' +
       '<ol class="steps mt">' +
         "<li><div><h3>準備文件・送件</h3><p>由 MM2H 代辦機構協助備齊文件，向 MM2H 一站式中心提出申請。</p></div></li>" +
