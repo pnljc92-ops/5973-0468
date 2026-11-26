@@ -604,10 +604,10 @@
   var MM2H = {
     source: "Starlight MM2H〈MM2H Summary〉2024/11/27、〈MM2H Document Checklist〉2025/03/01",
     tiers: [
-      { k: "silver", en: "Silver", zh: "銀卡", age: "25 歲以上", fd: "USD 15 萬", prop: 600000, pass: "5 年", fee: "RM 1,000", agency: "RM 40,000", renew: "RM 1,500", helper: false, work: false },
-      { k: "gold", en: "Gold", zh: "金卡", age: "25 歲以上", fd: "USD 50 萬", prop: 1000000, pass: "15 年", fee: "RM 3,000", agency: "RM 55,000", renew: "RM 3,000", helper: false, work: false },
-      { k: "platinum", en: "Platinum", zh: "白金卡", age: "25 歲以上", fd: "USD 100 萬", prop: 2000000, pass: "20 年", fee: "RM 200,000", agency: "RM 70,000", renew: "RM 5,000", helper: true, work: true },
-      { k: "sez", en: "Special Zone", zh: "經濟特區", age: "21 歲以上", fd: "USD 6.5 萬<small>21 歲以上</small>USD 3.2 萬<small>50 歲以上</small>", prop: 0, pass: "10 年", fee: "RM 1,000", agency: "RM 40,000", renew: "RM 300", helper: false, work: false }
+      { k: "silver", en: "Silver", zh: "白銀", age: "25 歲以上", fd: "USD 15 萬", prop: 600000, pass: "5 年", fee: "RM 1,000", agency: "RM 40,000", renew: "RM 1,500", helper: false, work: false },
+      { k: "gold", en: "Gold", zh: "黃金", age: "25 歲以上", fd: "USD 50 萬", prop: 1000000, pass: "15 年", fee: "RM 3,000", agency: "RM 55,000", renew: "RM 3,000", helper: false, work: false },
+      { k: "platinum", en: "Platinum", zh: "鉑金", age: "25 歲以上", fd: "USD 100 萬", prop: 2000000, pass: "20 年", fee: "RM 200,000", agency: "RM 70,000", renew: "RM 5,000", helper: true, work: true },
+      { k: "sez", en: "Special Zone", zh: "特區", age: "21 歲以上", fd: "USD 6.5 萬<small>21 歲以上</small>USD 3.2 萬<small>50 歲以上</small>", prop: 0, pass: "10 年", fee: "RM 1,000", agency: "RM 40,000", renew: "RM 300", helper: false, work: false }
     ]
   };
 
@@ -643,9 +643,9 @@
     '<section class="luxe"><div class="luxe-inner">' +
       '<div class="eyebrow light">At a Glance</div><h2>重點一次看</h2>' +
       '<div class="numbers mt">' +
-        '<div class="stat"><b>4</b><span>種類別：銀卡、金卡、白金卡、經濟特區</span></div>' +
-        '<div class="stat"><b>25</b><span>歲起可申請（經濟特區 21 歲起）</span></div>' +
-        '<div class="stat"><b>20</b><span>年・白金卡准證最長效期</span></div>' +
+        '<div class="stat"><b>4</b><span>種類別：白銀、黃金、鉑金、特區</span></div>' +
+        '<div class="stat"><b>25</b><span>歲起可申請（特區 21 歲起）</span></div>' +
+        '<div class="stat"><b>20</b><span>年・鉑金准證最長效期</span></div>' +
         '<div class="stat"><b>90</b><span>天・每年最低累計居住（50 歲以上豁免）</span></div>' +
         '<div class="stat"><b>50%</b><span>定存本金背書後可提領，用於購屋、教育、醫療</span></div>' +
       "</div>" +
@@ -677,7 +677,7 @@
           "<li>配偶</li><li>未滿 21 歲的子女（親生、繼子女、養子女）</li><li>21–34 歲、在馬期間未婚且未就業的子女</li><li>經專科醫師證明的身心障礙子女（不限年齡）</li><li>父母及岳父母／公婆</li>" +
         "</ul></div>" +
         '<div class="card"><h3>持證福利</h3><ul class="ticks">' +
-          "<li>海外收入與匯入馬來西亞的資金（如定存）免稅</li><li>可在馬來西亞長期就醫</li><li>子女可在馬來西亞就學至大專（須為政府認可院校）</li><li>主申請人身故，准證可轉給登記在案的家屬（須於 3 個月內通報）</li>" +
+          "<li>海外收入與匯入馬來西亞的資金（如定存）免稅</li><li>可在馬來西亞長期就醫</li><li>子女可在馬來西亞就學至大專（須為政府認可院校），可使用 MM2H 准證或自動取得學生簽證</li><li>主申請人身故，准證可轉給登記在案的家屬（須於 3 個月內通報）</li>" +
         "</ul></div>" +
       "</div>" +
       '<div class="grid g3 mt">' +
@@ -685,7 +685,7 @@
         '<div class="card"><h3>購屋規定</h3><p>所購房產 10 年內不可出售，但可換購價值更高的房產；可由主申請人與 MM2H 家屬共同持有。</p></div>' +
         '<div class="card"><h3>居住天數</h3><p>每年須在馬來西亞累計居住至少 90 天。主申請人 25–49 歲：可由本人或家屬滿足；50 歲以上：豁免。</p></div>' +
       "</div>" +
-      '<div class="band mt-l"><div class="eyebrow">Aviera × MM2H</div><p style="margin:10px 0 0">Aviera Skye 所有單位皆超過銀卡 RM60 萬購屋門檻；是否符合金卡 RM100 萬門檻，依實際成交合約價而定，請與業務確認。</p></div>' +
+      '<div class="band mt-l"><div class="eyebrow">Aviera × MM2H</div><p style="margin:10px 0 0">Aviera Skye 所有單位皆超過白銀 RM60 萬購屋門檻；是否符合黃金 RM100 萬門檻，依實際成交合約價而定，請與業務確認。</p></div>' +
       '<h2 class="mt-l">申請流程</h2>' +
       '<ol class="steps mt">' +
         "<li><div><h3>準備文件・送件</h3><p>由 MM2H 代辦機構協助備齊文件，向 MM2H 一站式中心提出申請。</p></div></li>" +

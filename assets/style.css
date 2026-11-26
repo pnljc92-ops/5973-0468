@@ -735,7 +735,8 @@ h1 { letter-spacing: .01em; }
 .tier-gold { --tc: linear-gradient(90deg, #C99A45, #E8C27A, #C99A45); }
 .tier-platinum { --tc: linear-gradient(90deg, #8E9AA6, #E6E8EC, #8E9AA6); }
 .tier-silver { --tc: linear-gradient(90deg, #A9B0B8, #DADDE1, #A9B0B8); }
-.tier-sez { --tc: linear-gradient(90deg, #5E9C7A, #9CC3A9, #5E9C7A); }
+.tier-sez { --tc: linear-gradient(90deg, #2E2F8F, #5B5FD6, #2E2F8F); }
+.tier-sez dd.big { color: #3A3DB0; }
 .tier-head h3 { margin: 4px 0 14px; font-size: 26px; }
 .tier dl { margin: 0; display: grid; gap: 4px; }
 .tier dt { font-size: 12.5px; letter-spacing: .06em; color: var(--muted); margin-top: 10px; }
