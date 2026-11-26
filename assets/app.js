@@ -205,30 +205,159 @@
       '<div class="tag aura">馬來西亞第一</div><h3 class="mt-s">' + esc(title) + "</h3><p>" + text + "</p></div>";
   }
 
+  /* ---------- IGB group: 3D segment ring + international footprint map ---------- */
+  var IGB_SEGS = [
+    { img: "overview-retail", en: "Retail", zh: "購物商場", stat: "RM 83.8 億", statLbl: "三大商場估值合計",
+      text: "由 IGB REIT（2012 年上市）持有三座地標商場：Mid Valley Megamall（1999 年開幕，淨出租面積 180 萬平方呎、逾 500 家商戶，估值 RM40.8 億）、The Gardens Mall（2007 年，Hermès、Louis Vuitton、Cartier 等精品與 Isetan，估值 RM15 億），以及新山 The Mall, Mid Valley Southkey（2019 年，約 154 萬平方呎，估值 RM28 億）。" },
+    { img: "overview-commercial", en: "Commercial", zh: "商業辦公", stat: "12 棟", statLbl: "商辦大樓・全數綠建築認證",
+      text: "集團管理 12 棟商業大樓，分布於 Mid Valley City、吉隆坡黃金三角與新山 Southkey，全數取得綠建築認證。其中 10 棟由 IGB Commercial REIT 持有，是馬來西亞規模最大的純辦公室 REIT（2021 年上市）；Menara Tan & Tan、GTower 也在其中。" },
+    { img: "overview-hotel", en: "Hospitality", zh: "酒店", stat: "11 間", statLbl: "酒店＋1 間聯營（馬尼拉）",
+      text: "旗下 St Giles 與 Cititel 品牌：吉隆坡 The Gardens Hotel（五星）、The Gardens Residences、St Giles Boulevard、Cititel Mid Valley、MiCasa All Suite Hotel；檳城、怡保、新山、亞庇；澳洲雪梨 Rydges Australia Square；菲律賓馬尼拉 St Giles Makati（聯營）。Aviera 銷售中心就在 Mid Valley 的 St Giles 酒店內。" },
+    { img: "overview-property", en: "Development", zh: "房地產開發", stat: "1971", statLbl: "Tan & Tan 成立",
+      text: "IGB 集團 1964 年創立；1971 年起由 Tan & Tan Developments 負責房地產開發，五十年來以公寓、門禁社區與商住大樓見長，開發出 Desa Kudalari、Sierramas、Stonor 3 等指標項目，最新作品即 Aviera Bangsar South。" },
+    { img: "investment-edu", en: "Education", zh: "國際教育", stat: "IB 全系列", statLbl: "馬來西亞唯一",
+      text: "IGB International School（IGBIS）是馬來西亞唯一提供完整 IB 國際文憑課程（PYP、MYP、DP、CP）的學校，也是全馬唯一獲美國新英格蘭學校與大學協會（NEASC）認證的學校。" },
+    { img: "investment-coliv", en: "Co-living", zh: "共居住宅", stat: "174 間", statLbl: "房間・20 層",
+      text: "Coliv 是吉隆坡第一個以專業規模營運的共居住宅：獨立房間保有隱私，搭配共享廚房、交誼廳、共享辦公、健身與洗衣設施，彈性租期、全包式租金。" },
+    { img: "investment-reu", en: "Assisted Living", zh: "樂齡照護", stat: "2 處", statLbl: "KL 市中心・Mid Valley",
+      text: "ReU Living 結合醫療照護與飯店式服務：術後與出院照護、修養住宿、長者日間照顧與免維護退休方案，設於 ReU Living KL City Centre 與 ReU Living Mid Valley。" },
+    { img: "investment-water", en: "Water Treatment", zh: "水務處理", stat: "中國", statLbl: "污水處理投資",
+      text: "集團多元化投資之一，於中國經營污水與水務處理業務（據集團簡介，涵蓋上海、江蘇連雲港與山東煙台等地）。" }
+  ];
+
   function igbBlock() {
-    var segs = [
-      ["Retail", "購物商場", "Mid Valley Megamall（1999 年開幕，淨出租面積約 180 萬平方呎、逾 500 家商戶）、The Gardens Mall（2007 年，精品與高端餐飲），以及柔佛新山 The Mall, Mid Valley Southkey（約 150 萬平方呎、逾 300 家商戶）。商場資產由 IGB REIT 持有。"],
-      ["Office", "商業辦公", "IGB Commercial REIT 旗下辦公大樓，遍及 Mid Valley City、Southkey 與吉隆坡市區，包括 MSC 認證綠建築 GTower。集團目標 2030 年前所有自持建築取得綠建築認證。"],
-      ["Hospitality", "酒店", "自有 St Giles 酒店品牌，據點涵蓋吉隆坡、檳城、倫敦、紐約、馬尼拉等地；Aviera 銷售中心就設在 St Giles Mid Valley 酒店內。"],
-      ["Development", "房地產開發", "由 Tan & Tan Developments 負責，五十年來在吉隆坡使館區、KLCC 與孟沙一帶開發多個指標住宅；最新完工的 Southpoint Residences 為 Mid Valley City 總體規劃的最後一塊拼圖。"],
-      ["Education", "國際教育", "IGB International School（IGBIS），設有 540 席劇院、50 公尺奧運標準泳池、400 公尺田徑跑道等完整設施。"],
-      ["New Living", "新型態居住", "在吉隆坡推出共居（co-living）住宅，並以 ReU Living 品牌投入銀髮樂齡住宅，因應馬來西亞人口高齡化。"]
-    ];
+    var n = IGB_SEGS.length;
     return '<div class="luxe igb mt-l"><div class="luxe-inner">' +
       '<div class="eyebrow light">The IGB Group</div><h2>背後是 IGB 集團</h2>' +
-      '<p class="muted-light" style="max-width:62ch;margin:12px 0 0">Tan &amp; Tan 隸屬馬來西亞上市公司 IGB Berhad。IGB 從開發商起家，逐步轉型為「持有並營運收租資產」的集團，打造出吉隆坡地標 Mid Valley City——Aviera 就在一站之遙。</p>' +
+      '<p class="muted-light" style="max-width:62ch;margin:12px 0 0">Tan &amp; Tan 隸屬馬來西亞上市公司 IGB Berhad。IGB 從開發商起家，轉型為「持有並營運收租資產」的集團，打造出吉隆坡地標 Mid Valley City——Aviera 就在一站之遙。</p>' +
       '<div class="numbers mt">' +
         '<div class="stat"><b>1964</b><span>集團創立</span></div>' +
-        '<div class="stat"><b>50</b><span>英畝 Mid Valley City</span></div>' +
-        '<div class="stat"><b>4,000</b><span>萬人次・Mid Valley City 年訪客（2020 年資料）</span></div>' +
-        '<div class="stat"><b>2</b><span>檔上市 REIT：IGB REIT、IGB Commercial REIT</span></div>' +
-        '<div class="stat"><b>4</b><span>大洲業務：亞洲、澳洲、美國、歐洲</span></div>' +
+        '<div class="stat"><b>83.8</b><span>億馬幣・三大商場估值</span></div>' +
+        '<div class="stat"><b>12</b><span>棟商辦大樓・全數綠建築</span></div>' +
+        '<div class="stat"><b>11</b><span>間酒店（馬來西亞・澳洲）</span></div>' +
+        '<div class="stat"><b>2</b><span>檔上市 REIT</span></div>' +
       "</div>" +
-      '<div class="segs mt">' + segs.map(function (s) {
-        return '<div class="seg"><span class="eyebrow light">' + s[0] + "</span><h3>" + s[1] + "</h3><p>" + s[2] + "</p></div>";
-      }).join("") + "</div>" +
-      '<p class="note light mt">資料來源：IGB 集團簡介（Developer Introduction）、The Edge Malaysia〈Building a Legacy〉2025 年 11 月 10 日。</p>' +
+
+      '<h3 class="igb-h mt-l">八大業務板塊</h3><p class="note light" style="margin:4px 0 0">拖曳轉動，點選板塊看詳細介紹</p>' +
+      '<div class="ring-wrap">' +
+        '<button class="ring-nav prev" type="button" data-ring="-1" aria-label="上一個板塊">‹</button>' +
+        '<div class="ring-stage" id="igbRing"><div class="ring">' +
+          IGB_SEGS.map(function (s, i) {
+            return '<button class="ring-card" type="button" data-seg="' + i + '" style="--i:' + i + '" aria-label="' + s.zh + '">' +
+              '<img src="' + src("assets/igb/" + s.img + ".jpg") + '" alt="" draggable="false">' +
+              '<span class="rc-body"><span class="rc-en">' + s.en + '</span><b>' + s.zh + "</b></span></button>";
+          }).join("") +
+          '<div class="ring-floor" aria-hidden="true"></div>' +
+        "</div></div>" +
+        '<button class="ring-nav next" type="button" data-ring="1" aria-label="下一個板塊">›</button>' +
+      "</div>" +
+      '<div class="ring-dots" aria-hidden="true">' + IGB_SEGS.map(function (s, i) { return '<i data-dot="' + i + '"></i>'; }).join("") + "</div>" +
+      '<div class="seg-detail" id="segDetail" aria-live="polite"></div>' +
+
+      '<h3 class="igb-h mt-l">國際版圖</h3>' +
+      '<div class="footprint">' + footprintSVG() +
+        '<div class="fp-list">' +
+          '<div class="fp-item"><i class="fp-dot my"></i><div><b>馬來西亞</b><span>吉隆坡 Mid Valley City・新山 Southkey 商場與辦公；吉隆坡、檳城、怡保、新山、亞庇酒店</span></div></div>' +
+          '<div class="fp-item"><i class="fp-dot au"></i><div><b>澳洲・雪梨</b><span>Rydges Australia Square（雪梨中央商業區）</span></div></div>' +
+          '<div class="fp-item"><i class="fp-dot ph"></i><div><b>菲律賓・馬尼拉</b><span>St Giles Makati（聯營酒店）</span></div></div>' +
+          '<div class="fp-item"><i class="fp-dot cn"></i><div><b>中國</b><span>水務與污水處理（上海、江蘇連雲港、山東煙台）</span></div></div>' +
+        "</div>" +
+      "</div>" +
+      '<p class="note light mt">資料來源：IGB Berhad 官方網站 igbbhd.com（商場估值截至 2025 年 12 月 31 日）、The Edge Malaysia 2025 年 11 月 10 日；中國水務據集團簡介。圖片來源：igbbhd.com。</p>' +
     "</div></div>";
+  }
+
+  /* dotted Asia-Pacific map, land mask precomputed from Natural Earth 1:50m (world-atlas) */
+  var LAND = {"lon0": 88, "lat0": 46, "step": 1.1, "cols": 65, "rows": 83, "hex": "fffffffffffc00000fffffffffff842000fffffffffff070000ffffffffff00e0000fffffffffc0000000fffffffcfc0080000fffffff93000c0000fffffff0380180000ffffffff0c0380000fffffffc0c0f00000fffffff81c7c00000fffffffc007000000fffffffc030000000fffffffe010000000fffffffe000000000fffffffe000000000fffffffe000000000fffffffc000000000fffffff8000000000fffffff8000000000fffffff2000000000ffffffc20000000000ffffe000000000000fffc80000000000003ff880000000000003ff980200000000003ffc003000000000037fe003000000000007fe002000000000003ff003000000000002ff0020000000000023f0042000000000821e00180000000000208000400000000002000002000000000010000170000000000080020600000000010c007800000000000ce00f0000000000006601e0000000000003a03f0000000000007d0ffbc80000000001f0fe4010000000002e0fe581e000000000f07c6002f0000000078047107fe000000038004000ff8300000180000003fdc400000e4000021fc000000007801203e60000000000020006300000000000400001800000000000080000000000000000f8600000000000001f060000000000001bf070000000000003ff078000000000007ffc7800000000000fffff800000000001fffffc00000000007fffffe0000000003fffffff0000000007fffffff000000000ffffffffc00000000ffffffffe00000000fffffffff00000000fffffffff00000000fffffffff000000007ffffffff000000007ffffffff000000007ffffffff000000003ff87fffe000000003f801bffc00000000780007ffc00000000000003ff800000000000000ff800000000000000ff800000000000000040000000000000001000000000000000008000000000000000060000000000000000400000000000000000000", "hexPerRow": 17};
+  function footprintSVG() {
+    var k = 10, w = (LAND.cols - 1) * LAND.step * k, h = (LAND.rows - 1) * LAND.step * k;
+    function xy(lon, lat) { return [((lon - LAND.lon0) * k).toFixed(1), ((LAND.lat0 - lat) * k).toFixed(1)]; }
+    var dots = "";
+    for (var r = 0; r < LAND.rows; r++) {
+      var row = LAND.hex.substr(r * LAND.hexPerRow, LAND.hexPerRow);
+      for (var c = 0; c < LAND.cols; c++) {
+        if ((parseInt(row.charAt(c >> 2), 16) >> (3 - (c & 3))) & 1) dots += '<circle cx="' + (c * LAND.step * k).toFixed(1) + '" cy="' + (r * LAND.step * k).toFixed(1) + '" r="3.1"/>';
+      }
+    }
+    var KL = xy(101.69, 3.14);
+    var pins = [
+      ["吉隆坡", 101.69, 3.14, "my", "l", 1], ["檳城", 100.33, 5.41, "my", "l"], ["怡保", 101.08, 4.6, "my", "l", 0, 1], ["新山", 103.76, 1.49, "my", "r"], ["亞庇", 116.07, 5.98, "my", "r"],
+      ["馬尼拉", 121.03, 14.55, "ph", "r"], ["雪梨", 151.21, -33.87, "au", "l"], ["上海", 121.47, 31.23, "cn", "r"], ["連雲港", 119.22, 34.6, "cn", "l"], ["煙台", 121.45, 37.46, "cn", "r"]
+    ];
+    var arcs = "", marks = "";
+    pins.forEach(function (p, i) {
+      var q = xy(p[1], p[2]);
+      if (i > 0 && !p[6] && ["新山", "檳城"].indexOf(p[0]) < 0) {
+        var mx = (+KL[0] + +q[0]) / 2, my = (+KL[1] + +q[1]) / 2, dx = q[0] - KL[0], dy = q[1] - KL[1], len = Math.sqrt(dx * dx + dy * dy);
+        var cx = mx - dy / len * len * 0.22, cy = my + dx / len * len * 0.22;
+        arcs += '<path class="arc ' + p[3] + '" style="--i:' + i + '" pathLength="1" d="M' + KL[0] + " " + KL[1] + " Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + q[0] + " " + q[1] + '"/>';
+      }
+      var lx = p[4] === "l" ? -12 : 12;
+      marks += '<g class="pin ' + p[3] + (p[5] ? " hq" : "") + '" style="--i:' + i + '"><circle class="pulse-ring" cx="' + q[0] + '" cy="' + q[1] + '" r="9"/><circle class="core" cx="' + q[0] + '" cy="' + q[1] + '" r="' + (p[5] ? 9 : 7) + '"/>' +
+        (p[6] ? "" : '<text x="' + (+q[0] + lx) + '" y="' + (+q[1] + 5) + '" text-anchor="' + (p[4] === "l" ? "end" : "start") + '">' + p[0] + "</text>") + "</g>";
+    });
+    return '<svg class="fp-map" viewBox="-20 -20 ' + (w + 40) + " " + (h + 40) + '" role="img" aria-label="IGB 集團國際版圖：馬來西亞、澳洲、菲律賓、中國">' +
+      '<defs><radialGradient id="fpGlow"><stop offset="0" stop-color="#E8C27A" stop-opacity=".35"/><stop offset="1" stop-color="#E8C27A" stop-opacity="0"/></radialGradient></defs>' +
+      '<g class="land">' + dots + "</g>" +
+      '<circle cx="' + KL[0] + '" cy="' + KL[1] + '" r="120" fill="url(#fpGlow)"/>' +
+      '<g class="arcs">' + arcs + "</g>" + marks + "</svg>";
+  }
+
+  /* 3D ring behaviour */
+  var ringState = null;
+  function initRing(root) {
+    if (ringState) { cancelAnimationFrame(ringState.raf); ringState.io && ringState.io.disconnect(); ringState = null; }
+    var stage = $("#igbRing", root); if (!stage) return;
+    var ring = $(".ring", stage), cards = $$(".ring-card", stage), n = cards.length, step = 360 / n;
+    var st = ringState = { angle: 0, target: null, vel: 0, drag: null, raf: 0, visible: true, active: -1, idleUntil: 0 };
+    function radius() { var cw = cards[0].offsetWidth || 220; return Math.round(cw / (2 * Math.tan(Math.PI / n)) * 1.18); }
+    var R = radius();
+    window.addEventListener("resize", function () { R = radius(); }, { passive: true });
+    function norm(a) { return ((a % 360) + 540) % 360 - 180; }
+    function frontIndex() { return ((Math.round(-st.angle / step) % n) + n) % n; }
+    function setActive(i) {
+      if (i === st.active) return; st.active = i;
+      cards.forEach(function (c, j) { c.classList.toggle("on", j === i); });
+      $$("[data-dot]", root).forEach(function (d, j) { d.classList.toggle("on", j === i); });
+      var s = IGB_SEGS[i], box = $("#segDetail", root);
+      if (box) box.innerHTML = '<div class="sd-stat"><b>' + s.stat + '</b><span>' + s.statLbl + '</span></div><div class="sd-text"><span class="eyebrow light">' + s.en + "</span><h3>" + s.zh + "</h3><p>" + s.text + "</p></div>";
+    }
+    function goTo(i) { var want = -i * step; st.target = st.angle + norm(want - st.angle); st.idleUntil = performance.now() + 6000; }
+    function frame(ts) {
+      if (st.visible) {
+        if (st.drag) { /* angle follows finger */ }
+        else if (st.target !== null) { var d = st.target - st.angle; st.angle += d * 0.12; if (Math.abs(d) < 0.05) { st.angle = st.target; st.target = null; } }
+        else if (Math.abs(st.vel) > 0.02) { st.angle += st.vel; st.vel *= 0.94; if (Math.abs(st.vel) <= 0.02) goTo(frontIndex()); }
+        else if (!REDUCE && performance.now() > st.idleUntil) st.angle -= 0.06;
+        ring.style.transform = "translateZ(" + (-R) + "px) rotateY(" + st.angle + "deg)";
+        cards.forEach(function (c, j) {
+          var rel = norm(j * step + st.angle), f = Math.cos(rel * Math.PI / 180);   // 1 = facing us, -1 = behind
+          c.style.transform = "rotateY(" + (j * step) + "deg) translateZ(" + R + "px)";
+          c.style.opacity = (0.25 + 0.75 * Math.max(0, (f + 1) / 2)).toFixed(3);
+          c.style.filter = "brightness(" + (0.45 + 0.55 * Math.max(0, f)).toFixed(3) + ")";
+        });
+        setActive(frontIndex());
+      }
+      st.raf = requestAnimationFrame(frame);
+    }
+    // drag / swipe
+    stage.addEventListener("pointerdown", function (e) { st.drag = { x: e.clientX, a: st.angle, t: performance.now(), moved: false, lastX: e.clientX, lastT: performance.now() }; st.target = null; st.vel = 0; stage.setPointerCapture(e.pointerId); });
+    stage.addEventListener("pointermove", function (e) {
+      if (!st.drag) return; var dx = e.clientX - st.drag.x; if (Math.abs(dx) > 6) st.drag.moved = true;
+      var now = performance.now(); st.vel = (e.clientX - st.drag.lastX) * 0.28 / Math.max(1, (now - st.drag.lastT) / 16); st.drag.lastX = e.clientX; st.drag.lastT = now;
+      st.angle = st.drag.a + dx * 0.28;
+    });
+    function end(e) {
+      if (!st.drag) return; var moved = st.drag.moved; st.drag = null; st.idleUntil = performance.now() + 6000;
+      if (!moved) { var c = e.target.closest && e.target.closest("[data-seg]"); if (c) goTo(+c.getAttribute("data-seg")); return; }
+      if (Math.abs(st.vel) < 0.5) goTo(frontIndex());
+    }
+    stage.addEventListener("pointerup", end); stage.addEventListener("pointercancel", end);
+    stage.style.touchAction = "pan-y";
+    $$("[data-ring]", root).forEach(function (b) { b.addEventListener("click", function () { goTo(((frontIndex() + +b.getAttribute("data-ring")) % n + n) % n); }); });
+    if ("IntersectionObserver" in window) { st.io = new IntersectionObserver(function (es) { st.visible = es[0].isIntersecting; }); st.io.observe(stage); }
+    setActive(0);
+    st.raf = requestAnimationFrame(frame);
   }
 
   V.developer = function () {
@@ -853,7 +982,7 @@
     // stagger reveal for common blocks
     var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary", ".projgrid", ".segs"];
     groups.forEach(function (g) { $$(g, root).forEach(function (p) { Array.prototype.forEach.call(p.children, function (c, i) { c.setAttribute("data-reveal", ""); c.style.setProperty("--d", Math.min(i, 10) * 70 + "ms"); }); }); });
-    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .dev-strip, .tower", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
+    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .footprint, .ring-wrap, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .dev-strip, .tower", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
     $$(".dist", root).forEach(function (l) { $$("li", l).forEach(function (li, i) { li.style.setProperty("--k", i); }); });
     var targets = $$("[data-reveal]", root);
     if (REDUCE || !("IntersectionObserver" in window)) { targets.forEach(function (el) { el.classList.add("in"); }); return; }
@@ -917,6 +1046,7 @@
       window.scrollTo(0, 0);
       $$(".section > h1, .luxe h2, .radar-grid h2", main).forEach(splitHeading);
       initMotion(main);
+      initRing(main);
       startClock();
       if (id === "starbuy" && unlocked) startSync(); else stopSync();
       main.focus({ preventScroll: true });

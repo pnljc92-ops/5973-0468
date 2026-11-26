@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent
 DIST = ROOT / "dist"
 OUT = DIST / "aviera-ipad.html"
 SITE = DIST / "aviera-site"
-IMAGE_DIRS = ("assets/img", "assets/plans", "assets/vr", "assets/logo", "assets/projects")
+IMAGE_DIRS = ("assets/img", "assets/plans", "assets/vr", "assets/logo", "assets/projects", "assets/igb")
 IMAGE_EXT = (".jpg", ".jpeg", ".png", ".webp", ".svg")
 
 
