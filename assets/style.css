@@ -638,3 +638,8 @@ h1 { letter-spacing: .01em; }
 .sync::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--soil); }
 .sync.on::before { background: #3FA35B; box-shadow: 0 0 0 0 rgba(63,163,91,.6); animation: pulse 2s infinite; }
 .sync.off::before { background: var(--warn); }
+
+.offline-state { padding: 0 28px 6px; font-size: 11px; color: var(--aura-ink); opacity: .55; }
+.offline-state:empty { display: none; }
+.offline-state.ready { opacity: .85; color: #9FE3B0; }
+@media (max-width: 900px) { .offline-state { display: none; } }

@@ -67,3 +67,11 @@ vrTours: [
 2. 名單中 B-6-2、B-40-2、B-46-2、B-46-9 在原始表單 Sheet2 標示 BUMI，需向開發商確認是否開放外國人購買（頁面上以橘點標示，僅業務專區可見）。
 3. `contacts` 欄位目前是佔位文字，請填入台灣團隊的姓名、LINE、電話。
 4. 試算假設：6% 折扣於簽約時全額抵扣、RM1＝NTD8、外國人 MOT 印花稅以合約價 8% 估算、外國人購屋核准費約 RM2,744.20（依繁體建議書）。
+
+## 上線版（aviera-tw.netlify.app）與離線
+
+- `python3 build.py` 會產生兩種版本：
+  - `dist/aviera-ipad.html`：單一檔案，所有圖片與字型內嵌（約 18 MB），可直接當檔案開啟。
+  - `dist/aviera-site/`：上線用。首頁本身約 160 KB，圖片分開按需載入；含 `sw.js` 離線快取——iPad 有網路時完整打開一次（左下角出現「✓ 已可離線使用」），之後斷網也能瀏覽全部章節與圖片。VR、YouTube 與全團隊同步需要網路。
+- 字型自架於 `assets/fonts/`（不再依賴 Google Fonts）。新增中文內容後如 build 出現「new Chinese characters」警告，執行 `python3 tools/fetch_fonts.py` 再 build。
+- 全團隊單位狀態同步：`netlify/functions/status.js`（Netlify Functions + Blobs），寫入需業務專區密碼。
