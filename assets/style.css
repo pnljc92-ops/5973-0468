@@ -568,3 +568,22 @@ h1 { letter-spacing: .01em; }
   .hero-bg { object-position: 60% 0%; }
 }
 @media (min-width: 901px) { .hero-lead { max-width: 22em; } }
+
+/* ---------- lifestyle mood banners ---------- */
+.mood { position: relative; margin: 28px 0 0; border-radius: 20px; overflow: hidden; aspect-ratio: 16 / 7; background: var(--night); }
+.mood img { width: 100%; height: 100%; object-fit: cover; }
+.mood::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(18,11,10,.72) 0%, rgba(18,11,10,.25) 45%, rgba(18,11,10,0) 70%); }
+.mood figcaption { position: absolute; z-index: 1; left: 36px; bottom: 32px; color: var(--cream); display: block; }
+.mood-en { display: block; font-family: "Gilda Display", serif; font-size: 36px; line-height: 1.1; }
+.mood-zh { display: block; margin-top: 8px; font-size: 16px; color: rgba(255,239,207,.85); }
+.mood-tag { position: absolute; z-index: 1; right: 16px; bottom: 12px; font-size: 11px; color: rgba(255,239,207,.7); }
+.motion .mood[data-reveal] img { transform: scale(1.14); transition: transform 1.8s cubic-bezier(.2,.7,.2,1); }
+.motion .mood[data-reveal].in img { transform: scale(1); }
+@media (max-width: 900px) { .mood { aspect-ratio: 4 / 3; } .mood figcaption { left: 20px; bottom: 20px; right: 20px; } .mood-en { font-size: 26px; } }
+
+/* gallery: uniform row heights so wide and single photos line up */
+.gallery { grid-auto-rows: 270px; }
+.gallery figure { aspect-ratio: auto; height: 100%; }
+.mood-tag { text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+@media (max-width: 900px) { .gallery { grid-auto-rows: 220px; } }
+@media (max-width: 560px) { .gallery { grid-auto-rows: 230px; } }

@@ -69,6 +69,9 @@
       "<p lang=\"en\">Developer: Corpool Holdings Sdn. Bhd. (198101010723) • Address: Level 32, The Gardens South Tower, Mid Valley City, Lingkaran Syed Putra, Kuala Lumpur, Malaysia • Developer License No.: 31438/07-2031/0185(N) • Validity Period: 16/07/2026 – 15/07/2031 • Advertising &amp; Sales Permit No.: 31438-2/09-2029/0726(A)-(S) • Validity Period: 30/09/2026 – 29/09/2029 • Approving Authority: Dewan Bandaraya Kuala Lumpur (DBKL) • Building Plan No.: DBKL.JKB.BPS1OSC20260652(5) • Land Tenure: Freehold • Type of Property: Serviced Apartment • Block 1A (230 units) • Built-up: Type B – 543 sq. ft. (180 units), Type C – 807 sq. ft. (50 units) • Selling Price: RM666,000 (Min.) – RM985,000 (Max.) • Block 1B (439 units) • Built-up: Type D1–D3 – 954 sq. ft. (310 units), Type D4–D5 – 1,107 sq. ft. (2 units), Type D6–D7 – 1,168 sq. ft. (4 units), Type E1–E2 – 1,338 sq. ft. (121 units), Type E3 – 1,559 sq. ft. (1 unit), Type E4 – 1,625 sq. ft. (1 unit) • Selling Price: RM996,000 (Min.) – RM1,846,000 (Max.) • Bumiputra Discount: 5% • Land Encumbrances: None • Expected Completion: May 2031 • IKLAN INI TELAH DILULUSKAN OLEH JABATAN PERUMAHAN NEGARA</p>" +
       "</div>";
   }
+  function mood(img, en, zh) {
+    return '<figure class="mood mt"><img loading="lazy" src="' + src(img) + '" alt=""><figcaption><span class="mood-en">' + en + '</span><span class="mood-zh">' + zh + '</span></figcaption><span class="mood-tag">情境示意</span></figure>';
+  }
   function shortNote() { return '<p class="note mt-l">圖片為示意圖，資訊以開發商最終核准及買賣合約為準。</p>'; }
 
   function devLogo(cls) {
@@ -117,7 +120,7 @@
     '<section class="section">' +
       '<div class="grid g2">' +
         '<a class="tower" href="#residence"><img loading="lazy" src="' + src("assets/img/living-e.jpg") + '" alt=""><span class="tower-body"><span class="eyebrow light">Tower B</span><b>Aviera Skye</b><span>57 層・439 戶・954–1,625 平方呎雙層樓中樓，D、E 系列 3 房，最多 4 個車位。<em>本次台灣推出</em></span></span></a>' +
-        '<div class="tower muted-tower"><img loading="lazy" src="' + src("assets/img/coworking.jpg") + '" alt=""><span class="tower-body"><span class="eyebrow light">Tower A</span><b>Aviera Flex</b><span>35 層・594 戶・260–807 平方呎精巧單位，搭配共享辦公空間，鎖定都市專業族群。</span></span></div>' +
+        '<div class="tower muted-tower"><img loading="lazy" src="' + src("assets/img/lobby-flex.jpg") + '" alt=""><span class="tower-body"><span class="eyebrow light">Tower A</span><b>Aviera Flex</b><span>35 層・594 戶・260–807 平方呎精巧單位，搭配共享辦公空間，鎖定都市專業族群。</span></span></div>' +
       "</div>" +
       (CFG.showDeveloperLogo ? '<a class="dev-strip mt" href="#developer">' + devLogo() + '<span><span class="eyebrow">開發商</span><br>Tan &amp; Tan Developments Berhad・IGB 集團旗下・1971 年成立</span></a>' : "") +
       '<div class="band mt-l"><div class="eyebrow">名稱由來</div><p style="margin:10px 0 0">Aviera 一字同時有「空氣、氛圍」與「勇敢、無畏」的意涵——象徵開闊與自由，也代表選擇大膽生活的人那份從容自信。</p></div>' +
@@ -221,6 +224,7 @@
       '<div class="eyebrow">A Landed Sanctuary Up High</div>' +
       "<h1>天空中的透天厝</h1>" +
       '<p class="lead">Aviera Skye 把雙層透天的格局帶進高樓：下層是客餐廳與廚房，上層是臥室與家庭空間；挑高客廳讓採光與空間感加倍，一家人有共處的地方，也各自有安靜的角落。</p>' +
+      mood("assets/img/mood-family.jpg", "A Landed Sanctuary Up High", "一道樓梯，連起一家人的日常") +
       '<div class="grid g4 mt">' +
         '<div class="card stat"><b>約 3.3 m</b><span>樓板到樓板高度・無包樑處約 3.1 m</span></div>' +
         '<div class="card stat"><b>D・E 系列</b><span>954 – 1,625 平方呎，共 11 種戶型</span></div>' +
@@ -272,11 +276,12 @@
       ["親子", "The Family Zone", "兒童戲水池、兒童遊戲場、小小探險家花園、攀岩牆"],
       ["綠意", "The Green Haven", "都市農園、靜心花園"]
     ];
-    var pics = [["lobby-b.jpg", "Aviera Skye 大廳", "wide"], ["gym.jpg", "健身房"], ["yoga.jpg", "瑜珈室"], ["coworking.jpg", "共享辦公室"], ["games.jpg", "遊戲室（3A 樓）"], ["playground.jpg", "兒童遊戲場・攀岩牆", "wide"]];
+    var pics = [["rooftop.jpg", "53A 樓空中花園・夜景", "wide"], ["gym.jpg", "健身房（6 樓）"], ["yoga.jpg", "瑜珈室（6 樓）"], ["lobby-b.jpg", "Aviera Skye 大廳", "wide"], ["lobby-flex.jpg", "Aviera Flex 大廳", "wide"], ["coworking.jpg", "共享辦公室（6 樓）"], ["games.jpg", "遊戲室（3A 樓）"], ["playground.jpg", "兒童遊戲場・攀岩牆", "wide"]];
     return '<section class="section view">' +
       '<div class="eyebrow">Facilities</div>' +
       "<h1>27 項裙樓公設＋空中花園</h1>" +
       '<p class="lead">6 樓裙樓整層規劃六大主題公設；Aviera Skye 頂樓 53A 樓另有空中花園：社區農園、空中草坪、露營區與空中 BBQ 休憩區。</p>' +
+      mood("assets/img/mood-active.jpg", "An Urban Retreat", "下樓就是健身房、瑜珈室與 40 公尺泳池") +
       '<div class="gallery mt">' + pics.map(function (p) { var s = "assets/img/" + p[0]; return '<figure class="' + (p[2] || "") + '" data-zoom="' + s + '"><img loading="lazy" src="' + src(s) + '" alt="' + p[1] + ' 效果圖"><figcaption>' + p[1] + "</figcaption></figure>"; }).join("") + "</div>" +
       '<div class="grid g3 mt-l">' + groups.map(function (g) { return '<div class="card"><div class="eyebrow">' + g[1] + "</div><h3 class=\"mt-s\">" + g[0] + "</h3><p>" + g[2] + "</p></div>"; }).join("") + "</div>" +
       '<div class="grid g2 mt">' +
@@ -700,7 +705,7 @@
     // stagger reveal for common blocks
     var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary"];
     groups.forEach(function (g) { $$(g, root).forEach(function (p) { Array.prototype.forEach.call(p.children, function (c, i) { c.setAttribute("data-reveal", ""); c.style.setProperty("--d", Math.min(i, 10) * 70 + "ms"); }); }); });
-    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .dev-strip, .tower", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
+    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .dev-strip, .tower", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
     $$(".dist", root).forEach(function (l) { $$("li", l).forEach(function (li, i) { li.style.setProperty("--k", i); }); });
     var targets = $$("[data-reveal]", root);
     if (REDUCE || !("IntersectionObserver" in window)) { targets.forEach(function (el) { el.classList.add("in"); }); return; }
