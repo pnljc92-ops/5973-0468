@@ -205,6 +205,32 @@
       '<div class="tag aura">馬來西亞第一</div><h3 class="mt-s">' + esc(title) + "</h3><p>" + text + "</p></div>";
   }
 
+  function igbBlock() {
+    var segs = [
+      ["Retail", "購物商場", "Mid Valley Megamall（1999 年開幕，淨出租面積約 180 萬平方呎、逾 500 家商戶）、The Gardens Mall（2007 年，精品與高端餐飲），以及柔佛新山 The Mall, Mid Valley Southkey（約 150 萬平方呎、逾 300 家商戶）。商場資產由 IGB REIT 持有。"],
+      ["Office", "商業辦公", "IGB Commercial REIT 旗下辦公大樓，遍及 Mid Valley City、Southkey 與吉隆坡市區，包括 MSC 認證綠建築 GTower。集團目標 2030 年前所有自持建築取得綠建築認證。"],
+      ["Hospitality", "酒店", "自有 St Giles 酒店品牌，據點涵蓋吉隆坡、檳城、倫敦、紐約、馬尼拉等地；Aviera 銷售中心就設在 St Giles Mid Valley 酒店內。"],
+      ["Development", "房地產開發", "由 Tan & Tan Developments 負責，五十年來在吉隆坡使館區、KLCC 與孟沙一帶開發多個指標住宅；最新完工的 Southpoint Residences 為 Mid Valley City 總體規劃的最後一塊拼圖。"],
+      ["Education", "國際教育", "IGB International School（IGBIS），設有 540 席劇院、50 公尺奧運標準泳池、400 公尺田徑跑道等完整設施。"],
+      ["New Living", "新型態居住", "在吉隆坡推出共居（co-living）住宅，並以 ReU Living 品牌投入銀髮樂齡住宅，因應馬來西亞人口高齡化。"]
+    ];
+    return '<div class="luxe igb mt-l"><div class="luxe-inner">' +
+      '<div class="eyebrow light">The IGB Group</div><h2>背後是 IGB 集團</h2>' +
+      '<p class="muted-light" style="max-width:62ch;margin:12px 0 0">Tan &amp; Tan 隸屬馬來西亞上市公司 IGB Berhad。IGB 從開發商起家，逐步轉型為「持有並營運收租資產」的集團，打造出吉隆坡地標 Mid Valley City——Aviera 就在一站之遙。</p>' +
+      '<div class="numbers mt">' +
+        '<div class="stat"><b>1964</b><span>集團創立</span></div>' +
+        '<div class="stat"><b>50</b><span>英畝 Mid Valley City</span></div>' +
+        '<div class="stat"><b>4,000</b><span>萬人次・Mid Valley City 年訪客（2020 年資料）</span></div>' +
+        '<div class="stat"><b>2</b><span>檔上市 REIT：IGB REIT、IGB Commercial REIT</span></div>' +
+        '<div class="stat"><b>4</b><span>大洲業務：亞洲、澳洲、美國、歐洲</span></div>' +
+      "</div>" +
+      '<div class="segs mt">' + segs.map(function (s) {
+        return '<div class="seg"><span class="eyebrow light">' + s[0] + "</span><h3>" + s[1] + "</h3><p>" + s[2] + "</p></div>";
+      }).join("") + "</div>" +
+      '<p class="note light mt">資料來源：IGB 集團簡介（Developer Introduction）、The Edge Malaysia〈Building a Legacy〉2025 年 11 月 10 日。</p>' +
+    "</div></div>";
+  }
+
   V.developer = function () {
     var ms = [["1984", "Desa Kudalari", "Lorong Kuda, KL"], ["1988", "MiCasa All Suite Hotel", "Taman U-Thant, KL"], ["1989", "Desa Angkasa", "Taman U-Thant, KL"], ["1993", "Sri Murni", "Bukit Damansara, KL"], ["1999", "Sierramas Resort Homes", "Sungai Buloh, Selangor"], ["1999", "Hampshire Park", "Persiaran Hampshire, KL"], ["2006", "Sri Bukit Persekutuan", "Federal Hill, KL"], ["2009", "U-Thant Residence", "Taman U-Thant, KL"], ["2010", "Hampshire Place", "Jalan Mayang Sari, KL"], ["2013", "Seri Ampang Hilir", "Taman U-Thant, KL"], ["2016", "Three28 Tun Razak", "Jalan Tun Razak, KL"], ["2019", "Stonor 3", "Jalan Stonor, KL"]];
     var aw = [["ASEAN Best Developer Award", "2025 / 2026"], ["The Edge Top Developer Award", "2025（第 16 度獲獎）"], ["The Star Developer Top-of-The-Chart Award", "2025"], ["Joint Development Award", "2023"], ["FIABCI Malaysia Award of Distinction", "2012 & 2002"]];
@@ -213,6 +239,7 @@
       '<div class="eyebrow">The Developer</div>' +
       "<h1>Tan &amp; Tan Developments Berhad</h1>" +
       '<p class="lead">1971 年成立，是 IGB Berhad 集團旗下的房地產開發公司。IGB 集團的業務涵蓋商用不動產投資與管理、REIT 管理，並持有及營運 Mid Valley Megamall、The Gardens Mall 等商場與飯店——就在 Aviera 一站之遙。</p>' +
+      igbBlock() +
       '<div class="grid g3 mt">' +
         firstCard("kudalari", "Desa Kudalari・1984", "馬來西亞第一個公寓（Condominium）建案，開啟國內高樓住宅時代。") +
         firstCard("micasa", "MiCasa All Suite Hotel・1988", "國內第一個結合服務式公寓與飯店設施的開發案。") +
@@ -824,7 +851,7 @@
   function initMotion(root) {
     $$(".stat b, .fact b, .kpi b, .timeline b, .proj figcaption b, .unit .ntd", root).forEach(wrapNumbers);
     // stagger reveal for common blocks
-    var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary", ".projgrid"];
+    var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary", ".projgrid", ".segs"];
     groups.forEach(function (g) { $$(g, root).forEach(function (p) { Array.prototype.forEach.call(p.children, function (c, i) { c.setAttribute("data-reveal", ""); c.style.setProperty("--d", Math.min(i, 10) * 70 + "ms"); }); }); });
     $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .dev-strip, .tower", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
     $$(".dist", root).forEach(function (l) { $$("li", l).forEach(function (li, i) { li.style.setProperty("--k", i); }); });

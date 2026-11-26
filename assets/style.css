@@ -643,3 +643,14 @@ h1 { letter-spacing: .01em; }
 .offline-state:empty { display: none; }
 .offline-state.ready { opacity: .85; color: #9FE3B0; }
 @media (max-width: 900px) { .offline-state { display: none; } }
+
+/* ---------- IGB group block on developer page ---------- */
+.luxe.igb { border-radius: 22px; }
+.luxe.igb .luxe-inner { padding: 40px 36px; }
+.segs { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1px; background: rgba(255,239,207,.14); border: 1px solid rgba(255,239,207,.14); border-radius: 16px; overflow: hidden; }
+.seg { background: rgba(18,11,10,.55); padding: 20px 20px 22px; }
+.seg h3 { color: var(--cream); margin: 6px 0 8px; font-size: 21px; }
+.seg p { margin: 0; color: rgba(255,239,207,.72); font-size: 14.5px; line-height: 1.65; }
+.luxe.igb .numbers .stat b { font-size: 46px; }
+@media (max-width: 1100px) { .segs { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+@media (max-width: 560px) { .segs { grid-template-columns: 1fr; } .luxe.igb .luxe-inner { padding: 28px 18px; } .luxe.igb .numbers .stat b { font-size: 36px; } }
