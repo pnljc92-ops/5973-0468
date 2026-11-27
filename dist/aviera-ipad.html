@@ -873,10 +873,6 @@ h1 { letter-spacing: .01em; }
 .tier dd { margin: 0; font-size: 16px; }
 .tier dd small { display: block; color: var(--muted); font-size: 13px; }
 .tier dd.big { font-family: "Gilda Display", var(--serif); font-size: 24px; line-height: 1.25; color: var(--aura); }
-.tier-platinum { background: linear-gradient(160deg, #1d1312, #120B0A); color: var(--aura-ink); border-color: transparent; }
-.tier-platinum dt, .tier-platinum dd small, .tier-platinum .eyebrow { color: rgba(255,239,207,.62); }
-.tier-platinum dd.big { color: var(--gold); }
-.tier-platinum h3 { color: var(--aura-ink); }
 .mm2h-table th[scope=row] { color: var(--ink); font-size: 14px; letter-spacing: 0; white-space: nowrap; }
 .mm2h-table td { font-size: 14.5px; }
 .yn { display: inline-block; padding: 2px 10px; border-radius: 99px; font-size: 13px; }
@@ -1020,7 +1016,6 @@ ul.note { padding-left: 1.2em; }
 
 /* ---------- tier cards: metallic sheen ---------- */
 .tier::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(115deg, transparent 32%, rgba(255,255,255,.55) 47%, rgba(255,255,255,.1) 53%, transparent 66%); transform: translateX(-130%); }
-.tier-platinum::after { background: linear-gradient(115deg, transparent 32%, rgba(255,239,207,.22) 48%, transparent 64%); }
 .motion .tier[data-reveal].in::after, .tier:not([data-reveal])::after { animation: sheen 6s ease-in-out calc(var(--d, 0ms) + 700ms) infinite; }
 @keyframes sheen { 0% { transform: translateX(-130%); } 30%, 100% { transform: translateX(130%); } }
 
@@ -1107,7 +1102,7 @@ ul.note { padding-left: 1.2em; }
   </div>
 </div>
 
-<script>window.AVIERA_BUILD = "2026-11-26 23:15";</script>
+<script>window.AVIERA_BUILD = "2026-11-27 10:41";</script>
 <script>
 /* =========================================================
    AVIERA 台灣說明會 iPad 網頁 — 資料檔
