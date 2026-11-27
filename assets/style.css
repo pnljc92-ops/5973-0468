@@ -938,3 +938,13 @@ ul.note { padding-left: 1.2em; }
 .eff-table tr.home-state th[scope=row] { color: var(--aura); }
 .eff-table tr.home-state th[scope=row]::before { content: "●"; font-size: 9px; margin-right: 6px; vertical-align: 2px; }
 .eff-table td.eff small.nt { color: var(--muted); }
+
+/* ---------- MM2H: sticky in-page jump bar ---------- */
+.mm-jump { position: sticky; top: 0; z-index: 15; background: var(--paper); background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); transition: box-shadow .25s; }
+.mm-jump.stuck { box-shadow: 0 6px 18px rgba(18,11,10,.08); }
+.mm-jump-in { display: flex; gap: 6px; padding: 10px var(--gutter); max-width: 1180px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.mm-jump-in::-webkit-scrollbar { display: none; }
+.mm-jump button { flex: none; border: 1px solid var(--line); background: var(--card); border-radius: 99px; padding: 8px 15px; min-height: 40px; font-size: 14.5px; color: var(--ink); cursor: pointer; transition: background .2s, color .2s, border-color .2s; white-space: nowrap; }
+.mm-jump button[aria-current] { background: var(--aura); border-color: var(--aura); color: var(--aura-ink); }
+.mm-jump .jtop { margin-left: auto; width: 40px; padding: 0; font-size: 16px; }
+@media (max-width: 560px) { .mm-jump button { font-size: 13.5px; padding: 7px 12px; } }

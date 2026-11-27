@@ -73,8 +73,8 @@
   try { unlocked = sessionStorage.getItem("aviera_unlocked") === "1"; } catch (e) {}
 
   /* ---------- format ---------- */
-  function rm(n) { var r = Math.round(n * 100) / 100; return "RM " + r.toLocaleString("en-US", { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
-  function rm2(n) { return "RM " + n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+  function rm(n) { var r = Math.round(n * 100) / 100; return "馬幣 " + r.toLocaleString("en-US", { minimumFractionDigits: r % 1 ? 2 : 0, maximumFractionDigits: 2 }); }
+  function rm2(n) { return "馬幣 " + n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function ntd(n) { return "NT$ " + Math.round(n * fx).toLocaleString("en-US"); }
   function wan(n) { var w = n * fx / 10000; return "約 NT$ " + (w >= 1000 ? Math.round(w).toLocaleString("en-US") : w.toFixed(1)) + " 萬"; }
   function floorOf(u) { return parseInt(u.split("-")[1], 10); }
@@ -132,7 +132,7 @@
 
   function disclaimerHTML() {
     return '<div class="disclaimer">' +
-      "<p>本頁所有圖片、效果圖與示意圖均為藝術家構想，僅供參考。開發商保留依主管機關核准修改、調整本案任何部分之權利；所有資訊、規格、格局與公設以最終核准為準，不構成任何陳述或契約義務。實際規格以買賣合約（SPA）為準。台幣金額以 RM1＝NTD" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。</p>" +
+      "<p>本頁所有圖片、效果圖與示意圖均為藝術家構想，僅供參考。開發商保留依主管機關核准修改、調整本案任何部分之權利；所有資訊、規格、格局與公設以最終核准為準，不構成任何陳述或契約義務。實際規格以買賣合約（SPA）為準。台幣金額以 馬幣 1 元＝NT$" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。</p>" +
       "<p lang=\"en\">All illustrations, renderings, photographs, and visual representations are artist’s impressions and are intended for visualisation purposes only. The Developer reserves the right to amend, modify, or vary any aspect of the development as approved by the relevant authorities. All information, specifications, layouts, and facilities are subject to final approval and shall not constitute any representation or contractual obligation.</p>" +
       "<p lang=\"en\">Developer: Corpool Holdings Sdn. Bhd. (198101010723) • Address: Level 32, The Gardens South Tower, Mid Valley City, Lingkaran Syed Putra, Kuala Lumpur, Malaysia • Developer License No.: 31438/07-2031/0185(N) • Validity Period: 16/07/2026 – 15/07/2031 • Advertising &amp; Sales Permit No.: 31438-2/09-2029/0726(A)-(S) • Validity Period: 30/09/2026 – 29/09/2029 • Approving Authority: Dewan Bandaraya Kuala Lumpur (DBKL) • Building Plan No.: DBKL.JKB.BPS1OSC20260652(5) • Land Tenure: Freehold • Type of Property: Serviced Apartment • Block 1A (230 units) • Built-up: Type B – 543 sq. ft. (180 units), Type C – 807 sq. ft. (50 units) • Selling Price: RM666,000 (Min.) – RM985,000 (Max.) • Block 1B (439 units) • Built-up: Type D1–D3 – 954 sq. ft. (310 units), Type D4–D5 – 1,107 sq. ft. (2 units), Type D6–D7 – 1,168 sq. ft. (4 units), Type E1–E2 – 1,338 sq. ft. (121 units), Type E3 – 1,559 sq. ft. (1 unit), Type E4 – 1,625 sq. ft. (1 unit) • Selling Price: RM996,000 (Min.) – RM1,846,000 (Max.) • Bumiputra Discount: 5% • Land Encumbrances: None • Expected Completion: May 2031 • IKLAN INI TELAH DILULUSKAN OLEH JABATAN PERUMAHAN NEGARA</p>" +
       "<p>網頁版本：" + BUILD + "</p>" +
@@ -208,8 +208,8 @@
 
   /* ---------- IGB group: 3D segment ring + international footprint map ---------- */
   var IGB_SEGS = [
-    { img: "overview-retail", en: "Retail", zh: "購物商場", stat: "RM 83.8 億", statLbl: "三大商場估值合計",
-      text: "由 IGB REIT（2012 年上市）持有三座地標商場：Mid Valley Megamall（1999 年開幕，淨出租面積 180 萬平方呎、逾 500 家商戶，估值 RM40.8 億）、The Gardens Mall（2007 年，Hermès、Louis Vuitton、Cartier 等精品與 Isetan，估值 RM15 億），以及新山 The Mall, Mid Valley Southkey（2019 年，約 154 萬平方呎，估值 RM28 億）。" },
+    { img: "overview-retail", en: "Retail", zh: "購物商場", stat: "馬幣 83.8 億", statLbl: "三大商場估值合計",
+      text: "由 IGB REIT（2012 年上市）持有三座地標商場：Mid Valley Megamall（1999 年開幕，淨出租面積 180 萬平方呎、逾 500 家商戶，估值 馬幣 40.8 億）、The Gardens Mall（2007 年，Hermès、Louis Vuitton、Cartier 等精品與 Isetan，估值 馬幣 15 億），以及新山 The Mall, Mid Valley Southkey（2019 年，約 154 萬平方呎，估值 馬幣 28 億）。" },
     { img: "overview-commercial", en: "Commercial", zh: "商業辦公", stat: "12 棟", statLbl: "商辦大樓・全數綠建築認證",
       text: "集團管理 12 棟商業大樓，分布於 Mid Valley City、吉隆坡黃金三角與新山 Southkey，全數取得綠建築認證。其中 10 棟由 IGB Commercial REIT 持有，是馬來西亞規模最大的純辦公室 REIT（2021 年上市）；Menara Tan & Tan、GTower 也在其中。" },
     { img: "overview-hotel", en: "Hospitality", zh: "酒店", stat: "11 間", statLbl: "酒店＋1 間聯營（馬尼拉）",
@@ -469,7 +469,7 @@
         '<div class="card stat"><b>6.2 m</b><span>客廳雙層挑高・其餘空間樓板到樓板約 3.3 m</span></div>' +
         '<div class="card stat"><b>D・E 系列</b><span>954 – 1,625 平方呎，共 11 種戶型</span></div>' +
         '<div class="card stat"><b>最多 4 車位</b><span>E 系列 2–4 個獨立車位</span></div>' +
-        '<div class="card stat"><b>RM0.48</b><span>每平方呎每月管理費（含維修基金）</span></div>' +
+        '<div class="card stat"><b>馬幣 0.48</b><span>每平方呎每月管理費（含維修基金）</span></div>' +
       "</div>" +
       ((CFG.vrTours || []).length ? '<div class="cta-row">' + vrButton("btn", "360° VR 看房") + '</div>' : "") +
       '<h3 class="mt-l">戶型圖</h3>' +
@@ -536,15 +536,15 @@
     function card(k, y) {
       var r = R[k]; if (!r) return "";
       return '<div class="card stat rent-card"><div class="eyebrow">' + k + ' 戶型・' + r.ping + ' 坪</div>' +
-        '<span class="rc-lbl">預估月租</span><b>RM ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") + "</b>" +
+        '<span class="rc-lbl">預估月租</span><b>馬幣 ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") + "</b>" +
         '<span class="rc-ntd">約 NT$ ' + ntdN(r.min) + "–" + ntdN(r.max) + " / 月・年租金約 NT$ " + ntdN(r.min * 12) + "–" + ntdN(r.max * 12) + "</span>" +
         (y ? '<span class="rc-lbl">預估年毛租金投報率</span><b class="rc-yield">' + (y.lo * 100).toFixed(2) + "–" + (y.hi * 100).toFixed(2) + "%</b>" : "") + "</div>";
     }
     return '<h3 class="mt-l">Aviera Skye 樓中樓租金預估</h3>' +
       '<div class="grid g2 mt-s">' + card("D", yd) + card("E", ye) + "</div>" +
-      '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。台幣以 RM1＝NT$' + fx + ' 參考換算。個別單位試算請見業務專區。</p>' +
+      '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。個別單位試算請見業務專區。</p>' +
       '<h3 class="mt">周邊全配家具租金參考</h3>' +
-      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>社區</th><th class="num">面積</th><th class="num">月租（RM）</th><th class="num">約合新台幣</th><th>資料性質</th></tr></thead><tbody>' +
+      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>社區</th><th class="num">面積</th><th class="num">月租（馬幣）</th><th class="num">約合新台幣</th><th>資料性質</th></tr></thead><tbody>' +
         (CFG.rentComps || []).map(function (c) { return "<tr><td>" + esc(c.name) + '</td><td class="num">' + c.ping + ' 坪</td><td class="num">' + c.rent.toLocaleString("en-US") + '</td><td class="num">NT$ ' + ntdN(c.rent) + "</td><td>" + esc(c.kind) + "</td></tr>"; }).join("") +
       "</tbody></table></div>" +
       '<p class="note">資料來源：' + esc(CFG.rentSource || "") + "預估租金與投報率僅供參考，不代表保證收益。</p>";
@@ -574,7 +574,7 @@
       '<ol class="steps mt">' +
         "<li><div><h3>選房・下訂</h3><p>選定單位後支付訂金 " + rm(CFG.bookingFee) + "，並提供護照等購屋人資料。訂金退款依訂購文件所列條件辦理。</p></div></li>" +
         "<li><div><h3>簽署買賣合約（SPA）</h3><p>透過 iDsaya 電子簽約平台遠端簽署，請先以訂購時登記的 Email 註冊 iDsaya，並記住 6 位數 PIN。簽約時支付合約價 10%（扣除訂金與折扣）。</p></div></li>" +
-        "<li><div><h3>外國人購屋核准</h3><p>由律師代為向主管機關申請外國人購屋核准。吉隆坡外國人購屋門檻為合約價 RM100 萬以上（以最新法規及律師確認為準）。</p></div></li>" +
+        "<li><div><h3>外國人購屋核准</h3><p>由律師代為向主管機關申請外國人購屋核准。吉隆坡外國人購屋門檻為合約價 馬幣 100 萬以上（以最新法規及律師確認為準）。</p></div></li>" +
         "<li><div><h3>工程期分期付款</h3><p>其餘 90% 依工程進度分期支付；也可洽配合銀行申請貸款，外國買家貸款成數依銀行審核。</p></div></li>" +
         "<li><div><h3>交屋（VP）</h3><p>預計 2031 年 5 月交屋，交屋後享 24 個月瑕疵保固（DLP）。</p></div></li>" +
         "<li><div><h3>產權轉讓（MOT）</h3><p>交屋後辦理產權轉讓並繳納印花稅，取得永久地契分層地契。</p></div></li>" +
@@ -593,7 +593,7 @@
         '<tr><td>買賣合約代墊費用</td><td class="num">' + rm(CFG.spaDisbursement) + "</td></tr>" +
         '<tr><td>外國買家購屋核准相關費用</td><td class="num">約 ' + rm2(CFG.foreignConsentFee) + "</td></tr>" +
         '<tr><td>產權轉讓印花稅（外國買家）</td><td class="num">約合約價 ' + Math.round(CFG.motRate * 100) + "%</td></tr>" +
-        '<tr><td>管理費＋維修基金</td><td class="num">RM ' + CFG.serviceChargePsf + " / 平方呎 / 月</td></tr>" +
+        '<tr><td>管理費＋維修基金</td><td class="num">馬幣 ' + CFG.serviceChargePsf + " / 平方呎 / 月</td></tr>" +
       "</tbody></table></div>" +
       '<p class="note">費用以開發商與律師最終確認為準；貸款購屋另有貸款相關費用。</p>' +
       '<a class="band mm2h-link mt-l" href="#mm2h"><span><span class="eyebrow">Malaysia My Second Home</span><h3>第二家園（MM2H）申請條件</h3><p style="margin:8px 0 0">四種類別的定存、購屋門檻、居住天數與所需文件，一頁看完。</p></span><b aria-hidden="true">→</b></a>' +
@@ -716,6 +716,47 @@
     ]
   };
 
+  var JUMPS = [["mm-why", "為什麼選馬來西亞"], ["mm-fly", "零時差・航程"], ["mm-tiers", "四種類別"], ["mm-prop", "購屋門檻"], ["mm-perks", "家屬・福利・規定"], ["mm-steps", "申請流程"], ["mm-docs", "所需文件"]];
+  function jumpBar() {
+    return '<nav class="mm-jump" aria-label="本頁快速跳轉"><div class="mm-jump-in">' +
+      JUMPS.map(function (j) { return '<button type="button" data-jump="' + j[0] + '">' + j[1] + "</button>"; }).join("") +
+      '<button type="button" class="jtop" data-jump="top" aria-label="回到本頁頂端">↑</button></div></nav>';
+  }
+  function railTopHeight() {
+    var r = $(".rail"), rb = r && r.getBoundingClientRect();
+    return rb && rb.width >= innerWidth - 2 ? r.offsetHeight : 0;
+  }
+  function jumpOffset(bar) { return railTopHeight() + bar.offsetHeight + 14; }
+  function docTop(el) { var y = 0; while (el) { y += el.offsetTop; el = el.offsetParent; } return y; }
+  function placeJump() { var bar = $(".mm-jump"); if (bar) bar.style.top = railTopHeight() + "px"; }
+  var jumpTick = 0;
+  function markJump() {
+    jumpTick = 0;
+    var bar = $(".mm-jump"); if (!bar) return;
+    var off = jumpOffset(bar) + 40, cur = null;
+    JUMPS.forEach(function (j) { var el = document.getElementById(j[0]); if (el && docTop(el) - scrollY <= off) cur = j[0]; });
+    $$("[data-jump]", bar).forEach(function (b) {
+      var on = b.getAttribute("data-jump") === cur;
+      if (on && !b.hasAttribute("aria-current")) {
+        b.setAttribute("aria-current", "true");
+        var row = b.parentNode; row.scrollLeft = b.offsetLeft - row.clientWidth / 2 + b.offsetWidth / 2;
+      } else if (!on) b.removeAttribute("aria-current");
+    });
+    bar.classList.toggle("stuck", bar.getBoundingClientRect().top <= parseFloat(bar.style.top || 0) + 1);
+  }
+  window.addEventListener("scroll", function () { if (!jumpTick) jumpTick = requestAnimationFrame(markJump); }, { passive: true });
+  window.addEventListener("resize", function () { placeJump(); markJump(); });
+  function initJump(root) {
+    var bar = $(".mm-jump", root); if (!bar) return;
+    placeJump(); markJump();
+    bar.addEventListener("click", function (e) {
+      var b = e.target.closest("[data-jump]"); if (!b) return;
+      var id = b.getAttribute("data-jump"), el = document.getElementById(id);
+      var y = id === "top" || !el ? 0 : docTop(el) - jumpOffset(bar);
+      window.scrollTo({ top: y, behavior: REDUCE ? "auto" : "smooth" });
+    });
+  }
+
   function myr(n) { return "馬幣 " + Math.round(n).toLocaleString("en-US"); }
 
   V.mm2h = function () {
@@ -767,7 +808,8 @@
         '<div class="stat"><b>50%</b><span>定存本金背書後可提領，用於購屋、教育、醫療</span></div>' +
       "</div></div>" +
     "</section>" +
-    '<section class="section">' +
+    jumpBar() +
+    '<section class="section" id="mm-why">' +
       '<div class="eyebrow">Why Malaysia</div>' +
       "<h2>為什麼選擇馬來西亞</h2>" +
       '<div class="grid g4 whys mt">' + WHY.map(function (w) {
@@ -775,7 +817,7 @@
       }).join("") + "</div>" +
       '<p class="note mt">航程依航空公司與航班而定；氣候、語言、教育與醫療資訊為一般性介紹，僅供參考。</p>' +
     "</section>" +
-    '<section class="luxe"><div class="luxe-inner">' +
+    '<section class="luxe" id="mm-fly"><div class="luxe-inner">' +
       '<div class="eyebrow light">Taipei ⇄ Kuala Lumpur</div><h2>零時差，飛 4.5 小時就到家</h2>' +
       '<div class="flight mt" data-reveal>' +
         '<div class="fl-map">' + flightSVG() + "</div>" +
@@ -790,7 +832,7 @@
       "</div>" +
     "</div></section>" +
     '<section class="section">' +
-      '<h2>四種類別</h2>' +
+      '<h2 id="mm-tiers">四種類別</h2>' +
       '<div class="grid g4 tiers mt">' + T.map(function (x) {
         return '<div class="card tier tier-' + x.k + '"><div class="tier-head"><span class="eyebrow">' + x.en + "</span><h3>" + x.zh + "</h3></div>" +
           '<dl><dt>定存</dt><dd class="big">' + x.fd + "</dd>" +
@@ -812,7 +854,7 @@
         row("在馬經商／投資／工作", function (x) { return yes(x.work); }) +
       "</tbody></table></div>" +
       '<p class="note">受撫養家屬不需另付參與費。</p>' +
-      '<h3 class="mt-l">購屋門檻：類別與州屬，取較高者</h3>' +
+      '<h3 class="mt-l" id="mm-prop">購屋門檻：類別與州屬，取較高者</h3>' +
       '<p class="sub-lead">以 MM2H 身分購屋，除了類別門檻，也必須符合房產所在州屬的外國人購屋門檻，以兩者中<b>較高者</b>為準。例如持白銀准證在吉隆坡購屋，門檻是 馬幣 100 萬，不是 馬幣 60 萬。</p>' +
       '<div class="cmp mt" data-reveal><div class="cmp-title">例：白銀 × 吉隆坡</div>' +
         '<div class="cmp-row"><span>白銀類別門檻</span><div class="cmp-bar"><i style="--w:30%"></i></div><em>馬幣 60 萬</em></div>' +
@@ -826,7 +868,7 @@
         }).join("") +
       "</tbody></table></div>" +
       '<p class="note">表中為各州外國人購屋門檻與 MM2H 類別門檻取較高者後的實際門檻。特區類別依特區所在州屬規定。檳城、柔佛數字整理自公開資料；柔佛部分地區（如依斯干達特區）另有規定，其他州屬（如馬六甲）請洽業務。各州門檻可能調整，購買前請以律師及州政府最新規定為準。</p>' +
-      '<div class="grid g2 mt-l">' +
+      '<div class="grid g2 mt-l" id="mm-perks">' +
         '<div class="card"><h3>可同行的家屬</h3><ul class="ticks">' +
           "<li>配偶</li><li>未滿 21 歲的子女（親生、繼子女、養子女）</li><li>21–34 歲、在馬期間未婚且未就業的子女</li><li>經專科醫師證明的身心障礙子女（不限年齡）</li><li>父母及岳父母／公婆</li>" +
         "</ul></div>" +
@@ -843,7 +885,7 @@
           '<h3>購屋規定</h3><p>所購房產 10 年內不可出售，但可換購價值更高的房產；可由主申請人與 MM2H 家屬共同持有。</p></div>' +
       "</div>" +
       '<div class="band mt-l"><div class="eyebrow">Aviera × MM2H</div><p style="margin:10px 0 0">Aviera 位於吉隆坡。以 MM2H 身分購買 Aviera，白銀與黃金須合約價 馬幣 100 萬以上、鉑金須 馬幣 200 萬以上（取類別門檻與吉隆坡外國人門檻之較高者）。單位合約價是否達標，請與業務確認。</p></div>' +
-      '<h2 class="mt-l">申請流程</h2>' +
+      '<h2 class="mt-l" id="mm-steps">申請流程</h2>' +
       '<ol class="steps mt">' +
         "<li><div><h3>準備文件・送件</h3><p>由 MM2H 代辦機構協助備齊文件，向 MM2H 一站式中心提出申請。</p></div></li>" +
         "<li><div><h3>審查</h3><p>所有申請皆經馬來西亞皇家警察安全審查。</p></div></li>" +
@@ -851,7 +893,7 @@
         "<li><div><h3>來馬背書</h3><p>開立定存、購買醫療保險、指定醫院體檢、繳交保證金，攜護照正本辦理背書。</p></div></li>" +
         "<li><div><h3>取得准證</h3><p>依類別取得 5–20 年准證，每 5 年續簽；符合條件後依規定購屋。</p></div></li>" +
       "</ol>" +
-      '<h2 class="mt-l">所需文件</h2>' +
+      '<h2 class="mt-l" id="mm-docs">所需文件</h2>' +
       '<div class="grid g2 docs mt">' +
         '<div class="card"><div class="eyebrow">Step 1</div><h3>申請送件</h3><ol class="doclist">' + apply.map(function (d) { return "<li><b>" + d[0] + "</b><span>" + d[1] + "</span></li>"; }).join("") + "</ol></div>" +
         '<div class="card"><div class="eyebrow">Step 2</div><h3>背書階段（收到批准信後）</h3><ol class="doclist">' + endorse.map(function (d) { return "<li><b>" + d[0] + "</b><span>" + d[1] + "</span></li>"; }).join("") + "</ol></div>" +
@@ -870,7 +912,7 @@
       ["產權是永久的嗎？", "是。Aviera 為永久地契（Freehold），以分層地契（Strata Title）登記。"],
       ["什麼時候完工交屋？", "自買賣合約簽署日起 54 個月，預計 2031 年 5 月交屋。"],
       ["交屋後有保固嗎？", "有 24 個月瑕疵保固期（Defect Liability Period）。"],
-      ["管理費多少？", "預估每平方呎每月 RM0.48，已含維修基金。以 954 平方呎的 D 戶型為例，約 RM458 / 月。"],
+      ["管理費多少？", "預估每平方呎每月 馬幣 0.48，已含維修基金。以 954 平方呎的 D 戶型為例，約 馬幣 458 / 月。"],
       ["可以養寵物嗎？", "可以，依住戶規約及相關限制。"],
       ["跟 Kerinchi 捷運站有直接連通嗎？", "沒有直接連通通道。Kerinchi 站的連接天橋就在基地旁，Universiti 站約 750 公尺。"],
       ["樓中樓可以自己加樓板嗎？", "不行。加設樓板會偏離核准的建築圖。"],
@@ -1067,7 +1109,7 @@
     function chip(group, val, label) { return '<button class="chip" type="button" data-f="' + group + '" data-v="' + val + '" aria-pressed="' + (filt[group] === val) + '">' + label + "</button>"; }
     return '<section class="section view">' +
       '<div class="eyebrow">Taiwan Star Buy</div><h1>40 間精選單位</h1>' +
-      '<p class="lead" style="font-size:16px">售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣即為淨價；台幣以 RM1＝NTD' + fx + ' 參考換算。點單位看戶型與完整試算。</p>' +
+      '<p class="lead" style="font-size:16px">售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣即為淨價；台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。點單位看戶型與完整試算。</p>' +
       '<div class="summary">' +
         '<div class="card stat"><b><span id="availN">' + avail + '</span> / 40</b><span>目前可售</span></div>' +
         '<div class="card stat"><b>' + D.length + ' 間</b><span>D 系列・26.8–32.8 坪</span></div>' +
@@ -1082,7 +1124,7 @@
       "</div>" +
       '<div class="units" id="units">' + unitCards() + "</div>" +
       '<div class="toolbar mt-l">' +
-        '<label class="field">匯率 RM1＝NTD <input id="fxInput" type="number" step="0.01" min="1" value="' + fx + '"></label>' +
+        '<label class="field">匯率 馬幣 1 元＝NT$ <input id="fxInput" type="number" step="0.01" min="1" value="' + fx + '"></label>' +
         '<span class="sync" id="syncState"></span>' +
         '<button class="btn small ghost" type="button" id="resetStatus">清除全部保留／已售標記</button>' +
         '<button class="btn small ghost" type="button" id="themeBtn">切換深色／淺色</button>' +
@@ -1117,25 +1159,25 @@
     var mid = r.min;
     return '<div class="rentsim mt" data-net="' + c.N + '" data-mgmt="' + c.mgmt + '">' +
       '<h3>租金投報試算</h3>' +
-      '<label class="rs-row"><span>預估月租</span><b id="rsRent">RM ' + mid.toLocaleString("en-US") + "</b></label>" +
+      '<label class="rs-row"><span>預估月租</span><b id="rsRent">馬幣 ' + mid.toLocaleString("en-US") + "</b></label>" +
       '<div class="rs-ntd" id="rsRentNtd"></div>' +
       '<input id="rsSlider" type="range" min="' + r.min + '" max="' + r.max + '" step="100" value="' + mid + '" aria-label="預估月租">' +
-      '<div class="rs-scale"><span>RM ' + r.min.toLocaleString("en-US") + "</span><span>RM " + r.max.toLocaleString("en-US") + "</span></div>" +
+      '<div class="rs-scale"><span>馬幣 ' + r.min.toLocaleString("en-US") + "</span><span>馬幣 " + r.max.toLocaleString("en-US") + "</span></div>" +
       '<div class="rs-out">' +
         '<div><span>年毛租金投報率</span><b id="rsYield"></b></div>' +
         '<div><span>年租金（12 個月）</span><b id="rsYear"></b><small id="rsYearNtd"></small></div>' +
         '<div><span>扣管理費後投報率</span><b id="rsNet"></b><small id="rsNetNtd"></small></div>' +
       "</div>" +
-      '<p class="note mt-s">預估月租依銷售素材 ' + u.type.charAt(0) + ' 戶型（' + r.ping + ' 坪）RM ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") +
+      '<p class="note mt-s">預估月租依銷售素材 ' + u.type.charAt(0) + ' 戶型（' + r.ping + ' 坪）馬幣 ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") +
         (Math.abs(u.ping - r.ping) > 1 ? "；本單位為 " + u.ping + " 坪，實際租金可能不同" : "") +
-        "。投報率＝年租金 ÷ 優惠後淨價（" + rm(c.N) + "）× 100%。台幣以 RM1＝NT$" + fx + " 參考換算。預估值，不代表保證收益。</p>" +
+        "。投報率＝年租金 ÷ 優惠後淨價（" + rm(c.N) + "）× 100%。台幣以 馬幣 1 元＝NT$" + fx + " 參考換算。預估值，不代表保證收益。</p>" +
     "</div>";
   }
   function updateRentSim() {
     var box = $(".rentsim"), s = $("#rsSlider"); if (!box || !s) return;
     var rent = +s.value, net = +box.getAttribute("data-net"), mgmt = +box.getAttribute("data-mgmt");
     var yr = rent * 12;
-    $("#rsRent").textContent = "RM " + rent.toLocaleString("en-US");
+    $("#rsRent").textContent = "馬幣 " + rent.toLocaleString("en-US");
     $("#rsYield").textContent = pct(yr / net);
     $("#rsYear").textContent = rm(yr);
     $("#rsYearNtd").textContent = ntd(yr);
@@ -1181,7 +1223,7 @@
           "</tbody></table></div>" +
           '<ul class="spec mt"><li><span>管理費＋維修基金</span><span>約 ' + rm2(Math.round(c.mgmt * 100) / 100) + " / 月</span></li><li><span>車位</span><span>" + (t.parking || "依車位配置表") + "</span></li></ul>" +
           rentSim(u, c) +
-          '<p class="note mt-s">試算假設訂金已付、' + Math.round(CFG.discount * 100) + "% 折扣於簽約時全額抵扣。台幣按 RM1＝NTD" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。價格、折扣、付款安排及費用以開發商與律師最終確認為準。</p>" +
+          '<p class="note mt-s">試算假設訂金已付、' + Math.round(CFG.discount * 100) + "% 折扣於簽約時全額抵扣。台幣按 馬幣 1 元＝NT$" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。價格、折扣、付款安排及費用以開發商與律師最終確認為準。</p>" +
         "</div>" +
       "</div>"
     );
@@ -1327,6 +1369,7 @@
       $$(".section > h1, .luxe h2, .radar-grid h2, .mm2h-hero h1", main).forEach(splitHeading);
       initMotion(main);
       initRing(main);
+      initJump(main);
       startClock();
       if (id === "starbuy" && unlocked) startSync(); else stopSync();
       main.focus({ preventScroll: true });
