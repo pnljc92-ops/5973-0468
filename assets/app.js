@@ -416,7 +416,7 @@
         '<div class="card stat"><b>約 18 分</b><span>車程到 KLCC</span></div>' +
       "</div>" +
       '<div class="band mt"><h3>交通</h3><p style="margin:8px 0 0">LRT Kelana Jaya 線（Kerinchi 站、Universiti 站約 750 公尺）、鄰近 Abdullah Hukum 站可轉乘 KTM 與 LRT；開車走 Federal Highway 進出市中心與巴生谷。</p><p class="note mt-s">說明：Aviera 與 Kerinchi 站之間沒有直接連通通道，LRT 連接天橋位於基地旁。車程為一般時段參考，尖峰時段 Federal Highway 較壅塞。</p></div>' +
-      metroBlock([["購物・生活", shop, "#E8C27A"], ["醫療", med, "#E77F6D"], ["教育", edu, "#9CC3A9"]]) +
+      hudBlock([["購物・生活", shop, "#E8C27A"], ["醫療", med, "#E77F6D"], ["教育", edu, "#9CC3A9"]]) +
       '<div class="grid g3 mt-l">' +
         "<div><h3>購物・生活</h3>" + list(shop, 10) + "</div>" +
         "<div><h3>醫療</h3>" + list(med, 10) + "</div>" +
@@ -427,61 +427,211 @@
   };
 
 
-  function metroBlock(groups) {
-    var total = groups.reduce(function (a, g) { return a + g[1].length; }, 0);
-    return '<div class="luxe metro-wrap mt-l" data-reveal data-focus="all"><div class="metro-head">' +
-        '<div><div class="eyebrow light">Living Lines</div><h2>10 公里生活圈</h2>' +
-        '<p class="muted-light">以 Aviera 為起點，把 ' + total + ' 處購物、醫療與教育設施依距離排成三條生活路線。</p></div>' +
-        '<div class="metro-chips" role="group" aria-label="選擇路線"><button type="button" data-focus="all" aria-pressed="true">全部</button>' +
-          groups.map(function (g, i) { return '<button type="button" data-focus="' + i + '" aria-pressed="false" style="--c:' + g[2] + '"><i></i>' + g[0] + "</button>"; }).join("") +
-        "</div></div>" +
-        metroSVG(groups) + metroList(groups) +
-        '<div class="metro-foot"><span class="lg"><i class="walk"></i>1 公里內</span><span class="lg"><i></i>1–10 公里</span>' +
-        '<p class="note light">距離依 Sales Kit 所列直線距離；路線為示意，站點間距不依比例，非實際交通路線。</p></div>' +
-      "</div>";
-  }
-  function metroSVG(groups) {
-    var W = 1000, H = 650, X0 = 64, OY = 380, YS = [165, 380, 600], SX = 330, EX = 865;
-    var s = '<svg class="metro" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Aviera 生活路線圖：購物、醫療、教育三條路線，依距離排列">';
+  /* ---------- Location: 3D holographic Living Radar (canvas) ---------- */
+  var HUD_PTS = [], HUD_GROUPS = [];
+  function hudBlock(groups) {
+    HUD_GROUPS = groups; HUD_PTS = [];
     groups.forEach(function (g, gi) {
-      var y = YS[gi], dy = Math.abs(y - OY), b0 = X0 + 46, b1 = b0 + dy;
-      var d = "M" + X0 + " " + OY + " H" + b0 + " L" + b1 + " " + y + " H" + EX;
-      var items = g[1], step = (EX - 25 - SX) / Math.max(1, items.length - 1);
-      s += '<g class="ml" data-line="' + gi + '" style="--c:' + g[2] + ";--g:" + gi + '">' +
-        '<path class="ml-track" d="' + d + '"/><path class="ml-line" pathLength="1" d="' + d + '"/>' +
-        '<text class="ml-name" x="' + (SX - 34) + '" y="' + (y > OY ? y + 40 : y - 16) + '" text-anchor="end">' + g[0] + "</text>";
-      items.forEach(function (it, i) {
-        var x = SX + i * step, nm = it[0].replace(/ 馬來亞大學$/, "");
-        s += '<g class="st" style="--k:' + i + '"><circle class="st-dot' + (it[1] <= 1 ? " walk" : "") + '" cx="' + x.toFixed(1) + '" cy="' + y + '" r="8"/>' +
-          '<text class="st-name" transform="translate(' + (x + 5).toFixed(1) + " " + (y - 17) + ') rotate(-38)">' + esc(nm) + "</text>" +
-          '<text class="st-km" x="' + x.toFixed(1) + '" y="' + (y + 32) + '" text-anchor="middle">' + it[1].toFixed(1) + "</text>" +
-          "<title>" + esc(it[0]) + " " + it[1].toFixed(1) + " km</title></g>";
+      var a0 = -150 + gi * 120, n = g[1].length;
+      g[1].forEach(function (it, ii) {
+        var ang = a0 + 14 + ii * (92 / Math.max(1, n - 1)) + ((ii * 37) % 7 - 3);
+        HUD_PTS.push({ n: it[0].replace(/ 馬來亞大學$/, ""), km: it[1], g: gi, c: g[2], a: ang * Math.PI / 180 });
       });
-      if (!REDUCE) s += '<circle class="train" r="5.5"><animateMotion dur="' + (7 + gi * 1.3) + 's" repeatCount="indefinite" path="' + d + '"/></circle>';
-      s += "</g>";
     });
-    s += '<text class="km-unit" x="' + (EX + 22) + '" y="' + (YS[2] + 32) + '" text-anchor="end">km</text>';
-    s += '<g class="hub"><circle class="hub-pulse" cx="' + X0 + '" cy="' + OY + '" r="16"/><circle class="hub-ring" cx="' + X0 + '" cy="' + OY + '" r="16"/><circle class="hub-core" cx="' + X0 + '" cy="' + OY + '" r="7"/>' +
-      '<text class="hub-lbl" x="' + X0 + '" y="' + (OY + 44) + '" text-anchor="middle">AVIERA</text></g>';
-    return s + "</svg>";
+    function cnt(k) { return HUD_PTS.filter(function (p) { return p.km <= k; }).length; }
+    return '<div class="luxe hud mt-l" data-reveal data-focus="all">' +
+      '<canvas class="hud-cv" role="img" aria-label="Aviera 10 公里生活圈立體雷達：' + HUD_PTS.length + ' 處購物、醫療與教育設施"></canvas>' +
+      '<div class="hud-top"><div><div class="eyebrow light">Living Radar</div><h2>10 公里生活圈</h2>' +
+        '<p class="muted-light">以 Aviera 為中心的 ' + HUD_PTS.length + ' 處生活設施。拖曳可旋轉，點光柱看名稱與距離。</p></div>' +
+        '<div class="hud-chips" role="group" aria-label="篩選類別"><button type="button" data-focus="all" aria-pressed="true">全部</button>' +
+          groups.map(function (g, i) { return '<button type="button" data-focus="' + i + '" aria-pressed="false" style="--c:' + g[2] + '"><i></i>' + g[0] + "</button>"; }).join("") +
+      "</div></div>" +
+      '<div class="hud-info" aria-live="polite"></div>' +
+      '<div class="hud-stats">' +
+        '<div class="stat"><b>' + cnt(1) + '</b><span>處・1 公里內</span></div>' +
+        '<div class="stat"><b>' + cnt(5) + '</b><span>處・5 公里內</span></div>' +
+        '<div class="stat"><b>' + cnt(10) + '</b><span>處・10 公里內</span></div>' +
+      "</div>" +
+      '<p class="note light hud-note">距離依 Sales Kit 所列直線距離；方位依類別分區示意，非實際地理方向。</p>' +
+    "</div>";
   }
-  function metroList(groups) {
-    return '<div class="metro-v">' + groups.map(function (g, gi) {
-      return '<div class="mv" data-line="' + gi + '" style="--c:' + g[2] + '"><h4><i></i>' + g[0] + "</h4><ol>" +
-        g[1].map(function (it, i) { return '<li class="' + (it[1] <= 1 ? "walk" : "") + '" style="--k:' + i + '"><span>' + esc(it[0].replace(/ 馬來亞大學$/, "")) + "</span><b>" + it[1].toFixed(1) + " km</b></li>"; }).join("") +
-        "</ol></div>";
-    }).join("") + "</div>";
-  }
-  function initMetro(root) {
-    var w = $(".metro-wrap", root); if (!w) return;
-    function focus(v) {
-      w.setAttribute("data-focus", v);
-      $$(".metro-chips button", w).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-focus") === v ? "true" : "false"); });
+  var hudRaf = 0;
+  function initHud(root) {
+    cancelAnimationFrame(hudRaf);
+    var wrap = $(".hud", root); if (!wrap) return;
+    var cv = $(".hud-cv", wrap), ctx = cv.getContext("2d"), info = $(".hud-info", wrap);
+    if (!ctx) return;
+    var pts = HUD_PTS, groups = HUD_GROUPS;
+    var W = 0, H = 0, dpr = 1, cx = 0, cy = 0, R = 100, SIN = 0.42, F = 1500, topLimit = 0;
+    var theta = -0.35, focus = "all", sel = null, visible = true, started = 0, last = 0, lastTouch = -1e9;
+    var drag = null, moved = 0;
+    function size() {
+      var w = cv.clientWidth, h = cv.clientHeight;
+      if (w === W && h === H) return;
+      W = w; H = h; dpr = Math.min(2, window.devicePixelRatio || 1);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      var phone = W < 640;
+      R = Math.min(W * (phone ? 0.37 : 0.36), H * (phone ? 0.62 : 0.78));
+      cx = phone ? W * 0.5 : W * 0.54; cy = phone ? H * 0.6 : H * 0.55;
+      topLimit = ($(".hud-top", wrap) || { offsetHeight: 0 }).offsetHeight + 10;
     }
-    w.addEventListener("click", function (e) {
-      var b = e.target.closest(".metro-chips button"); if (b) { focus(b.getAttribute("data-focus")); return; }
-      var l = e.target.closest(".ml, .mv"); if (l) { var v = l.getAttribute("data-line"); focus(w.getAttribute("data-focus") === v ? "all" : v); }
+    function rOf(km) { return Math.sqrt(Math.min(km, 10) / 10) * R; }
+    function proj(x, y, z) { var k = F / (F - y * 0.9); return [cx + x * k, cy + y * SIN * k - z * k, k]; }
+    function hOf(km) { return (34 + (1 - Math.sqrt(km / 10)) * 120) * Math.min(1.25, H / 620); }
+    function ease(p) { p = Math.max(0, Math.min(1, p)); return 1 - Math.pow(1 - p, 3); }
+    function alphaFor(p) { return focus === "all" || +focus === p.g ? 1 : 0.1; }
+    function pill(x, y, text, km, color, a) {
+      ctx.font = "500 13px Outfit, 'PingFang TC', sans-serif";
+      var tw = ctx.measureText(text).width; ctx.font = "15px 'Gilda Display', serif";
+      var kw = ctx.measureText(km).width, w = tw + kw + 34, h = 26, x0 = x - w / 2, y0 = y - h - 8;
+      return { x0: x0, y0: y0, w: w, h: h, draw: function () {
+        ctx.globalAlpha = a; ctx.fillStyle = "rgba(18,11,10,.78)"; ctx.strokeStyle = color; ctx.lineWidth = 1;
+        ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x0, y0, w, h, 13); else ctx.rect(x0, y0, w, h); ctx.fill(); ctx.globalAlpha = a * 0.7; ctx.stroke();
+        ctx.globalAlpha = a; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x0 + 13, y0 + h / 2, 3.5, 0, 7); ctx.fill();
+        ctx.fillStyle = "#FFEFCF"; ctx.font = "500 13px Outfit, 'PingFang TC', sans-serif"; ctx.textBaseline = "middle"; ctx.fillText(text, x0 + 22, y0 + h / 2 + 0.5);
+        ctx.fillStyle = "#E8C27A"; ctx.font = "15px 'Gilda Display', serif"; ctx.fillText(km, x0 + 28 + tw, y0 + h / 2 + 1);
+        ctx.globalAlpha = 1;
+      } };
+    }
+    function draw(now) {
+      if (!cv.isConnected) return;
+      hudRaf = requestAnimationFrame(draw);
+      if (!visible) { last = now; return; }
+      size(); if (!W || !H) return;
+      var dt = last ? Math.min(64, now - last) : 16; last = now;
+      if (!started) started = now;
+      var intro = REDUCE ? 1 : ease((now - started) / 1800);
+      if (!REDUCE && !drag && now - lastTouch > 4000) theta += dt * 0.00008;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      ctx.globalCompositeOperation = "source-over";
+      // ground glow
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, SIN);
+      var gg = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.15);
+      gg.addColorStop(0, "rgba(122,39,33,.55)"); gg.addColorStop(0.6, "rgba(122,39,33,.16)"); gg.addColorStop(1, "rgba(122,39,33,0)");
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(0, 0, R * 1.15 * intro, 0, 7); ctx.fill(); ctx.restore();
+      // rings
+      [1, 3, 5, 10].forEach(function (k, i) {
+        var r = rOf(k) * intro; ctx.beginPath();
+        for (var s = 0; s <= 96; s++) { var a = s / 96 * Math.PI * 2, q = proj(r * Math.cos(a), r * Math.sin(a), 0); if (s) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+        ctx.strokeStyle = k === 10 ? "rgba(232,194,122,.45)" : "rgba(255,239,207,.16)"; ctx.lineWidth = k === 10 ? 1.4 : 1;
+        ctx.setLineDash(k === 10 ? [] : [3, 6]); ctx.stroke(); ctx.setLineDash([]);
+        var lq = proj(r * Math.cos(0.32), r * Math.sin(0.32), 0);
+        ctx.globalAlpha = intro; ctx.fillStyle = "rgba(232,194,122,.8)"; ctx.font = "12px 'Gilda Display', serif"; ctx.textBaseline = "middle"; ctx.fillText(k + " km", lq[0] + 6, lq[1]); ctx.globalAlpha = 1;
+      });
+      // spokes + category sectors
+      for (var sp = 0; sp < 12; sp++) {
+        var sa = theta + sp * Math.PI / 6, e = proj(R * intro * Math.cos(sa), R * intro * Math.sin(sa), 0);
+        ctx.strokeStyle = "rgba(255,239,207,.05)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(e[0], e[1]); ctx.stroke();
+      }
+      groups.forEach(function (g, gi) {
+        var a0 = (-150 + gi * 120 + 8) * Math.PI / 180 + theta, a1 = a0 + 104 * Math.PI / 180, rr = R * 1.05 * intro;
+        ctx.beginPath();
+        for (var s = 0; s <= 40; s++) { var a = a0 + (a1 - a0) * s / 40, q = proj(rr * Math.cos(a), rr * Math.sin(a), 0); if (s) ctx.lineTo(q[0], q[1]); else ctx.moveTo(q[0], q[1]); }
+        ctx.strokeStyle = g[2]; ctx.globalAlpha = (focus === "all" || +focus === gi ? 0.8 : 0.15) * intro; ctx.lineWidth = 3; ctx.stroke();
+        var am = (a0 + a1) / 2, lq = proj(R * 1.16 * Math.cos(am), R * 1.16 * Math.sin(am), 0);
+        ctx.fillStyle = g[2]; ctx.font = "600 13px Outfit, 'PingFang TC', sans-serif"; ctx.textAlign = "center"; ctx.fillText(g[0], lq[0], lq[1]); ctx.textAlign = "start";
+        ctx.globalAlpha = 1;
+      });
+      ctx.globalCompositeOperation = "lighter";
+      // sweep wedge + pulse rings
+      if (!REDUCE) {
+        var sw = now * 0.0011;
+        for (var w = 0; w < 18; w++) {
+          var b0 = sw - w * 0.035, b1 = b0 - 0.035, p1 = proj(R * Math.cos(b0), R * Math.sin(b0), 0), p2 = proj(R * Math.cos(b1), R * Math.sin(b1), 0);
+          ctx.fillStyle = "rgba(255,239,207," + (0.09 * (1 - w / 18) * intro).toFixed(3) + ")";
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.closePath(); ctx.fill();
+        }
+        for (var pu = 0; pu < 2; pu++) {
+          var ph = ((now / 2600) + pu / 2) % 1, pr = R * ph;
+          ctx.beginPath();
+          for (var s2 = 0; s2 <= 72; s2++) { var a2 = s2 / 72 * Math.PI * 2, q2 = proj(pr * Math.cos(a2), pr * Math.sin(a2), 0); if (s2) ctx.lineTo(q2[0], q2[1]); else ctx.moveTo(q2[0], q2[1]); }
+          ctx.strokeStyle = "rgba(232,194,122," + (0.5 * (1 - ph) * intro).toFixed(3) + ")"; ctx.lineWidth = 1.5; ctx.stroke();
+        }
+      }
+      // beams, back to front
+      var proj3 = pts.map(function (p, i) {
+        var r = rOf(p.km), a = p.a + theta, x = r * Math.cos(a), y = r * Math.sin(a);
+        var grow = REDUCE ? 1 : ease((now - started - 500 - i * 35) / 900);
+        var b = proj(x, y, 0), tp = proj(x, y, hOf(p.km) * grow);
+        return { p: p, y: y, b: b, t: tp, grow: grow, depth: (y / R + 1) / 2 };
+      }).sort(function (u, v) { return u.y - v.y; });
+      proj3.forEach(function (o) {
+        var p = o.p, a = alphaFor(p) * (0.5 + 0.5 * o.depth) * (o.grow > 0 ? 1 : 0);
+        if (a <= 0) return;
+        ctx.save(); ctx.translate(o.b[0], o.b[1]); ctx.scale(1, SIN);
+        var bg = ctx.createRadialGradient(0, 0, 0, 0, 0, 16 * o.b[2]); bg.addColorStop(0, p.c); bg.addColorStop(1, "rgba(0,0,0,0)");
+        ctx.globalAlpha = a * 0.55; ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(0, 0, 16 * o.b[2], 0, 7); ctx.fill(); ctx.restore();
+        var lg = ctx.createLinearGradient(o.b[0], o.b[1], o.t[0], o.t[1]); lg.addColorStop(0, p.c); lg.addColorStop(1, "rgba(255,239,207,0.05)");
+        ctx.globalAlpha = a; ctx.strokeStyle = lg; ctx.lineWidth = 2.6 * o.b[2]; ctx.beginPath(); ctx.moveTo(o.b[0], o.b[1]); ctx.lineTo(o.t[0], o.t[1]); ctx.stroke();
+        ctx.fillStyle = "#FFF6E6"; ctx.beginPath(); ctx.arc(o.t[0], o.t[1], 2.6 * o.b[2], 0, 7); ctx.fill();
+        if (p.km <= 1 && !REDUCE) {
+          var pp = (now / 1600 + p.km) % 1; ctx.save(); ctx.translate(o.b[0], o.b[1]); ctx.scale(1, SIN);
+          ctx.strokeStyle = p.c; ctx.globalAlpha = a * (1 - pp) * 0.9; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(0, 0, 6 + pp * 22, 0, 7); ctx.stroke(); ctx.restore();
+        }
+        if (sel === p) { ctx.save(); ctx.translate(o.b[0], o.b[1]); ctx.scale(1, SIN); ctx.globalAlpha = 1; ctx.strokeStyle = "#FFEFCF"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, 0, 14, 0, 7); ctx.stroke(); ctx.restore(); }
+        ctx.globalAlpha = 1;
+      });
+      // AVIERA tower
+      var th = hOf(0) * 1.45 * intro, top = proj(0, 0, th);
+      var tg = ctx.createLinearGradient(cx, cy, top[0], top[1]); tg.addColorStop(0, "#FFEFCF"); tg.addColorStop(1, "rgba(255,239,207,0)");
+      ctx.strokeStyle = tg; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(top[0], top[1]); ctx.stroke();
+      ctx.save(); ctx.translate(cx, cy); ctx.scale(1, SIN); var cg = ctx.createRadialGradient(0, 0, 0, 0, 0, 34); cg.addColorStop(0, "rgba(255,239,207,.9)"); cg.addColorStop(1, "rgba(255,239,207,0)"); ctx.fillStyle = cg; ctx.beginPath(); ctx.arc(0, 0, 34, 0, 7); ctx.fill(); ctx.restore();
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#FFEFCF"; ctx.font = "15px 'Gilda Display', serif"; ctx.textAlign = "center"; ctx.globalAlpha = intro;
+      ctx.fillText("A V I E R A", cx, cy + 26); ctx.textAlign = "start"; ctx.globalAlpha = 1;
+      // labels with collision avoidance
+      var placed = [], max = W < 640 ? 6 : 11, shown = 0;
+      var order = proj3.slice().filter(function (o) { return o.grow > 0.9; }).sort(function (u, v) {
+        function pri(o) { return (sel === o.p ? 1000 : 0) + (focus !== "all" && +focus === o.p.g ? 100 : 0) + o.depth * 10 - o.p.km * 0.6; }
+        return pri(v) - pri(u);
+      });
+      order.forEach(function (o) {
+        if (shown >= max && sel !== o.p) return;
+        if (focus !== "all" && +focus !== o.p.g) return;
+        if (o.depth < 0.32 && sel !== o.p) return;
+        var L = pill(o.t[0], o.t[1], o.p.n, o.p.km.toFixed(1) + " km", o.p.c, sel === o.p ? 1 : 0.35 + 0.65 * o.depth);
+        if (L.x0 < 4 || L.x0 + L.w > W - 4 || L.y0 < topLimit) return;
+        for (var i = 0; i < placed.length; i++) { var q = placed[i]; if (L.x0 < q.x0 + q.w + 4 && q.x0 < L.x0 + L.w + 4 && L.y0 < q.y0 + q.h + 3 && q.y0 < L.y0 + L.h + 3) return; }
+        placed.push(L); shown++;
+      });
+      placed.forEach(function (L) { L.draw(); });
+      wrap._proj = proj3;
+    }
+    function pick(x, y) {
+      var best = null, bd = 26;
+      (wrap._proj || []).forEach(function (o) {
+        if (focus !== "all" && +focus !== o.p.g) return;
+        var vx = o.t[0] - o.b[0], vy = o.t[1] - o.b[1], L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((x - o.b[0]) * vx + (y - o.b[1]) * vy) / L2));
+        var dx = o.b[0] + u * vx - x, dy = o.b[1] + u * vy - y, d = Math.sqrt(dx * dx + dy * dy);
+        if (d < bd) { bd = d; best = o.p; }
+      });
+      return best;
+    }
+    function showInfo() {
+      if (!sel) { info.classList.remove("on"); return; }
+      var g = groups[sel.g];
+      info.innerHTML = '<i style="background:' + sel.c + '"></i><span class="cat" style="color:' + sel.c + '">' + g[0] + "</span><b>" + esc(sel.n) + '</b><span class="km"><em>' + sel.km.toFixed(1) + "</em> km・距 Aviera 直線距離</span>";
+      info.classList.add("on");
+    }
+    cv.addEventListener("pointerdown", function (e) { drag = { x: e.clientX }; moved = 0; lastTouch = performance.now(); try { cv.setPointerCapture(e.pointerId); } catch (err) {} });
+    cv.addEventListener("pointermove", function (e) { if (!drag) return; var dx = e.clientX - drag.x; drag.x = e.clientX; moved += Math.abs(dx); theta += dx * 0.006; lastTouch = performance.now(); });
+    cv.addEventListener("pointerup", function (e) {
+      if (drag && moved < 6) { var r = cv.getBoundingClientRect(), p = pick(e.clientX - r.left, e.clientY - r.top); sel = p === sel ? null : p; showInfo(); }
+      drag = null; lastTouch = performance.now();
     });
+    cv.addEventListener("pointercancel", function () { drag = null; });
+    $$(".hud-chips button", wrap).forEach(function (b) {
+      b.addEventListener("click", function () {
+        focus = b.getAttribute("data-focus"); wrap.setAttribute("data-focus", focus);
+        $$(".hud-chips button", wrap).forEach(function (x) { x.setAttribute("aria-pressed", x === b ? "true" : "false"); });
+        if (sel && focus !== "all" && +focus !== sel.g) { sel = null; showInfo(); }
+      });
+    });
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { visible = en.isIntersecting; }); }, { threshold: 0.2 });
+      io.observe(wrap); visible = false;
+    }
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { hudRaf = requestAnimationFrame(draw); });
   }
 
   var currentType = "D2";
@@ -1317,7 +1467,7 @@
     // stagger reveal for common blocks
     var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary", ".projgrid", ".segs"];
     groups.forEach(function (g) { $$(g, root).forEach(function (p) { Array.prototype.forEach.call(p.children, function (c, i) { c.setAttribute("data-reveal", ""); c.style.setProperty("--d", Math.min(i, 10) * 70 + "ms"); }); }); });
-    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .footprint, .ring-wrap, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .metro-head h2, .dev-strip, .tower, .mm2h-hero h1, .mh-lead", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
+    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .footprint, .ring-wrap, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .hud-top h2, .dev-strip, .tower, .mm2h-hero h1, .mh-lead", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
     $$(".dist", root).forEach(function (l) { $$("li", l).forEach(function (li, i) { li.style.setProperty("--k", i); }); });
     var targets = $$("[data-reveal]", root);
     if (REDUCE || !("IntersectionObserver" in window)) { targets.forEach(function (el) { el.classList.add("in"); }); return; }
@@ -1396,7 +1546,7 @@
       $$(".section > h1, .luxe h2, .radar-grid h2, .mm2h-hero h1", main).forEach(splitHeading);
       initMotion(main);
       initRing(main);
-      initMetro(main);
+      initHud(main);
       initJump(main);
       startClock();
       if (id === "starbuy" && unlocked) startSync(); else stopSync();
