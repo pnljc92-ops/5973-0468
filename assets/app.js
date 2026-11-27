@@ -416,13 +416,7 @@
         '<div class="card stat"><b>約 18 分</b><span>車程到 KLCC</span></div>' +
       "</div>" +
       '<div class="band mt"><h3>交通</h3><p style="margin:8px 0 0">LRT Kelana Jaya 線（Kerinchi 站、Universiti 站約 750 公尺）、鄰近 Abdullah Hukum 站可轉乘 KTM 與 LRT；開車走 Federal Highway 進出市中心與巴生谷。</p><p class="note mt-s">說明：Aviera 與 Kerinchi 站之間沒有直接連通通道，LRT 連接天橋位於基地旁。車程為一般時段參考，尖峰時段 Federal Highway 較壅塞。</p></div>' +
-      '<div class="luxe radar-wrap mt-l"><div class="radar-grid">' + radarSVG([["購物", shop, "#E8C27A"], ["醫療", med, "#E77F6D"], ["教育", edu, "#9CC3A9"]]) +
-        '<div><div class="eyebrow light">Living Radar</div><h2>10 公里生活圈</h2><p class="muted-light">以 Aviera 為中心，依直線距離標示 29 處購物、醫療與教育設施。</p>' +
-        '<div class="nearest">' + [["購物・生活", shop, "#E8C27A"], ["醫療", med, "#E77F6D"], ["教育", edu, "#9CC3A9"]].map(function (g) {
-          return '<div><h4><i style="background:' + g[2] + '"></i>' + g[0] + "</h4><ol>" + g[1].slice(0, 3).map(function (it) { return "<li><span>" + esc(it[0].replace(/ 馬來亞大學$/, "")) + "</span><b>" + it[1].toFixed(1) + " km</b></li>"; }).join("") + "</ol></div>";
-        }).join("") + "</div>" +
-        '<p class="note light">距離依 Sales Kit；方位為示意，非實際地理方向。</p></div>' +
-      "</div></div>" +
+      metroBlock([["購物・生活", shop, "#E8C27A"], ["醫療", med, "#E77F6D"], ["教育", edu, "#9CC3A9"]]) +
       '<div class="grid g3 mt-l">' +
         "<div><h3>購物・生活</h3>" + list(shop, 10) + "</div>" +
         "<div><h3>醫療</h3>" + list(med, 10) + "</div>" +
@@ -433,28 +427,61 @@
   };
 
 
-  function radarSVG(groups) {
-    var C = 260, R = 230, rings = [0.5, 1, 3, 5, 10];
-    function r(km) { return Math.sqrt(Math.min(km, 10) / 10) * R; }
-    var s = '<svg class="radar" viewBox="0 0 520 520" role="img" aria-label="Aviera 周邊 10 公里生活圈示意圖">';
-    s += '<defs><radialGradient id="rg" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#7A2721" stop-opacity=".55"/><stop offset="1" stop-color="#7A2721" stop-opacity="0"/></radialGradient>' +
-      '<linearGradient id="sw" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#FFEFCF" stop-opacity="0"/><stop offset="1" stop-color="#FFEFCF" stop-opacity=".12"/></linearGradient></defs>';
-    s += '<circle cx="' + C + '" cy="' + C + '" r="' + R + '" fill="url(#rg)"/>';
-    rings.forEach(function (k) { s += '<circle cx="' + C + '" cy="' + C + '" r="' + r(k).toFixed(1) + '" class="ring"/><text x="' + (C + 4) + '" y="' + (C - r(k) - 4).toFixed(1) + '" class="ring-lbl">' + k + " km</text>"; });
-    for (var a = 0; a < 360; a += 30) { var rad = a * Math.PI / 180; s += '<line class="spoke" x1="' + C + '" y1="' + C + '" x2="' + (C + R * Math.cos(rad)).toFixed(1) + '" y2="' + (C + R * Math.sin(rad)).toFixed(1) + '"/>'; }
-    s += '<g class="sweep"><path d="M' + C + " " + C + " L" + (C + R) + " " + C + " A" + R + " " + R + " 0 0 0 " + (C + R * Math.cos(-0.6)).toFixed(1) + " " + (C + R * Math.sin(-0.6)).toFixed(1) + ' Z" fill="url(#sw)"/></g>';
-    var n = 0;
+  function metroBlock(groups) {
+    var total = groups.reduce(function (a, g) { return a + g[1].length; }, 0);
+    return '<div class="luxe metro-wrap mt-l" data-reveal data-focus="all"><div class="metro-head">' +
+        '<div><div class="eyebrow light">Living Lines</div><h2>10 公里生活圈</h2>' +
+        '<p class="muted-light">以 Aviera 為起點，把 ' + total + ' 處購物、醫療與教育設施依距離排成三條生活路線。</p></div>' +
+        '<div class="metro-chips" role="group" aria-label="選擇路線"><button type="button" data-focus="all" aria-pressed="true">全部</button>' +
+          groups.map(function (g, i) { return '<button type="button" data-focus="' + i + '" aria-pressed="false" style="--c:' + g[2] + '"><i></i>' + g[0] + "</button>"; }).join("") +
+        "</div></div>" +
+        metroSVG(groups) + metroList(groups) +
+        '<div class="metro-foot"><span class="lg"><i class="walk"></i>1 公里內</span><span class="lg"><i></i>1–10 公里</span>' +
+        '<p class="note light">距離依 Sales Kit 所列直線距離；路線為示意，站點間距不依比例，非實際交通路線。</p></div>' +
+      "</div>";
+  }
+  function metroSVG(groups) {
+    var W = 1000, H = 650, X0 = 64, OY = 380, YS = [165, 380, 600], SX = 330, EX = 865;
+    var s = '<svg class="metro" viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Aviera 生活路線圖：購物、醫療、教育三條路線，依距離排列">';
     groups.forEach(function (g, gi) {
-      var a0 = -90 + gi * 120, items = g[1];
-      items.forEach(function (it, ii) {
-        var ang = (a0 + 12 + ii * (96 / Math.max(1, items.length - 1))) * Math.PI / 180;
-        var x = C + r(it[1]) * Math.cos(ang), y = C + r(it[1]) * Math.sin(ang);
-        s += '<g class="pt" style="--i:' + (n++) + '"><circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="5" fill="' + g[2] + '"/>';
-        s += "<title>" + esc(it[0]) + " " + it[1].toFixed(1) + " km</title></g>";
+      var y = YS[gi], dy = Math.abs(y - OY), b0 = X0 + 46, b1 = b0 + dy;
+      var d = "M" + X0 + " " + OY + " H" + b0 + " L" + b1 + " " + y + " H" + EX;
+      var items = g[1], step = (EX - 25 - SX) / Math.max(1, items.length - 1);
+      s += '<g class="ml" data-line="' + gi + '" style="--c:' + g[2] + ";--g:" + gi + '">' +
+        '<path class="ml-track" d="' + d + '"/><path class="ml-line" pathLength="1" d="' + d + '"/>' +
+        '<text class="ml-name" x="' + (SX - 34) + '" y="' + (y > OY ? y + 40 : y - 16) + '" text-anchor="end">' + g[0] + "</text>";
+      items.forEach(function (it, i) {
+        var x = SX + i * step, nm = it[0].replace(/ 馬來亞大學$/, "");
+        s += '<g class="st" style="--k:' + i + '"><circle class="st-dot' + (it[1] <= 1 ? " walk" : "") + '" cx="' + x.toFixed(1) + '" cy="' + y + '" r="8"/>' +
+          '<text class="st-name" transform="translate(' + (x + 5).toFixed(1) + " " + (y - 17) + ') rotate(-38)">' + esc(nm) + "</text>" +
+          '<text class="st-km" x="' + x.toFixed(1) + '" y="' + (y + 32) + '" text-anchor="middle">' + it[1].toFixed(1) + "</text>" +
+          "<title>" + esc(it[0]) + " " + it[1].toFixed(1) + " km</title></g>";
       });
+      if (!REDUCE) s += '<circle class="train" r="5.5"><animateMotion dur="' + (7 + gi * 1.3) + 's" repeatCount="indefinite" path="' + d + '"/></circle>';
+      s += "</g>";
     });
-    s += '<circle cx="' + C + '" cy="' + C + '" r="9" class="core"/><circle cx="' + C + '" cy="' + C + '" r="9" class="core-pulse"/><text x="' + C + '" y="' + (C + 26) + '" text-anchor="middle" class="core-lbl">AVIERA</text>';
+    s += '<text class="km-unit" x="' + (EX + 22) + '" y="' + (YS[2] + 32) + '" text-anchor="end">km</text>';
+    s += '<g class="hub"><circle class="hub-pulse" cx="' + X0 + '" cy="' + OY + '" r="16"/><circle class="hub-ring" cx="' + X0 + '" cy="' + OY + '" r="16"/><circle class="hub-core" cx="' + X0 + '" cy="' + OY + '" r="7"/>' +
+      '<text class="hub-lbl" x="' + X0 + '" y="' + (OY + 44) + '" text-anchor="middle">AVIERA</text></g>';
     return s + "</svg>";
+  }
+  function metroList(groups) {
+    return '<div class="metro-v">' + groups.map(function (g, gi) {
+      return '<div class="mv" data-line="' + gi + '" style="--c:' + g[2] + '"><h4><i></i>' + g[0] + "</h4><ol>" +
+        g[1].map(function (it, i) { return '<li class="' + (it[1] <= 1 ? "walk" : "") + '" style="--k:' + i + '"><span>' + esc(it[0].replace(/ 馬來亞大學$/, "")) + "</span><b>" + it[1].toFixed(1) + " km</b></li>"; }).join("") +
+        "</ol></div>";
+    }).join("") + "</div>";
+  }
+  function initMetro(root) {
+    var w = $(".metro-wrap", root); if (!w) return;
+    function focus(v) {
+      w.setAttribute("data-focus", v);
+      $$(".metro-chips button", w).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-focus") === v ? "true" : "false"); });
+    }
+    w.addEventListener("click", function (e) {
+      var b = e.target.closest(".metro-chips button"); if (b) { focus(b.getAttribute("data-focus")); return; }
+      var l = e.target.closest(".ml, .mv"); if (l) { var v = l.getAttribute("data-line"); focus(w.getAttribute("data-focus") === v ? "all" : v); }
+    });
   }
 
   var currentType = "D2";
@@ -1290,7 +1317,7 @@
     // stagger reveal for common blocks
     var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary", ".projgrid", ".segs"];
     groups.forEach(function (g) { $$(g, root).forEach(function (p) { Array.prototype.forEach.call(p.children, function (c, i) { c.setAttribute("data-reveal", ""); c.style.setProperty("--d", Math.min(i, 10) * 70 + "ms"); }); }); });
-    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .footprint, .ring-wrap, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .dev-strip, .tower, .mm2h-hero h1, .mh-lead", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
+    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .footprint, .ring-wrap, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .metro-head h2, .dev-strip, .tower, .mm2h-hero h1, .mh-lead", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
     $$(".dist", root).forEach(function (l) { $$("li", l).forEach(function (li, i) { li.style.setProperty("--k", i); }); });
     var targets = $$("[data-reveal]", root);
     if (REDUCE || !("IntersectionObserver" in window)) { targets.forEach(function (el) { el.classList.add("in"); }); return; }
@@ -1369,6 +1396,7 @@
       $$(".section > h1, .luxe h2, .radar-grid h2, .mm2h-hero h1", main).forEach(splitHeading);
       initMotion(main);
       initRing(main);
+      initMetro(main);
       initJump(main);
       startClock();
       if (id === "starbuy" && unlocked) startSync(); else stopSync();
