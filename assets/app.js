@@ -416,6 +416,7 @@
         '<div class="card stat"><b>約 18 分</b><span>車程到 KLCC</span></div>' +
       "</div>" +
       '<div class="band mt"><h3>交通</h3><p style="margin:8px 0 0">LRT Kelana Jaya 線（Kerinchi 站、Universiti 站約 750 公尺）、鄰近 Abdullah Hukum 站可轉乘 KTM 與 LRT；開車走 Federal Highway 進出市中心與巴生谷。</p><p class="note mt-s">說明：Aviera 與 Kerinchi 站之間沒有直接連通通道，LRT 連接天橋位於基地旁。車程為一般時段參考，尖峰時段 Federal Highway 較壅塞。</p></div>' +
+      lrtBlock() +
       hudBlock([["購物・生活", shop, "#E8C27A"], ["醫療", med, "#E77F6D"], ["教育", edu, "#9CC3A9"]]) +
       '<div class="grid g3 mt-l">' +
         "<div><h3>購物・生活</h3>" + list(shop, 10) + "</div>" +
@@ -426,6 +427,114 @@
       shortNote() + "</section>";
   };
 
+
+  /* ---------- Location: LRT Kelana Jaya line map ---------- */
+  var LRT_ST = [
+    { n: "Taman Jaya", x: 40, y: 280 },
+    { n: "Universiti", x: 140, y: 280, zh: "馬來亞大學" },
+    { n: "Kerinchi", x: 245, y: 280, home: 1 },
+    { n: "Abdullah Hukum", x: 360, y: 280, tags: ["KTM"], up: 1 },
+    { n: "Bangsar", x: 462, y: 280 },
+    { n: "KL Sentral", x: 545, y: 280, tags: ["Monorail", "KTM", "MRT", "KLIA Ekspres"], hub: 1 },
+    { n: "Pasar Seni", x: 615, y: 225, tags: ["MRT 加影線"], side: 1 },
+    { n: "Masjid Jamek", x: 685, y: 170, tags: ["LRT 安邦・大城堡線"], top: 1, left: 1 },
+    { n: "Dang Wangi", x: 780, y: 170, top: 1 },
+    { n: "Kampung Baru", x: 880, y: 170, top: 1 },
+    { n: "KLCC", x: 968, y: 170, tags: ["雙子塔"], top: 1 }
+  ];
+  var LRT_DEST = [
+    { id: "sentral", label: "KL Sentral", stops: 3, xfer: "不用轉車", pts: [[245, 280], [545, 280]], text: "3 站直達吉隆坡最大的交通樞紐，可轉乘機場快線、MRT、KTM 與單軌列車。" },
+    { id: "klcc", label: "KLCC 雙子塔", stops: 8, xfer: "不用轉車", pts: [[245, 280], [545, 280], [685, 170], [968, 170]], text: "一路坐到底，8 站直達雙子塔與 Suria KLCC。" },
+    { id: "pasar", label: "Pasar Seni", stops: 4, xfer: "轉乘 MRT", pts: [[245, 280], [545, 280], [615, 225]], text: "4 站轉乘 MRT 加影線，可前往 TRX 敦拉薩國際貿易中心、Bukit Bintang 武吉免登。" },
+    { id: "klia", label: "KLIA 機場", stops: 3, xfer: "轉乘機場快線", pts: [[245, 280], [545, 280], [545, 372], [609, 372]], text: "3 站到 KL Sentral，轉乘 KLIA Ekspres 機場快線直達吉隆坡國際機場（官方標示約 28 分鐘）。" }
+  ];
+  function lrtBlock() {
+    var s = '<svg class="lrt-map" viewBox="0 0 1000 420" role="img" aria-label="LRT Kelana Jaya 線路線圖：Aviera 位於 Kerinchi 站旁，3 站到 KL Sentral，8 站到 KLCC">';
+    s += '<path class="lrt-base" pathLength="1" d="M22 280 H545 L685 170 H988"/>';
+    s += '<path class="lrt-branch" d="M545 292 V372 H605"/>';
+    s += '<g class="lrt-plane" transform="translate(629 372)"><path d="M14 0 L-6 -3 L-10 -12 L-14 -12 L-11 -3 L-17 -2 L-20 -7 L-22 -7 L-20 0 L-22 7 L-20 7 L-17 2 L-11 3 L-14 12 L-10 12 L-6 3 Z"/></g>';
+    s += '<text class="lrt-air" x="657" y="368">KLIA 吉隆坡國際機場</text><text class="lrt-air sub" x="657" y="390">KLIA Ekspres 直達・約 28 分鐘</text>';
+    s += '<path class="lrt-hi" d=""/>';
+    // Aviera tower beside Kerinchi
+    s += '<g class="lrt-aviera"><path d="M233 236 V112 H257 V236 M233 140 H257 M233 164 H257 M233 188 H257 M233 212 H257 M245 112 V96"/>' +
+      '<text x="245" y="86" text-anchor="middle">AVIERA</text><path class="lrt-walk" d="M245 240 V266"/><text class="lrt-walk-t" x="257" y="258">站旁天橋</text></g>';
+    LRT_ST.forEach(function (st, i) {
+      s += '<g class="lrt-st' + (st.home ? " home" : "") + (st.tags ? " xfer" : "") + '" style="--i:' + i + '">';
+      if (st.home) s += '<circle class="pulse" cx="' + st.x + '" cy="' + st.y + '" r="16"/>';
+      s += '<circle class="dot" cx="' + st.x + '" cy="' + st.y + '" r="' + (st.home ? 12 : st.tags ? 9 : 7) + '"/>';
+      var lx = st.x, ly = st.y + 40, anc = "middle";
+      if (st.top) ly = st.y - 26;
+      if (st.side) { lx = st.x + 18; ly = st.y + 6; anc = "start"; }
+      if (st.hub) { lx = st.x + 16; anc = "start"; }
+      if (st.left) { lx = st.x - 14; anc = "end"; }
+      s += '<text class="nm" x="' + lx + '" y="' + ly + '" text-anchor="' + anc + '">' + st.n + "</text>";
+      if (st.zh) s += '<text class="zh" x="' + lx + '" y="' + (ly + 20) + '" text-anchor="' + anc + '">' + st.zh + "</text>";
+      if (st.home) s += '<text class="zh home-t" x="' + lx + '" y="' + (ly + 22) + '" text-anchor="middle">Aviera 就在站旁</text>';
+      if (st.tags) {
+        st.tags.forEach(function (tg, k) {
+          var w = tg.length * (/[^\x00-\xff]/.test(tg) ? 13 : 8) + 18, tx, ty;
+          if (st.hub) { tx = st.x - 20 - w / 2; ty = st.y - 40 - k * 26; }
+          else if (st.top) { tx = st.x + (st.n === "KLCC" ? 0 : w / 2 - 10); ty = st.y + 30; }
+          else if (st.side) { tx = st.x + 18 + w / 2; ty = st.y + 30; }
+          else { tx = st.x; ty = st.y - 34; }
+          s += '<g class="tag"><rect x="' + (tx - w / 2) + '" y="' + (ty - 11) + '" width="' + w + '" height="22" rx="11"/><text x="' + tx + '" y="' + (ty + 4.5) + '" text-anchor="middle">' + tg + "</text></g>";
+        });
+      }
+      s += "</g>";
+    });
+    s += '<circle class="lrt-train" r="7" cx="245" cy="280" style="opacity:0"/>';
+    s += "</svg>";
+    var list = '<ol class="lrt-v">' + LRT_ST.map(function (st, i) {
+      var k = i - 2;
+      return '<li class="' + (st.home ? "home" : "") + '"><span class="nm">' + st.n + (st.zh ? "<small>" + st.zh + "</small>" : "") + (st.home ? "<small>Aviera 就在站旁</small>" : "") + "</span>" +
+        '<b>' + (k === 0 ? "★" : Math.abs(k) + " 站") + "</b>" +
+        (st.tags ? '<span class="tags">' + st.tags.map(function (tg) { return "<em>" + tg + "</em>"; }).join("") + "</span>" : "") + "</li>";
+    }).join("") + "</ol>";
+    return '<div class="luxe lrt mt-l" data-reveal>' +
+      '<div class="lrt-head"><div><div class="eyebrow light">LRT Kelana Jaya Line</div><h2>捷運站就在旁邊</h2>' +
+        '<p class="muted-light">Aviera 位於 LRT Kelana Jaya 線 Kerinchi 站旁，不用轉車就能直達 KL Sentral 與 KLCC。</p></div>' +
+        '<div class="lrt-chips" role="group" aria-label="選擇目的地">' + LRT_DEST.map(function (d, i) {
+          return '<button type="button" data-dest="' + d.id + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' + d.label + "<b>" + d.stops + " 站</b></button>";
+        }).join("") + "</div></div>" +
+      s + list +
+      '<div class="lrt-info" aria-live="polite"></div>' +
+      '<p class="note light">站數依 Rapid KL LRT Kelana Jaya 線路線圖（Kerinchi 站起算）；機場快線時間依 KLIA Ekspres 官方標示，實際以營運公告為準。</p>' +
+    "</div>";
+  }
+  var lrtRaf = 0;
+  function initLrt(root) {
+    cancelAnimationFrame(lrtRaf);
+    var w = $(".lrt", root); if (!w) return;
+    var hi = $(".lrt-hi", w), train = $(".lrt-train", w), info = $(".lrt-info", w), cur = null, t0 = 0;
+    function pathD(p) { return "M" + p.map(function (q) { return q[0] + " " + q[1]; }).join(" L"); }
+    function lens(p) { var L = [0]; for (var i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return L; }
+    function at(p, L, f) {
+      var d = f * L[L.length - 1];
+      for (var i = 1; i < p.length; i++) if (d <= L[i]) { var u = (d - L[i - 1]) / (L[i] - L[i - 1] || 1); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * u, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * u]; }
+      return p[p.length - 1];
+    }
+    function pick(id) {
+      cur = LRT_DEST.filter(function (d) { return d.id === id; })[0] || LRT_DEST[0];
+      cur.L = lens(cur.pts); t0 = performance.now();
+      hi.setAttribute("d", pathD(cur.pts));
+      hi.style.animation = "none"; void hi.getBoundingClientRect(); hi.style.animation = "";
+      $$(".lrt-chips button", w).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-dest") === cur.id ? "true" : "false"); });
+      info.innerHTML = '<div class="big"><b>' + cur.stops + "</b><span>站</span></div>" +
+        '<div><div class="route">Kerinchi <i>→</i> ' + cur.label + '<em>' + cur.xfer + "</em></div><p>" + cur.text + "</p></div>";
+    }
+    function loop(now) {
+      if (!w.isConnected) return;
+      lrtRaf = requestAnimationFrame(loop);
+      if (!cur || REDUCE) { train.style.opacity = 0; return; }
+      var dur = 900 + cur.stops * 320, cyc = dur + 900, f = ((now - t0) % cyc) / dur;
+      if (f > 1) { train.style.opacity = 0; return; }
+      var e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2, q = at(cur.pts, cur.L, e);
+      train.style.opacity = 1; train.setAttribute("cx", q[0].toFixed(1)); train.setAttribute("cy", q[1].toFixed(1));
+    }
+    w.addEventListener("click", function (e) { var b = e.target.closest(".lrt-chips button"); if (b) pick(b.getAttribute("data-dest")); });
+    pick("sentral");
+    lrtRaf = requestAnimationFrame(loop);
+  }
 
   /* ---------- Location: 3D holographic Living Radar (canvas) ---------- */
   var HUD_PTS = [], HUD_GROUPS = [];
@@ -1477,7 +1586,7 @@
     // stagger reveal for common blocks
     var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary", ".projgrid", ".segs"];
     groups.forEach(function (g) { $$(g, root).forEach(function (p) { Array.prototype.forEach.call(p.children, function (c, i) { c.setAttribute("data-reveal", ""); c.style.setProperty("--d", Math.min(i, 10) * 70 + "ms"); }); }); });
-    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .footprint, .ring-wrap, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .hud-top h2, .dev-strip, .tower, .mm2h-hero h1, .mh-lead", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
+    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .footprint, .ring-wrap, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .hud-top h2, .lrt-head h2, .dev-strip, .tower, .mm2h-hero h1, .mh-lead", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
     $$(".dist", root).forEach(function (l) { $$("li", l).forEach(function (li, i) { li.style.setProperty("--k", i); }); });
     var targets = $$("[data-reveal]", root);
     if (REDUCE || !("IntersectionObserver" in window)) { targets.forEach(function (el) { el.classList.add("in"); }); return; }
@@ -1557,6 +1666,7 @@
       initMotion(main);
       initRing(main);
       initHud(main);
+      initLrt(main);
       initJump(main);
       startClock();
       if (id === "starbuy" && unlocked) startSync(); else stopSync();
