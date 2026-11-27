@@ -430,58 +430,67 @@
 
   /* ---------- Location: LRT Kelana Jaya line map ---------- */
   var LRT_ST = [
-    { n: "Taman Jaya", x: 40, y: 280 },
-    { n: "Universiti", x: 140, y: 280, zh: "馬來亞大學" },
-    { n: "Kerinchi", x: 245, y: 280, home: 1 },
-    { n: "Abdullah Hukum", x: 360, y: 280, tags: ["KTM"], up: 1 },
-    { n: "Bangsar", x: 462, y: 280 },
-    { n: "KL Sentral", x: 545, y: 280, tags: ["Monorail", "KTM", "MRT", "KLIA Ekspres"], hub: 1 },
-    { n: "Pasar Seni", x: 615, y: 225, tags: ["MRT 加影線"], side: 1 },
-    { n: "Masjid Jamek", x: 685, y: 170, tags: ["LRT 安邦・大城堡線"], top: 1, left: 1 },
-    { n: "Dang Wangi", x: 780, y: 170, top: 1 },
-    { n: "Kampung Baru", x: 880, y: 170, top: 1 },
-    { n: "KLCC", x: 968, y: 170, tags: ["雙子塔"], top: 1 }
+    { zh: "再也花園", en: "Taman Jaya", x: 40, y: 280 },
+    { zh: "馬來亞大學", en: "Universiti", x: 140, y: 280 },
+    { zh: "格林芝", en: "Kerinchi", x: 245, y: 280, home: 1 },
+    { zh: "阿都拉胡昆", en: "Abdullah Hukum", x: 360, y: 280, tags: ["KTM 通勤火車"] },
+    { zh: "孟沙", en: "Bangsar", x: 462, y: 280 },
+    { zh: "吉隆坡中央車站", en: "KL Sentral", x: 545, y: 280, tags: ["單軌列車", "KTM 通勤火車", "MRT 捷運", "機場快線"], hub: 1 },
+    { zh: "中央藝術坊", en: "Pasar Seni", x: 615, y: 225, tags: ["MRT 加影線"], side: 1 },
+    { zh: "占美清真寺", en: "Masjid Jamek", x: 685, y: 170, tags: ["LRT 安邦・大城堡線"], top: 1, left: 1 },
+    { zh: "當旺宜", en: "Dang Wangi", x: 780, y: 170, top: 1 },
+    { zh: "甘榜巴魯", en: "Kampung Baru", x: 880, y: 170, top: 1 },
+    { zh: "吉隆坡城中城", en: "KLCC", x: 968, y: 170, tags: ["雙子塔"], top: 1 }
   ];
+  var LRT_LINE = [[22, 280], [545, 280], [685, 170], [988, 170]];
   var LRT_DEST = [
-    { id: "sentral", label: "KL Sentral", stops: 3, xfer: "不用轉車", pts: [[245, 280], [545, 280]], text: "3 站直達吉隆坡最大的交通樞紐，可轉乘機場快線、MRT、KTM 與單軌列車。" },
-    { id: "klcc", label: "KLCC 雙子塔", stops: 8, xfer: "不用轉車", pts: [[245, 280], [545, 280], [685, 170], [968, 170]], text: "一路坐到底，8 站直達雙子塔與 Suria KLCC。" },
-    { id: "pasar", label: "Pasar Seni", stops: 4, xfer: "轉乘 MRT", pts: [[245, 280], [545, 280], [615, 225]], text: "4 站轉乘 MRT 加影線，可前往 TRX 敦拉薩國際貿易中心、Bukit Bintang 武吉免登。" },
-    { id: "klia", label: "KLIA 機場", stops: 3, xfer: "轉乘機場快線", pts: [[245, 280], [545, 280], [545, 372], [609, 372]], text: "3 站到 KL Sentral，轉乘 KLIA Ekspres 機場快線直達吉隆坡國際機場（官方標示約 28 分鐘）。" }
+    { id: "sentral", label: "吉隆坡中央車站", stops: 3, xfer: "不用轉車", pts: [[245, 280], [545, 280]], text: "3 站直達吉隆坡中央車站（KL Sentral），全吉隆坡最大的交通樞紐，可轉乘機場快線、MRT 捷運、KTM 通勤火車與單軌列車。" },
+    { id: "klcc", label: "雙子塔 KLCC", stops: 8, xfer: "不用轉車", pts: [[245, 280], [545, 280], [685, 170], [968, 170]], text: "一路坐到底，不用轉車，8 站直達吉隆坡城中城（KLCC）的雙子塔與 Suria KLCC 購物中心。" },
+    { id: "pasar", label: "中央藝術坊", stops: 4, xfer: "轉乘 MRT", pts: [[245, 280], [545, 280], [615, 225]], text: "4 站到中央藝術坊（Pasar Seni）轉乘 MRT 加影線，可前往敦拉薩國際貿易中心（TRX）與武吉免登（Bukit Bintang）。" },
+    { id: "klia", label: "吉隆坡國際機場", stops: 3, xfer: "轉乘機場快線", pts: [[245, 280], [545, 280], [545, 372], [609, 372]], text: "3 站到吉隆坡中央車站，轉乘機場快線（KLIA Ekspres）直達吉隆坡國際機場，官方標示約 28 分鐘。" }
   ];
+  function tagW(s) { var w = 18; for (var i = 0; i < s.length; i++) w += /[^\x00-\xff]/.test(s[i]) ? 12.5 : 7.2; return w; }
   function lrtBlock() {
-    var s = '<svg class="lrt-map" viewBox="0 0 1000 420" role="img" aria-label="LRT Kelana Jaya 線路線圖：Aviera 位於 Kerinchi 站旁，3 站到 KL Sentral，8 站到 KLCC">';
+    var s = '<svg class="lrt-map" viewBox="0 0 1000 420" role="img" aria-label="捷運格拉那再也線路線圖：Aviera 位於格林芝站旁，3 站到吉隆坡中央車站，8 站到雙子塔">';
     s += '<path class="lrt-base" pathLength="1" d="M22 280 H545 L685 170 H988"/>';
     s += '<path class="lrt-branch" d="M545 292 V372 H605"/>';
     s += '<g class="lrt-plane" transform="translate(629 372)"><path d="M14 0 L-6 -3 L-10 -12 L-14 -12 L-11 -3 L-17 -2 L-20 -7 L-22 -7 L-20 0 L-22 7 L-20 7 L-17 2 L-11 3 L-14 12 L-10 12 L-6 3 Z"/></g>';
-    s += '<text class="lrt-air" x="657" y="368">KLIA 吉隆坡國際機場</text><text class="lrt-air sub" x="657" y="390">KLIA Ekspres 直達・約 28 分鐘</text>';
+    s += '<text class="lrt-air" x="657" y="368">吉隆坡國際機場 KLIA</text><text class="lrt-air sub" x="657" y="390">機場快線 KLIA Ekspres 直達・約 28 分鐘</text>';
     s += '<path class="lrt-hi" d=""/>';
+    s += '<circle class="lrt-amb" r="4.5" cx="22" cy="280"/><circle class="lrt-amb" r="4.5" cx="988" cy="170"/>';
     // Aviera: two-tower silhouette traced from the official facade render; its elevated track sits on the LRT line
-    var S = 0.13, TX = 245 - 761 * S, TY = 280 - 1677 * S;
+    var S = 0.13, TX = 245 - 761 * S, TY = 280 - 1677 * S, wins = "", seed = 7;
+    function rnd() { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; }
+    for (var n = 0; n < 46; n++) {
+      var b = n < 30, wx = b ? 900 + Math.floor(rnd() * 8) * 30 : 380 + Math.floor(rnd() * 10) * 33, wy = b ? 260 + Math.floor(rnd() * 34) * 40 : 930 + Math.floor(rnd() * 17) * 40;
+      wins += '<rect x="' + wx + '" y="' + wy + '" width="16" height="11" style="--t:' + (rnd() * 6).toFixed(2) + 's;--d:' + (3 + rnd() * 4).toFixed(2) + 's"/>';
+    }
     s += '<g class="lrt-aviera"><g transform="translate(' + TX.toFixed(1) + " " + TY.toFixed(1) + ") scale(" + S + ')">' +
       '<path class="sil" pathLength="1" vector-effect="non-scaling-stroke" d="M790 1662 V207 H826 V232 H890 V163 H1148 V440 H1178 L1188 462 V1640 H1196 V1662 Z M327 1662 V862 H370 V850 H523 V903 H545 L600 912 V966 H722 V1662 Z"/>' +
       '<path class="fins" vector-effect="non-scaling-stroke" d="M890 232 V1660 M1148 440 V1640 M370 862 V1660 M523 903 V1640 M600 966 V1640 M890 425 H1148 M890 590 H1148 M890 800 H1148 M890 1010 H1148 M890 1220 H1148 M890 1430 H1148 M370 1060 H600 M370 1270 H600 M370 1480 H600 M600 1180 H722 M600 1400 H722"/>' +
-      "</g>" +
+      '<g class="wins">' + wins + "</g></g>" +
       '<image href="' + src("assets/logo/aviera-bangsar-south-cream.svg") + '" x="188" y="40" width="114" height="36" preserveAspectRatio="xMidYMid meet"/></g>';
     LRT_ST.forEach(function (st, i) {
       s += '<g class="lrt-st' + (st.home ? " home" : "") + (st.tags ? " xfer" : "") + '" style="--i:' + i + '">';
       if (st.home) s += '<circle class="pulse" cx="' + st.x + '" cy="' + st.y + '" r="16"/>';
       s += '<circle class="dot" cx="' + st.x + '" cy="' + st.y + '" r="' + (st.home ? 12 : st.tags ? 9 : 7) + '"/>';
-      var lx = st.x, ly = st.y + 40, anc = "middle";
-      if (st.top) ly = st.y - 26;
-      if (st.side) { lx = st.x + 18; ly = st.y + 6; anc = "start"; }
+      var lx = st.x, ly = st.y + 38, anc = "middle", ey = 18;
+      if (st.top) ly = st.y - 42;
+      if (st.side) { lx = st.x + 18; ly = st.y + 4; anc = "start"; }
       if (st.hub) { lx = st.x + 16; anc = "start"; }
       if (st.left) { lx = st.x - 14; anc = "end"; }
-      s += '<text class="nm" x="' + lx + '" y="' + ly + '" text-anchor="' + anc + '">' + st.n + "</text>";
-      if (st.zh) s += '<text class="zh" x="' + lx + '" y="' + (ly + 20) + '" text-anchor="' + anc + '">' + st.zh + "</text>";
-      if (st.home) s += '<text class="zh home-t" x="' + lx + '" y="' + (ly + 22) + '" text-anchor="middle">Aviera 就在站旁</text>';
+      if (st.home) { ly = st.y + 40; ey = 19; }
+      s += '<text class="nm" x="' + lx + '" y="' + ly + '" text-anchor="' + anc + '">' + st.zh + "</text>";
+      s += '<text class="en" x="' + lx + '" y="' + (ly + ey) + '" text-anchor="' + anc + '">' + st.en + "</text>";
+      if (st.home) s += '<text class="home-t" x="' + lx + '" y="' + (ly + 40) + '" text-anchor="middle">Aviera 就在站旁</text>';
       if (st.tags) {
         st.tags.forEach(function (tg, k) {
-          var w = tg.length * (/[^\x00-\xff]/.test(tg) ? 13 : 8) + 18, tx, ty;
+          var w = tagW(tg), tx, ty;
           if (st.hub) { tx = st.x - 20 - w / 2; ty = st.y - 40 - k * 26; }
-          else if (st.top) { tx = st.x + (st.n === "KLCC" ? 0 : w / 2 - 10); ty = st.y + 30; }
-          else if (st.side) { tx = st.x + 18 + w / 2; ty = st.y + 30; }
+          else if (st.top) { tx = st.x + (st.en === "KLCC" ? 0 : w / 2 - 10); ty = st.y + 30; }
+          else if (st.side) { tx = st.x + 18 + w / 2; ty = st.y + 44; }
           else { tx = st.x; ty = st.y - 34; }
-          s += '<g class="tag"><rect x="' + (tx - w / 2) + '" y="' + (ty - 11) + '" width="' + w + '" height="22" rx="11"/><text x="' + tx + '" y="' + (ty + 4.5) + '" text-anchor="middle">' + tg + "</text></g>";
+          s += '<g class="tag"><rect x="' + (tx - w / 2).toFixed(1) + '" y="' + (ty - 11) + '" width="' + w.toFixed(1) + '" height="22" rx="11"/><text x="' + tx.toFixed(1) + '" y="' + (ty + 4.5) + '" text-anchor="middle">' + tg + "</text></g>";
         });
       }
       s += "</g>";
@@ -490,26 +499,27 @@
     s += "</svg>";
     var list = '<ol class="lrt-v">' + LRT_ST.map(function (st, i) {
       var k = i - 2;
-      return '<li class="' + (st.home ? "home" : "") + '"><span class="nm">' + st.n + (st.zh ? "<small>" + st.zh + "</small>" : "") + (st.home ? "<small>Aviera 就在站旁</small>" : "") + "</span>" +
+      return '<li class="' + (st.home ? "home" : "") + '"><span class="nm">' + st.zh + "<small>" + st.en + (st.home ? "・Aviera 就在站旁" : "") + "</small></span>" +
         '<b>' + (k === 0 ? "★" : Math.abs(k) + " 站") + "</b>" +
         (st.tags ? '<span class="tags">' + st.tags.map(function (tg) { return "<em>" + tg + "</em>"; }).join("") + "</span>" : "") + "</li>";
     }).join("") + "</ol>";
     return '<div class="luxe lrt mt-l" data-reveal>' +
       '<div class="lrt-head"><div><div class="eyebrow light">LRT Kelana Jaya Line</div><h2>捷運站就在旁邊</h2>' +
-        '<p class="muted-light">Aviera 位於 LRT Kelana Jaya 線 Kerinchi 站旁，不用轉車就能直達 KL Sentral 與 KLCC。</p></div>' +
+        '<p class="muted-light">Aviera 位於捷運格拉那再也線（Kelana Jaya Line）格林芝站（Kerinchi）旁，不用轉車就能直達吉隆坡中央車站與雙子塔。</p></div>' +
         '<div class="lrt-chips" role="group" aria-label="選擇目的地">' + LRT_DEST.map(function (d, i) {
           return '<button type="button" data-dest="' + d.id + '" aria-pressed="' + (i === 0 ? "true" : "false") + '">' + d.label + "<b>" + d.stops + " 站</b></button>";
         }).join("") + "</div></div>" +
       s + list +
       '<div class="lrt-info" aria-live="polite"></div>' +
-      '<p class="note light">站數依 Rapid KL LRT Kelana Jaya 線路線圖（Kerinchi 站起算）；機場快線時間依 KLIA Ekspres 官方標示，實際以營運公告為準。</p>' +
+      '<p class="note light">站數依 Rapid KL 格拉那再也線路線圖，自格林芝站起算；中文站名為通用譯名，現場請以英文站名為準。機場快線時間依官方標示，實際以營運公告為準。</p>' +
     "</div>";
   }
   var lrtRaf = 0;
   function initLrt(root) {
     cancelAnimationFrame(lrtRaf);
     var w = $(".lrt", root); if (!w) return;
-    var hi = $(".lrt-hi", w), train = $(".lrt-train", w), info = $(".lrt-info", w), cur = null, t0 = 0;
+    var hi = $(".lrt-hi", w), train = $(".lrt-train", w), info = $(".lrt-info", w), amb = $$(".lrt-amb", w), cur = null, t0 = 0;
+    var lastUser = -1e9, lastAuto = performance.now(), visible = true;
     function pathD(p) { return "M" + p.map(function (q) { return q[0] + " " + q[1]; }).join(" L"); }
     function lens(p) { var L = [0]; for (var i = 1; i < p.length; i++) L.push(L[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1])); return L; }
     function at(p, L, f) {
@@ -517,6 +527,7 @@
       for (var i = 1; i < p.length; i++) if (d <= L[i]) { var u = (d - L[i - 1]) / (L[i] - L[i - 1] || 1); return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * u, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * u]; }
       return p[p.length - 1];
     }
+    var lineL = lens(LRT_LINE);
     function pick(id) {
       cur = LRT_DEST.filter(function (d) { return d.id === id; })[0] || LRT_DEST[0];
       cur.L = lens(cur.pts); t0 = performance.now();
@@ -524,18 +535,34 @@
       hi.style.animation = "none"; void hi.getBoundingClientRect(); hi.style.animation = "";
       $$(".lrt-chips button", w).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-dest") === cur.id ? "true" : "false"); });
       info.innerHTML = '<div class="big"><b>' + cur.stops + "</b><span>站</span></div>" +
-        '<div><div class="route">Kerinchi <i>→</i> ' + cur.label + '<em>' + cur.xfer + "</em></div><p>" + cur.text + "</p></div>";
+        '<div><div class="route">格林芝 <i>→</i> ' + cur.label + '<em>' + cur.xfer + "</em></div><p>" + cur.text + "</p></div>";
+      info.classList.remove("swap"); void info.offsetWidth; info.classList.add("swap");
     }
     function loop(now) {
       if (!w.isConnected) return;
       lrtRaf = requestAnimationFrame(loop);
-      if (!cur || REDUCE) { train.style.opacity = 0; return; }
-      var dur = 900 + cur.stops * 320, cyc = dur + 900, f = ((now - t0) % cyc) / dur;
-      if (f > 1) { train.style.opacity = 0; return; }
-      var e = f < 0.5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2, q = at(cur.pts, cur.L, e);
-      train.style.opacity = 1; train.setAttribute("cx", q[0].toFixed(1)); train.setAttribute("cy", q[1].toFixed(1));
+      if (REDUCE) { train.style.opacity = 0; amb.forEach(function (a) { a.style.opacity = 0; }); return; }
+      if (!visible) return;
+      // ambient trains running the whole line, both directions
+      amb.forEach(function (a, i) {
+        var f = ((now / 16000) + i * 0.5) % 1, pp = f < 0.5 ? f * 2 : 2 - f * 2, q = at(LRT_LINE, lineL, pp);
+        a.setAttribute("cx", q[0].toFixed(1)); a.setAttribute("cy", q[1].toFixed(1));
+      });
+      // auto tour of destinations while nobody is touching
+      if (now - lastUser > 20000 && now - lastAuto > 6000) {
+        lastAuto = now;
+        var idx = LRT_DEST.indexOf(cur); pick(LRT_DEST[(idx + 1) % LRT_DEST.length].id);
+      }
+      if (!cur) return;
+      var dur = 900 + cur.stops * 320, cyc = dur + 900, f2 = ((now - t0) % cyc) / dur;
+      if (f2 > 1) { train.style.opacity = 0; return; }
+      var e = f2 < 0.5 ? 2 * f2 * f2 : 1 - Math.pow(-2 * f2 + 2, 2) / 2, q2 = at(cur.pts, cur.L, e);
+      train.style.opacity = 1; train.setAttribute("cx", q2[0].toFixed(1)); train.setAttribute("cy", q2[1].toFixed(1));
     }
-    w.addEventListener("click", function (e) { var b = e.target.closest(".lrt-chips button"); if (b) pick(b.getAttribute("data-dest")); });
+    w.addEventListener("click", function (e) { var b = e.target.closest(".lrt-chips button"); if (b) { lastUser = performance.now(); pick(b.getAttribute("data-dest")); } });
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) lastAuto = performance.now(); }, { threshold: 0.3 }).observe(w);
+    }
     pick("sentral");
     lrtRaf = requestAnimationFrame(loop);
   }
