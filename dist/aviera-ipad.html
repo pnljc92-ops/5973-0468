@@ -1102,7 +1102,7 @@ ul.note { padding-left: 1.2em; }
   </div>
 </div>
 
-<script>window.AVIERA_BUILD = "2026-11-27 10:41";</script>
+<script>window.AVIERA_BUILD = "2026-11-27 10:43";</script>
 <script>
 /* =========================================================
    AVIERA 台灣說明會 iPad 網頁 — 資料檔
@@ -1972,16 +1972,18 @@ window.AVIERA_SCHEDULE = [
   var MM2H = {
     source: "Starlight MM2H〈MM2H Summary〉2024/11/27、〈MM2H Document Checklist〉2025/03/01",
     tiers: [
-      { k: "silver", en: "Silver", zh: "白銀", age: "25 歲以上", fd: "USD 15 萬", prop: 600000, pass: "5 年", fee: "RM 1,000", agency: "RM 40,000", renew: "RM 1,500", helper: false, work: false },
-      { k: "gold", en: "Gold", zh: "黃金", age: "25 歲以上", fd: "USD 50 萬", prop: 1000000, pass: "15 年", fee: "RM 3,000", agency: "RM 55,000", renew: "RM 3,000", helper: false, work: false },
-      { k: "platinum", en: "Platinum", zh: "鉑金", age: "25 歲以上", fd: "USD 100 萬", prop: 2000000, pass: "20 年", fee: "RM 200,000", agency: "RM 70,000", renew: "RM 5,000", helper: true, work: true },
-      { k: "sez", en: "Special Zone", zh: "特區", age: "21 歲以上", fd: "USD 6.5 萬<small>21 歲以上</small>USD 3.2 萬<small>50 歲以上</small>", prop: 0, pass: "10 年", fee: "RM 1,000", agency: "RM 40,000", renew: "RM 300", helper: false, work: false }
+      { k: "silver", en: "Silver", zh: "白銀", age: "25 歲以上", fd: "USD 15 萬", prop: 600000, pass: "5 年", fee: "馬幣 1,000", agency: "馬幣 40,000", renew: "馬幣 1,500", helper: false, work: false },
+      { k: "gold", en: "Gold", zh: "黃金", age: "25 歲以上", fd: "USD 50 萬", prop: 1000000, pass: "15 年", fee: "馬幣 3,000", agency: "馬幣 55,000", renew: "馬幣 3,000", helper: false, work: false },
+      { k: "platinum", en: "Platinum", zh: "鉑金", age: "25 歲以上", fd: "USD 100 萬", prop: 2000000, pass: "20 年", fee: "馬幣 200,000", agency: "馬幣 70,000", renew: "馬幣 5,000", helper: true, work: true },
+      { k: "sez", en: "Special Zone", zh: "特區", age: "21 歲以上", fd: "USD 6.5 萬<small>21 歲以上</small>USD 3.2 萬<small>50 歲以上</small>", prop: 0, pass: "10 年", fee: "馬幣 1,000", agency: "馬幣 40,000", renew: "馬幣 300", helper: false, work: false }
     ]
   };
 
+  function myr(n) { return "馬幣 " + Math.round(n).toLocaleString("en-US"); }
+
   V.mm2h = function () {
     var T = MM2H.tiers;
-    function propTxt(x) { return x.prop ? rm(x.prop) : "依州政府規定"; }
+    function propTxt(x) { return x.prop ? myr(x.prop) : "依州政府規定"; }
     var STATES = [
       ["吉隆坡", "Kuala Lumpur", 1000000, "Aviera 所在地"],
       ["雪蘭莪", "Selangor", 2000000, ""],
@@ -1992,7 +1994,7 @@ window.AVIERA_SCHEDULE = [
     function effCell(x, s) {
       if (!x.prop) return '<td class="eff na">依特區所在州屬規定</td>';
       var st = s[2] > x.prop, v = Math.max(x.prop, s[2]);
-      return '<td class="eff ' + (st ? "by-state" : "by-tier") + '"><b>' + rm(v) + "</b><small>" + (st ? "州屬門檻較高" : s[2] === x.prop ? "兩者相同" : "類別門檻較高") + '</small><small class="nt">約 ' + ntd(v) + "</small></td>";
+      return '<td class="eff ' + (st ? "by-state" : "by-tier") + '"><b>' + myr(v) + "</b><small>" + (st ? "州屬門檻較高" : s[2] === x.prop ? "兩者相同" : "類別門檻較高") + '</small><small class="nt">約 ' + ntd(v) + "</small></td>";
     }
     function yes(b) { return b ? '<span class="yn y">可</span>' : '<span class="yn n">不可</span>'; }
     function row(label, f) { return "<tr><th scope=\"row\">" + label + "</th>" + T.map(function (x) { return "<td>" + f(x) + "</td>"; }).join("") + "</tr>"; }
@@ -2064,7 +2066,7 @@ window.AVIERA_SCHEDULE = [
         row("主申請人年齡", function (x) { return x.age; }) +
         row("定存（美元或等值馬幣）", function (x) { return x.fd; }) +
         row("購屋門檻（類別）", propTxt) +
-        row("吉隆坡實際門檻", function (x) { return x.prop ? rm(Math.max(x.prop, 1000000)) : "—"; }) +
+        row("吉隆坡實際門檻", function (x) { return x.prop ? myr(Math.max(x.prop, 1000000)) : "—"; }) +
         row("准證效期", function (x) { return x.pass + "（每 5 年續簽）"; }) +
         row("參與費（主申請人一次性）", function (x) { return x.fee; }) +
         row("代辦服務費", function (x) { return x.agency; }) +
@@ -2074,15 +2076,15 @@ window.AVIERA_SCHEDULE = [
       "</tbody></table></div>" +
       '<p class="note">受撫養家屬不需另付參與費。</p>' +
       '<h3 class="mt-l">購屋門檻：類別與州屬，取較高者</h3>' +
-      '<p class="sub-lead">以 MM2H 身分購屋，除了類別門檻，也必須符合房產所在州屬的外國人購屋門檻，以兩者中<b>較高者</b>為準。例如持白銀准證在吉隆坡購屋，門檻是 RM100 萬，不是 RM60 萬。</p>' +
+      '<p class="sub-lead">以 MM2H 身分購屋，除了類別門檻，也必須符合房產所在州屬的外國人購屋門檻，以兩者中<b>較高者</b>為準。例如持白銀准證在吉隆坡購屋，門檻是 馬幣 100 萬，不是 馬幣 60 萬。</p>' +
       '<div class="cmp mt" data-reveal><div class="cmp-title">例：白銀 × 吉隆坡</div>' +
-        '<div class="cmp-row"><span>白銀類別門檻</span><div class="cmp-bar"><i style="--w:30%"></i></div><em>RM 60 萬</em></div>' +
-        '<div class="cmp-row win"><span>吉隆坡外國人門檻</span><div class="cmp-bar"><i style="--w:50%"></i></div><em>RM 100 萬 ✓ 適用</em></div>' +
+        '<div class="cmp-row"><span>白銀類別門檻</span><div class="cmp-bar"><i style="--w:30%"></i></div><em>馬幣 60 萬</em></div>' +
+        '<div class="cmp-row win"><span>吉隆坡外國人門檻</span><div class="cmp-bar"><i style="--w:50%"></i></div><em>馬幣 100 萬 ✓ 適用</em></div>' +
       "</div>" +
       '<div class="table-wrap"><table class="table eff-table mt"><thead><tr><th>州屬</th><th class="num">州屬門檻</th>' +
-        T.filter(function (x) { return x.prop; }).map(function (x) { return "<th>" + x.zh + " " + x.en + "<small>類別門檻 " + rm(x.prop) + "</small></th>"; }).join("") + "</tr></thead><tbody>" +
+        T.filter(function (x) { return x.prop; }).map(function (x) { return "<th>" + x.zh + " " + x.en + "<small>類別門檻 " + myr(x.prop) + "</small></th>"; }).join("") + "</tr></thead><tbody>" +
         STATES.map(function (s) {
-          return '<tr' + (s[0] === "吉隆坡" ? ' class="home-state"' : "") + '><th scope="row">' + s[0] + "<small>" + s[1] + (s[3] ? "・" + s[3] : "") + '</small></th><td class="num">' + rm(s[2]) + "</td>" +
+          return '<tr' + (s[0] === "吉隆坡" ? ' class="home-state"' : "") + '><th scope="row">' + s[0] + "<small>" + s[1] + (s[3] ? "・" + s[3] : "") + '</small></th><td class="num">' + myr(s[2]) + "</td>" +
             T.filter(function (x) { return x.prop; }).map(function (x) { return effCell(x, s); }).join("") + "</tr>";
         }).join("") +
       "</tbody></table></div>" +
@@ -2103,7 +2105,7 @@ window.AVIERA_SCHEDULE = [
         '<div class="card viz"><div class="viz-fig yr-fig"><div class="years">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<i style="--k:' + n + '"><em>' + n + "</em></i>"; }).join("") + '</div><div class="yr-cap"><span>10 年內不可出售</span><span class="up">可換購更高價值房產 ↗</span></div></div>' +
           '<h3>購屋規定</h3><p>所購房產 10 年內不可出售，但可換購價值更高的房產；可由主申請人與 MM2H 家屬共同持有。</p></div>' +
       "</div>" +
-      '<div class="band mt-l"><div class="eyebrow">Aviera × MM2H</div><p style="margin:10px 0 0">Aviera 位於吉隆坡。以 MM2H 身分購買 Aviera，白銀與黃金須合約價 RM100 萬以上、鉑金須 RM200 萬以上（取類別門檻與吉隆坡外國人門檻之較高者）。單位合約價是否達標，請與業務確認。</p></div>' +
+      '<div class="band mt-l"><div class="eyebrow">Aviera × MM2H</div><p style="margin:10px 0 0">Aviera 位於吉隆坡。以 MM2H 身分購買 Aviera，白銀與黃金須合約價 馬幣 100 萬以上、鉑金須 馬幣 200 萬以上（取類別門檻與吉隆坡外國人門檻之較高者）。單位合約價是否達標，請與業務確認。</p></div>' +
       '<h2 class="mt-l">申請流程</h2>' +
       '<ol class="steps mt">' +
         "<li><div><h3>準備文件・送件</h3><p>由 MM2H 代辦機構協助備齊文件，向 MM2H 一站式中心提出申請。</p></div></li>" +
@@ -2120,7 +2122,7 @@ window.AVIERA_SCHEDULE = [
       '<ul class="note mt">' +
         "<li>所有文件須為英文；非英文文件須由合格翻譯人員翻譯。</li>" +
         "<li>僅受理文件齊全的申請；送件文件不予退還。</li>" +
-        "<li>提供不實資料屬違反馬來西亞移民法之罪行，可處最高 RM10,000 罰款或 5 年以下徒刑，或兩者併罰。</li>" +
+        "<li>提供不實資料屬違反馬來西亞移民法之罪行，可處最高 馬幣 10,000 罰款或 5 年以下徒刑，或兩者併罰。</li>" +
       "</ul>" +
       '<div class="band mt-l"><p style="margin:0">資料來源：' + MM2H.source + "。MM2H 條件由馬來西亞觀光、藝術及文化部（MOTAC）不定期調整，實際申請條件、費用與文件以官方最新公告為準。本頁不構成移民或法律意見。</p></div>" +
     "</section>";
