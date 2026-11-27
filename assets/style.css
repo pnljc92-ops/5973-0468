@@ -1027,10 +1027,12 @@ ul.note { padding-left: 1.2em; }
 .lrt-plane path { fill: var(--gold); }
 .lrt-air { fill: var(--cream); font-size: 16px; font-family: var(--sans); }
 .lrt-air.sub { fill: rgba(255,239,207,.7); font-size: 13.5px; }
-.lrt-aviera path { fill: none; stroke: var(--gold); stroke-width: 2; }
-.lrt-aviera text { fill: var(--gold); font-family: "Gilda Display", serif; font-size: 15px; letter-spacing: .3em; }
-.lrt-aviera .lrt-walk { stroke-dasharray: 3 5; stroke-width: 2; animation: march4 1.4s linear infinite; }
-.lrt-aviera .lrt-walk-t { font-family: var(--sans); font-size: 12px; letter-spacing: .05em; fill: rgba(255,239,207,.75); }
+.lrt-aviera .sil { fill: rgba(232,194,122,.14); stroke: var(--gold); stroke-width: 1.6; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.motion .lrt[data-reveal]:not(.in) .lrt-aviera .sil { stroke-dashoffset: 1; fill-opacity: 0; }
+.lrt.in .lrt-aviera .sil { animation: mlDraw 1.8s cubic-bezier(.6,0,.2,1) .3s both, silFill 1s ease 1.6s both; }
+@keyframes silFill { from { fill: rgba(232,194,122,0); } to { fill: rgba(232,194,122,.14); } }
+.lrt-aviera .fins { fill: none; stroke: rgba(232,194,122,.45); stroke-width: .8; }
+.lrt-aviera image { opacity: .95; }
 .lrt-st .dot { fill: #5A1A15; stroke: var(--cream); stroke-width: 3.5; }
 .lrt-st.xfer .dot { fill: var(--cream); stroke: #5A1A15; stroke-width: 3; }
 .lrt-st.home .dot { fill: var(--gold); stroke: var(--cream); stroke-width: 4; }
@@ -1070,4 +1072,4 @@ ul.note { padding-left: 1.2em; }
   .lrt-info { grid-template-columns: 1fr; gap: 10px; }
   .lrt-info .big { border-right: 0; padding-right: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .lrt-base { animation: none !important; stroke-dashoffset: 0 !important; } .lrt-hi, .lrt-aviera .lrt-walk { animation: none; } .lrt-st .pulse { animation: none; opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .lrt-base { animation: none !important; stroke-dashoffset: 0 !important; } .lrt-hi, .lrt-aviera .sil { animation: none !important; } .lrt-st .pulse { animation: none; opacity: 0; } }

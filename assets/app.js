@@ -455,9 +455,13 @@
     s += '<g class="lrt-plane" transform="translate(629 372)"><path d="M14 0 L-6 -3 L-10 -12 L-14 -12 L-11 -3 L-17 -2 L-20 -7 L-22 -7 L-20 0 L-22 7 L-20 7 L-17 2 L-11 3 L-14 12 L-10 12 L-6 3 Z"/></g>';
     s += '<text class="lrt-air" x="657" y="368">KLIA 吉隆坡國際機場</text><text class="lrt-air sub" x="657" y="390">KLIA Ekspres 直達・約 28 分鐘</text>';
     s += '<path class="lrt-hi" d=""/>';
-    // Aviera tower beside Kerinchi
-    s += '<g class="lrt-aviera"><path d="M233 236 V112 H257 V236 M233 140 H257 M233 164 H257 M233 188 H257 M233 212 H257 M245 112 V96"/>' +
-      '<text x="245" y="86" text-anchor="middle">AVIERA</text><path class="lrt-walk" d="M245 240 V266"/><text class="lrt-walk-t" x="257" y="258">站旁天橋</text></g>';
+    // Aviera: two-tower silhouette traced from the official facade render; its elevated track sits on the LRT line
+    var S = 0.13, TX = 245 - 761 * S, TY = 280 - 1677 * S;
+    s += '<g class="lrt-aviera"><g transform="translate(' + TX.toFixed(1) + " " + TY.toFixed(1) + ") scale(" + S + ')">' +
+      '<path class="sil" pathLength="1" vector-effect="non-scaling-stroke" d="M790 1662 V207 H826 V232 H890 V163 H1148 V440 H1178 L1188 462 V1640 H1196 V1662 Z M327 1662 V862 H370 V850 H523 V903 H545 L600 912 V966 H722 V1662 Z"/>' +
+      '<path class="fins" vector-effect="non-scaling-stroke" d="M890 232 V1660 M1148 440 V1640 M370 862 V1660 M523 903 V1640 M600 966 V1640 M890 425 H1148 M890 590 H1148 M890 800 H1148 M890 1010 H1148 M890 1220 H1148 M890 1430 H1148 M370 1060 H600 M370 1270 H600 M370 1480 H600 M600 1180 H722 M600 1400 H722"/>' +
+      "</g>" +
+      '<image href="' + src("assets/logo/aviera-bangsar-south-cream.svg") + '" x="188" y="40" width="114" height="36" preserveAspectRatio="xMidYMid meet"/></g>';
     LRT_ST.forEach(function (st, i) {
       s += '<g class="lrt-st' + (st.home ? " home" : "") + (st.tags ? " xfer" : "") + '" style="--i:' + i + '">';
       if (st.home) s += '<circle class="pulse" cx="' + st.x + '" cy="' + st.y + '" r="16"/>';
