@@ -982,14 +982,14 @@
         "<li><div><h3>產權轉讓（MOT）</h3><p>交屋後辦理產權轉讓並繳納印花稅，取得永久地契分層地契。</p></div></li>" +
       "</ol>" +
       '<h3 class="mt-l">工程進度付款表（預估）</h3>' +
-      '<div class="paybar mt" role="img" aria-label="付款比例：簽約 10%，工程期 70%，交屋 12.5%，交屋後 7.5%">' +
-        SCHED.map(function (s, i) { var phase = i === 0 ? "a" : s[0] === "3" ? "c" : /^[45]/.test(s[0]) ? "d" : "b"; return '<i class="ph-' + phase + '" style="flex:' + s[2] + ";--i:" + i + '"></i>'; }).join("") +
+      '<div class="paybar mt" role="img" aria-label="付款比例：簽約 10%，工程期 65%，交屋時 20%，交屋後 5%">' +
+        SCHED.map(function (s, i) { var phase = i === 0 ? "a" : /^[34]$/.test(s[0]) ? "c" : /^5/.test(s[0]) ? "d" : "b"; return '<i class="ph-' + phase + '" style="flex:' + s[2] + ";--i:" + i + '"></i>'; }).join("") +
       "</div>" +
-      '<ul class="paylegend"><li><i class="ph-a"></i>簽約 10%</li><li><i class="ph-b"></i>工程期 70%</li><li><i class="ph-c"></i>交屋 12.5%</li><li><i class="ph-d"></i>交屋後 7.5%</li></ul>' +
+      '<ul class="paylegend"><li><i class="ph-a"></i>簽約 10%</li><li><i class="ph-b"></i>工程期 65%</li><li><i class="ph-c"></i>交屋時 20%</li><li><i class="ph-d"></i>交屋後 5%</li></ul>' +
       '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>階段</th><th>項目</th><th class="num">比例</th><th class="num">累計</th><th>預估時間</th></tr></thead><tbody>' +
         SCHED.map(function (s) { total += s[2]; return "<tr><td>" + s[0] + "</td><td>" + s[1] + '</td><td class="num">' + s[2] + '%</td><td class="num">' + total + "%</td><td>" + s[3] + "</td></tr>"; }).join("") +
       "</tbody></table></div>" +
-      '<p class="note">時程僅供參考，實際依工程進度而定。</p>' +
+      '<p class="note">付款比例依 HDA 附表 H（Schedule H）；預估時間僅供參考，實際依工程進度而定。保留款 5% 由開發商律師託管，於交屋後 8 個月及 24 個月各釋放 2.5%。</p>' +
       '<h3 class="mt-l">購屋相關費用（現金購屋，估算）</h3>' +
       '<div class="table-wrap"><table class="table mt-s"><tbody>' +
         '<tr><td>買賣合約代墊費用</td><td class="num">' + rm(CFG.spaDisbursement) + "</td></tr>" +
