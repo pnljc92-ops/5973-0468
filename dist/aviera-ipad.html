@@ -1279,7 +1279,7 @@ html[lang="en"] .tier-head h3 { margin-top: 0; }
   </div>
 </div>
 
-<script>window.AVIERA_BUILD = "2026-11-28 10:55";</script>
+<script>window.AVIERA_BUILD = "2026-11-28 11:05";</script>
 <script>
 /* =========================================================
    AVIERA 台灣說明會 iPad 網頁 — 資料檔
@@ -3347,11 +3347,16 @@ window.AVIERA_EN = {
       ctx.strokeStyle = "rgba(243,210,147,.55)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
       // route
       var p2 = REDUCE ? 1 : ease((now - tRoute) / 1400), N = 90, prev = null, path = [];
+      // bow the route away from the globe centre so it reads as a flight arc
+      var qA = proj(org), qB = proj(kl), chx = qB[0] - qA[0], chy = qB[1] - qA[1], chL = Math.hypot(chx, chy) || 1;
+      var nx = -chy / chL, ny = chx / chL, mxp = (qA[0] + qB[0]) / 2 - cx, myp = (qA[1] + qB[1]) / 2 - cy;
+      if (nx * mxp + ny * myp < 0 || (Math.hypot(mxp, myp) < 4 && ny > 0)) { nx = -nx; ny = -ny; }
+      var bulge = Math.min(chL * 0.17, R * 0.26);
       ctx.lineWidth = 2.6; ctx.strokeStyle = "#F3D293"; ctx.shadowColor = "rgba(243,210,147,.8)"; ctx.shadowBlur = 8;
       for (var k = 0; k <= N; k++) {
         var tt = k / N; if (tt > p2) break;
-        var v = slerp(org, kl, tt), lift = 1 + 0.12 * Math.sin(Math.PI * tt) * Math.min(1, gcKm({ lat: cur[2], lon: cur[3] }, KUL) / 6000);
-        var q2 = proj(v); q2 = [cx + (q2[0] - cx) * lift, cy + (q2[1] - cy) * lift, q2[2]];
+        var v = slerp(org, kl, tt), bw = Math.sin(Math.PI * tt) * bulge, q2 = proj(v);
+        q2 = [q2[0] + nx * bw, q2[1] + ny * bw, q2[2]];
         path.push(q2);
         if (prev && q2[2] > -0.05 && prev[2] > -0.05) { ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q2[0], q2[1]); ctx.stroke(); }
         prev = q2;
@@ -3359,9 +3364,10 @@ window.AVIERA_EN = {
       ctx.shadowBlur = 0;
       // plane
       if (!REDUCE && p2 >= 1 && path.length > 2) {
-        var f = ((now - tRoute - 1400) / 4200) % 1, idx = Math.min(path.length - 2, Math.floor(f * (path.length - 1))), a1 = path[idx], a2 = path[idx + 1];
+        var f = ((now - tRoute - 1400) / 4600) % 1, fi = f * (path.length - 1), idx = Math.min(path.length - 2, Math.floor(fi)), a1 = path[idx], a2 = path[idx + 1], fr = fi - idx;
         if (a1[2] > 0) {
-          ctx.save(); ctx.translate(a1[0], a1[1]); ctx.rotate(Math.atan2(a2[1] - a1[1], a2[0] - a1[0]));
+          var px0 = a1[0] + (a2[0] - a1[0]) * fr, py0 = a1[1] + (a2[1] - a1[1]) * fr, sc = 1.2 * (1 + 0.18 * Math.sin(Math.PI * f));
+          ctx.save(); ctx.translate(px0, py0); ctx.rotate(Math.atan2(a2[1] - a1[1], a2[0] - a1[0])); ctx.scale(sc, sc);
           ctx.fillStyle = "#FFEFCF"; ctx.shadowColor = "#F3D293"; ctx.shadowBlur = 10;
           ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-5, -2.5); ctx.lineTo(-8, -10); ctx.lineTo(-11, -10); ctx.lineTo(-9, -2.5); ctx.lineTo(-14, -2); ctx.lineTo(-16, -6); ctx.lineTo(-18, -6); ctx.lineTo(-16, 0); ctx.lineTo(-18, 6); ctx.lineTo(-16, 6); ctx.lineTo(-14, 2); ctx.lineTo(-9, 2.5); ctx.lineTo(-11, 10); ctx.lineTo(-8, 10); ctx.lineTo(-5, 2.5); ctx.closePath(); ctx.fill(); ctx.restore();
         }
