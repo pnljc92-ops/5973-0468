@@ -154,6 +154,8 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   function rentOf(type) { return (CFG.rent || {})[type.charAt(0)] || null; }
+  function INTL() { return LANG === "en"; }
+  function sqftOf(ping) { return Math.round(ping * 35.58); }
   function ntdN(n) { return Math.round(n * fx).toLocaleString("en-US"); }
   function pct(x) { return (x * 100).toFixed(2) + "%"; }
   /* yield range over Star Buy units of the standard size for each series (954 / 1,338 sq ft) */
@@ -239,10 +241,10 @@
         '<div class="cta-row"><a class="btn cream" href="#residence">看戶型</a>' + ((CFG.vrTours || []).length ? vrButton("btn ghost-cream", "360° VR") : "") + '<a class="btn ghost-cream" href="#location">看地段</a></div>' +
       "</div>" +
       '<div class="hero-kpis">' +
-        '<div class="kpi"><b>26.8–45.7</b><span>坪・954–1,625 平方呎</span></div>' +
+        (INTL() ? '<div class="kpi"><b>954–1,625</b><span>平方呎</span></div>' : '<div class="kpi"><b>26.8–45.7</b><span>坪・954–1,625 平方呎</span></div>') +
         '<div class="kpi"><b>57</b><span>層・Aviera Skye</span></div>' +
         '<div class="kpi"><b>2031</b><span>年・預計交屋</span></div>' +
-        '<div class="kpi"><b>0</b><span>小時・與台灣時差</span></div>' +
+        (INTL() ? '<div class="kpi"><b>UTC+8</b><span>Kuala Lumpur time zone</span></div>' : '<div class="kpi"><b>0</b><span>小時・與台灣時差</span></div>') +
       "</div>" +
       '<div class="hero-clock" aria-live="off"><span class="lbl">KUALA LUMPUR</span><b id="klClock">--:--</b><span class="lbl">FREEHOLD・永久地契</span></div>' +
       '<span class="hero-cap">Aviera Bangsar South 外觀・效果圖</span>' +
@@ -935,17 +937,17 @@
     var R = CFG.rent || {}, yd = yieldRange("D", 954), ye = yieldRange("E", 1338);
     function card(k, y) {
       var r = R[k]; if (!r) return "";
-      return '<div class="card stat rent-card"><div class="eyebrow">' + k + ' 戶型・' + r.ping + ' 坪</div>' +
+      return '<div class="card stat rent-card"><div class="eyebrow">' + k + ' 戶型・' + (INTL() ? sqftOf(r.ping).toLocaleString("en-US") + " 平方呎" : r.ping + " 坪") + "</div>" +
         '<span class="rc-lbl">預估月租</span><b>馬幣 ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") + "</b>" +
-        '<span class="rc-ntd">約 NT$ ' + ntdN(r.min) + "–" + ntdN(r.max) + " / 月・年租金約 NT$ " + ntdN(r.min * 12) + "–" + ntdN(r.max * 12) + "</span>" +
+        (INTL() ? "" : '<span class="rc-ntd">約 NT$ ' + ntdN(r.min) + "–" + ntdN(r.max) + " / 月・年租金約 NT$ " + ntdN(r.min * 12) + "–" + ntdN(r.max * 12) + "</span>") +
         (y ? '<span class="rc-lbl">預估年毛租金投報率</span><b class="rc-yield">' + (y.lo * 100).toFixed(2) + "–" + (y.hi * 100).toFixed(2) + "%</b>" : "") + "</div>";
     }
     return '<h3 class="mt-l">Aviera Skye 樓中樓租金預估</h3>' +
       '<div class="grid g2 mt-s">' + card("D", yd) + card("E", ye) + "</div>" +
       '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。個別單位試算請見業務專區。</p>' +
       '<h3 class="mt">周邊全配家具租金參考</h3>' +
-      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>社區</th><th class="num">面積</th><th class="num">月租（馬幣）</th><th class="num">約合新台幣</th><th>資料性質</th></tr></thead><tbody>' +
-        (CFG.rentComps || []).map(function (c) { return "<tr><td>" + esc(c.name) + '</td><td class="num">' + c.ping + ' 坪</td><td class="num">' + c.rent.toLocaleString("en-US") + '</td><td class="num">NT$ ' + ntdN(c.rent) + "</td><td>" + esc(c.kind) + "</td></tr>"; }).join("") +
+      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>社區</th><th class="num">面積</th><th class="num">月租（馬幣）</th>' + (INTL() ? "" : '<th class="num">約合新台幣</th>') + '<th>資料性質</th></tr></thead><tbody>' +
+        (CFG.rentComps || []).map(function (c) { return "<tr><td>" + esc(c.name) + '</td><td class="num">' + (INTL() ? sqftOf(c.ping).toLocaleString("en-US") + " 平方呎" : c.ping + " 坪") + '</td><td class="num">' + c.rent.toLocaleString("en-US") + "</td>" + (INTL() ? "" : '<td class="num">NT$ ' + ntdN(c.rent) + "</td>") + "<td>" + esc(c.kind) + "</td></tr>"; }).join("") +
       "</tbody></table></div>" +
       '<p class="note">資料來源：' + esc(CFG.rentSource || "") + "預估租金與投報率僅供參考，不代表保證收益。</p>";
   }
@@ -1046,33 +1048,181 @@
     return '<svg viewBox="-100 -100 200 200" aria-hidden="true"><g class="hib">' + petals +
       '<path class="stamen" pathLength="1" d="M0 0 Q 16 -26 40 -52"/><g class="pollen">' + pollen + '</g><circle class="core" r="6"/></g></svg>';
   }
-  var FLAND = {"lon0":94,"lat0":29,"step":0.5,"cols":69,"rows":59,"hexPerRow":18,"hex":"ffffffffffffff0000ffffffffffffff0000fffffffffffffc0000fffffffffffffc0000fffffffffffff80000fffffffffffff00000fffffffffffff00000fffffffffffff00000ffffffffffffc10000ffffffffffff830000ffffffffffff070000fffffffffffc060000fffffffffefc060000ffffffffff00040000fffffffffc00000000fffffff0e000000000ffffffe0c000000000ffffffc0c000000000ffffff804000000000ffffff03c0000000007fffff03c0000000007fffff0380000200007fffff8000000780003fffffc000000780007dffffe0000007800078fffff0000007800070fffff800000f000000fffffc00000e000000fffffc000007800000fffffe0000070000007ffffe0000036000007bfffe000004d000003bfffe000002180000307ffe000002860000703ffe0000000a0000301ffe000000470000700ff80000104e00006007c0000010aa00002001c00000003400006803800000402100007002000000800180007800000000001780003800000002007f800018000000000007c0000c00000000008f800007000000070087000007800000078203001007e000001fc000001f07e000003fc000000f83e00000ffc0000007c3e00000ff00000001e1e00001fe00000001f1e00007ff00000000f8f0001fff000000007f38001fff000000003f1001dfff800208013fe403ffff438418001fe003ffff0bf808000ff001fffe080000"};
-  function flightSVG() {
-    var lonA = 94, lonB = 128, latT = 29, latB = 0, k = 20;
-    function xy(lon, lat) { return [+((lon - lonA) * k).toFixed(1), +((latT - lat) * k).toFixed(1)]; }
-    var dots = "";
-    for (var r = 0; r < FLAND.rows; r++) {
-      var row = FLAND.hex.substr(r * FLAND.hexPerRow, FLAND.hexPerRow), lat = FLAND.lat0 - r * FLAND.step;
-      for (var c = 0; c < FLAND.cols; c++) {
-        var lon = FLAND.lon0 + c * FLAND.step;
-        if ((parseInt(row.charAt(c >> 2), 16) >> (3 - (c & 3))) & 1) { var p = xy(lon, lat); dots += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3.3"/>'; }
+  /* ---------- MM2H: interactive globe — fly to Kuala Lumpur from anywhere ---------- */
+  var GLOBE = {"lon0":-180,"lat0":80,"step":2,"cols":180,"rows":71,"hexPerRow":45,"hex":"0000000000bffe3fffff40000f00000000a00000000000000000020c1f3fffffe800064000000000000000000000000003cc48000fffff800000000070005fe001400000000000f00300003fffe00000000060003ff0000800000000000df4c2f801fffe000000000c062fffffe0e8000007fa0a1ff30bf017ffe00001780011dffffffffffc10c0ffffff865d8fc0ffc000003ffe5ffefffffffffffff79ffffffffff0721ff00e000ffe3fffffffffffffffff003ffffffffdc3c07c01c001fbfbfffffffffffffffff01ffffffffe01c0078000007e7ffffffffffffffffffc01fd0fffffe00e0008000007f03fffffffffffffff100001003fffff01fe000000300c3ffffffffffffff006000020007ffffe0ff000000081c7fffffffffffffe00f000000017fffffbff800000643fffffffffffffffd00c000000003fffffdffe000006e7ffffffffffffffffc04000000002fffffff840000001fffffffffffffffff400000000000fffffff87000000ffffffffffffffffff000000000000fffffffd00000007fff87c7fffffffffe000000000000fffffff400000003ebf83cffffffffffc600000000000ffffffe00000003f28f11cfffffffffe0000000000000ffffff800000003e82cffe7fffffffdc08000000000007fffff000000003c0c4ffc7fffffff8400000000000003fffff0000000001f000ffffffffffe218000000000001ffffe000000001fe000ffffffffffc080000000000000ffffc000000003ffce0ffffffffffe000000000000000bff98000000007ffffffdffffffffe0000000000000005fc0400000000fffffffeffffffffe0000000000000001f80400000001fffffefe1fffffffc00000000000000017c0000000001ffffff3f60ffffff80000000000000000780200000003ffffff3ff07feffc000000000000000003c6080000003ffffff9fe01fc7f0000000000000000001fc108000003ffffff9fc01f07e02000000000000000002c000000003ffffffcf801e01f82000000000000000000f001000003ffffffec001c01f830000000000000000001830000003fffffff0000c0038080000000000000000000fe000001fffffffe000c0100100000000000000000001ff800000fffffffe000200800c0000000000000000001ff8000007efffffc00000080a80000000000000000000fff80000001ffffc00000141800000000000000000001fff80000001ffff8000001c3800000000000000000003fffc0000001ffff0000000c7a00000000000000000003ffff0000001fffc0000000c7209100000000000000003ffffe000000fffc000000020303e00000000000000007fffff000000fff8000000000001fd0000000000000001fffff8000007ffc000000003001d00000000000000001fffff0000007ffc0000000000000c0000000000000000fffff0000007ffe000000000004400000000000000000ffffc000000fffc20000000005c4000000000000000007fffe000000fffe60000000007e6000000000000000001fffc000000fff0e000000001ffe000000000000000001fffc0000007ff06000000003fff800000000000000001fffc0000007ff0c00000001ffff800000000000000001ffe00000003ff0c00000001ffffc00000000000000001ffc00000007fc0000000001ffffe00000000000000001ffc00000003fe0000000000ffffe00000000000000003ff800000001f80000000001ffffe00000000000000001ff800000000f80000000000fe7fe00000000000000003fe000000001c00000000001c01fc00000000000000003fc000000000000000000000000fc00400000000000007f8000000000000000000000000d000600000000000003e00000000000000000000000002800200000000000003800000000000000000000000001000800000000000003c0000000000000000000000000000100000000000000f000000000000000000000000000006000000000000003c000000000000000000000000000000000000000000070000000000000000000000000000000000000000000030000000000000000000000000000000000000000000010000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"};
+  var KUL = { zh: "吉隆坡", en: "Kuala Lumpur", lat: 2.7456, lon: 101.7099, tz: "Asia/Kuala_Lumpur" };
+  var ORIGINS = [
+    ["東亞", "East Asia", [["台北", "Taipei", 25.08, 121.23, "Asia/Taipei"], ["香港", "Hong Kong", 22.31, 113.92, "Asia/Hong_Kong"], ["上海", "Shanghai", 31.14, 121.81, "Asia/Shanghai"], ["北京", "Beijing", 40.08, 116.58, "Asia/Shanghai"], ["廣州", "Guangzhou", 23.39, 113.3, "Asia/Shanghai"], ["東京", "Tokyo", 35.55, 139.78, "Asia/Tokyo"], ["首爾", "Seoul", 37.46, 126.44, "Asia/Seoul"]]],
+    ["東南亞", "Southeast Asia", [["新加坡", "Singapore", 1.36, 103.99, "Asia/Singapore"], ["曼谷", "Bangkok", 13.69, 100.75, "Asia/Bangkok"], ["雅加達", "Jakarta", -6.13, 106.66, "Asia/Jakarta"], ["馬尼拉", "Manila", 14.51, 121.02, "Asia/Manila"], ["胡志明市", "Ho Chi Minh City", 10.82, 106.66, "Asia/Ho_Chi_Minh"]]],
+    ["南亞・中東", "South Asia & Middle East", [["孟買", "Mumbai", 19.09, 72.87, "Asia/Kolkata"], ["新德里", "New Delhi", 28.56, 77.1, "Asia/Kolkata"], ["杜拜", "Dubai", 25.25, 55.36, "Asia/Dubai"]]],
+    ["大洋洲", "Oceania", [["雪梨", "Sydney", -33.94, 151.18, "Australia/Sydney"], ["墨爾本", "Melbourne", -37.67, 144.84, "Australia/Melbourne"], ["伯斯", "Perth", -31.94, 115.97, "Australia/Perth"], ["奧克蘭", "Auckland", -37.01, 174.79, "Pacific/Auckland"]]],
+    ["歐洲", "Europe", [["倫敦", "London", 51.47, -0.45, "Europe/London"], ["巴黎", "Paris", 49.01, 2.55, "Europe/Paris"], ["法蘭克福", "Frankfurt", 50.03, 8.56, "Europe/Berlin"]]],
+    ["北美", "North America", [["紐約", "New York", 40.64, -73.78, "America/New_York"], ["洛杉磯", "Los Angeles", 33.94, -118.41, "America/Los_Angeles"], ["溫哥華", "Vancouver", 49.19, -123.18, "America/Vancouver"]]]
+  ];
+  function originByEn(en) { var hit = null; ORIGINS.forEach(function (g) { g[2].forEach(function (c) { if (c[1] === en) hit = c; }); }); return hit; }
+  function gcKm(a, b) { var r = Math.PI / 180, dl = (b.lat - a.lat) * r, dn = (b.lon - a.lon) * r; var h = Math.sin(dl / 2) * Math.sin(dl / 2) + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin(dn / 2) * Math.sin(dn / 2); return 2 * 6371 * Math.asin(Math.sqrt(h)); }
+  function flightHrs(km) { return Math.max(1, Math.round((km / 820 + 0.6) * 2) / 2); }
+  function tzOffset(tz) {
+    var now = new Date(), p = {};
+    new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "numeric", day: "numeric", hour: "numeric", minute: "numeric" }).formatToParts(now).forEach(function (x) { p[x.type] = +x.value; });
+    return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour % 24, p.minute) - Math.floor(now.getTime() / 60000) * 60000) / 60000) / 60;
+  }
+  function routeInfo(c) {
+    var o = { lat: c[2], lon: c[3] }, km = gcKm(o, KUL), diff = 0;
+    try { diff = tzOffset(KUL.tz) - tzOffset(c[4]); } catch (e) {}
+    var name = INTL() ? c[1] : c[0], ad = Math.abs(diff), hs = (ad % 1 ? ad.toFixed(1) : String(ad));
+    return {
+      km: Math.round(km), hrs: flightHrs(km), diff: diff, diffTxt: hs,
+      diffLbl: diff === 0 ? (INTL() ? "hours · same time as Kuala Lumpur" : "小時時差・與吉隆坡同一時區") : (INTL() ? "hours · Kuala Lumpur is " + (diff > 0 ? "ahead of " : "behind ") + name : "小時時差・吉隆坡比" + name + (diff > 0 ? "快" : "慢")),
+      hrsLbl: INTL() ? (flightHrs(km) === 1 ? "hour" : "hours") + " · est. flight from " + name : "小時・" + name + "飛吉隆坡（估算）",
+      kmLbl: INTL() ? "km · great-circle distance from " + name : "公里・" + name + "—吉隆坡大圓距離"
+    };
+  }
+  function globeBlock() {
+    var def = originByEn(INTL() ? "Singapore" : "Taipei"), ri = routeInfo(def), defRegion = INTL() ? 1 : 0;
+    var tabs = ORIGINS.map(function (g, i) { return '<button type="button" class="gl-tab" data-region="' + i + '" aria-pressed="' + (i === defRegion) + '">' + (INTL() ? g[1] : g[0]) + "</button>"; }).join("");
+    var cities = ORIGINS.map(function (g, i) {
+      return '<div class="gl-cities" data-region="' + i + '"' + (i === defRegion ? "" : " hidden") + ">" + g[2].map(function (c) {
+        return '<button type="button" class="gl-city" data-city="' + c[1] + '" aria-pressed="' + (c === def) + '">' + (INTL() ? c[1] : c[0]) + "</button>";
+      }).join("") + "</div>";
+    }).join("");
+    return '<section class="luxe" id="mm-fly"><div class="luxe-inner">' +
+      '<div class="eyebrow light">Fly to Kuala Lumpur</div><h2>' + (INTL() ? "Fly home to Kuala Lumpur from anywhere" : "從世界各地，飛回吉隆坡的家") + "</h2>" +
+      '<div class="gl-pick mt" role="group" aria-label="' + (INTL() ? "Choose where you fly from" : "選擇出發城市") + '"><div class="gl-tabs">' + tabs + "</div>" + cities + "</div>" +
+      '<div class="flight mt" data-reveal>' +
+        '<div class="fl-map gl-wrap"><canvas class="gl-cv" role="img" aria-label="' + (INTL() ? "Globe showing the flight route to Kuala Lumpur" : "飛往吉隆坡的航線地球") + '"></canvas></div>' +
+        '<div class="fl-side">' +
+          '<div class="dclocks">' + clockFace(def[4], INTL() ? def[1] : def[0]) + '<div class="eq gl-eq" aria-hidden="true">' + (ri.diff === 0 ? "=" : "≠") + "</div>" + clockFace(KUL.tz, INTL() ? KUL.en : KUL.zh) + "</div>" +
+          '<div class="numbers fl-nums mt">' +
+            '<div class="stat"><b class="gl-diff">' + ri.diffTxt + '</b><span class="gl-diff-l">' + ri.diffLbl + "</span></div>" +
+            '<div class="stat"><b class="gl-hrs">' + ri.hrs + '</b><span class="gl-hrs-l">' + ri.hrsLbl + "</span></div>" +
+            '<div class="stat"><b class="gl-km">' + ri.km.toLocaleString("en-US") + '</b><span class="gl-km-l">' + ri.kmLbl + "</span></div>" +
+          "</div>" +
+        "</div>" +
+      "</div>" +
+      '<p class="note light mt">' + (INTL() ? "Flight times are estimated from distance; actual times depend on airline and routing, and some cities require a connection. Time differences update automatically, including daylight saving time." : "飛行時間依距離估算，實際依航空公司與航線而定，部分城市需轉機。時差即時計算，已含各地夏令時間。") + "</p>" +
+    "</div></section>";
+  }
+  var globeRaf = 0;
+  function initGlobe(root) {
+    cancelAnimationFrame(globeRaf);
+    var wrap = $("#mm-fly", root); if (!wrap) return;
+    var cv = $(".gl-cv", wrap), ctx = cv.getContext("2d"); if (!ctx) return;
+    var D2R = Math.PI / 180, pts = [];
+    for (var r = 0; r < GLOBE.rows; r++) {
+      var row = GLOBE.hex.substr(r * GLOBE.hexPerRow, GLOBE.hexPerRow), lat = GLOBE.lat0 - r * GLOBE.step;
+      for (var c = 0; c < GLOBE.cols; c++) if ((parseInt(row.charAt(c >> 2), 16) >> (3 - (c & 3))) & 1) {
+        var lon = GLOBE.lon0 + c * GLOBE.step + (r % 2 ? GLOBE.step / 2 : 0);
+        pts.push(vec(lat, lon));
       }
     }
-    var T = xy(121.56, 25.04), K = xy(101.69, 3.14), dx = K[0] - T[0], dy = K[1] - T[1], len = Math.sqrt(dx * dx + dy * dy);
-    var cx = (T[0] + K[0]) / 2 + dy / len * len * 0.2, cy = (T[1] + K[1]) / 2 - dx / len * len * 0.2;
-    var route = "M" + T[0] + " " + T[1] + " Q" + cx.toFixed(1) + " " + cy.toFixed(1) + " " + K[0] + " " + K[1];
-    function city(p, name, en, side) {
-      var lx = side === "r" ? 20 : -20, anchor = side === "r" ? "start" : "end";
-      return '<g class="city"><circle class="pulse-ring" cx="' + p[0] + '" cy="' + p[1] + '" r="10"/><circle class="core" cx="' + p[0] + '" cy="' + p[1] + '" r="9"/>' +
-        '<text x="' + (p[0] + lx) + '" y="' + (p[1] - 2) + '" text-anchor="' + anchor + '">' + name + '</text><text class="en" x="' + (p[0] + lx) + '" y="' + (p[1] + 22) + '" text-anchor="' + anchor + '">' + en + "</text></g>";
+    function vec(lat, lon) { var a = lat * D2R, b = lon * D2R; return [Math.cos(a) * Math.cos(b), Math.cos(a) * Math.sin(b), Math.sin(a)]; }
+    function toLL(v) { return [Math.asin(Math.max(-1, Math.min(1, v[2]))) / D2R, Math.atan2(v[1], v[0]) / D2R]; }
+    function norm(v) { var l = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / l, v[1] / l, v[2] / l]; }
+    function slerp(a, b, tt) {
+      var d = Math.max(-1, Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])), om = Math.acos(d);
+      if (om < 1e-6) return a.slice();
+      var s = Math.sin(om), k1 = Math.sin((1 - tt) * om) / s, k2 = Math.sin(tt * om) / s;
+      return [a[0] * k1 + b[0] * k2, a[1] * k1 + b[1] * k2, a[2] * k1 + b[2] * k2];
     }
-    return '<svg viewBox="-30 -30 ' + ((lonB - lonA) * k + 60) + " " + ((latT - latB) * k + 60) + '" role="img" aria-label="台北直飛吉隆坡航線圖，約 3,246 公里">' +
-      '<defs><radialGradient id="flGlow"><stop offset="0" stop-color="#E8C27A" stop-opacity=".3"/><stop offset="1" stop-color="#E8C27A" stop-opacity="0"/></radialGradient></defs>' +
-      '<g class="land">' + dots + "</g>" +
-      '<circle cx="' + K[0] + '" cy="' + K[1] + '" r="140" fill="url(#flGlow)"/>' +
-      '<path class="route" pathLength="1" d="' + route + '"/><path class="route-dash" d="' + route + '"/>' +
-      (REDUCE ? "" : '<g class="fl-plane"><path d="' + PLANE + '" transform="scale(1.5)"/><animateMotion dur="7s" repeatCount="indefinite" rotate="auto" path="' + route + '"/></g>') +
-      city(T, "台北", "TAIPEI", "r") + city(K, "吉隆坡", "KUALA LUMPUR", "l") + "</svg>";
+    var kl = vec(KUL.lat, KUL.lon), cur = originByEn(INTL() ? "Singapore" : "Taipei"), org = vec(cur[2], cur[3]);
+    var center = norm([kl[0] + org[0], kl[1] + org[1], kl[2] + org[2]]), from = center, to = center, tSwitch = 0, tRoute = 0;
+    var W = 0, H = 0, dpr = 1, R = 100, cx = 0, cy = 0, visible = true;
+    function size() {
+      var w = cv.clientWidth, h = cv.clientHeight; if (w === W && h === H) return;
+      W = w; H = h; dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      R = Math.min(W, H) * 0.44; cx = W / 2; cy = H / 2;
+    }
+    var cen = { lat: 0, lon: 0, sp: 0, cp: 1 };
+    function setCenter(v) { var ll = toLL(v); cen.lat = ll[0] * D2R; cen.lon = ll[1] * D2R; cen.sp = Math.sin(cen.lat); cen.cp = Math.cos(cen.lat); }
+    function proj(v) {
+      var ll = toLL(v), la = ll[0] * D2R, lo = ll[1] * D2R, cl = Math.cos(la), dl = lo - cen.lon;
+      var z = cen.sp * Math.sin(la) + cen.cp * cl * Math.cos(dl);
+      return [cx + R * cl * Math.sin(dl), cy - R * (cen.cp * Math.sin(la) - cen.sp * cl * Math.cos(dl)), z];
+    }
+    function ease(p) { p = Math.max(0, Math.min(1, p)); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; }
+    function pin(q, label, main, now, flip) {
+      if (q[2] <= 0) return;
+      if (!REDUCE) { var ph = (now / 1800 + (main ? 0 : 0.5)) % 1; ctx.strokeStyle = "rgba(243,210,147," + (0.8 * (1 - ph)).toFixed(3) + ")"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], 6 + ph * 18, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = main ? "#F3D293" : "#FFEFCF"; ctx.strokeStyle = "#5A1A15"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(q[0], q[1], main ? 7 : 6, 0, 7); ctx.fill(); ctx.stroke();
+      ctx.font = "600 15px Outfit, 'PingFang TC', sans-serif"; ctx.textBaseline = "middle"; ctx.lineWidth = 4; ctx.strokeStyle = "rgba(78,23,19,.9)"; ctx.fillStyle = "#FFEFCF";
+      var right = flip ? !(q[0] < cx + R * 0.35) : q[0] < cx + R * 0.35, tx = right ? q[0] + 14 : q[0] - 14, ty = q[1] + (flip ? -16 : 0); ctx.textAlign = right ? "left" : "right";
+      ctx.strokeText(label, tx, ty); ctx.fillText(label, tx, ty); ctx.textAlign = "start";
+    }
+    function draw(now) {
+      if (!cv.isConnected) return;
+      globeRaf = requestAnimationFrame(draw);
+      if (!visible) return;
+      size(); if (!W) return;
+      var sw = REDUCE ? 1 : ease((now - tSwitch) / 1300);
+      var c0 = sw >= 1 ? to : norm(slerp(from, to, sw));
+      if (!REDUCE) { var wob = Math.sin(now / 5000) * 0.04; c0 = norm([c0[0] - c0[1] * wob, c0[1] + c0[0] * wob, c0[2]]); }
+      setCenter(c0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      var g = ctx.createRadialGradient(cx - R * 0.3, cy - R * 0.35, R * 0.1, cx, cy, R * 1.25);
+      g.addColorStop(0, "rgba(154,53,43,.85)"); g.addColorStop(0.8, "rgba(78,23,19,.85)"); g.addColorStop(1, "rgba(78,23,19,0)");
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R * 1.25, 0, 7); ctx.fill();
+      ctx.strokeStyle = "rgba(243,210,147,.45)"; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+      for (var i = 0; i < pts.length; i++) {
+        var q = proj(pts[i]); if (q[2] <= 0.02) continue;
+        ctx.fillStyle = "rgba(255,239,207," + (0.18 + 0.55 * q[2]).toFixed(2) + ")";
+        ctx.fillRect(q[0] - 1.3, q[1] - 1.3, 2.6, 2.6);
+      }
+      // route
+      var p2 = REDUCE ? 1 : ease((now - tRoute) / 1400), N = 90, prev = null, path = [];
+      ctx.lineWidth = 2.6; ctx.strokeStyle = "#F3D293"; ctx.shadowColor = "rgba(243,210,147,.8)"; ctx.shadowBlur = 8;
+      for (var k = 0; k <= N; k++) {
+        var tt = k / N; if (tt > p2) break;
+        var v = slerp(org, kl, tt), lift = 1 + 0.12 * Math.sin(Math.PI * tt) * Math.min(1, gcKm({ lat: cur[2], lon: cur[3] }, KUL) / 6000);
+        var q2 = proj(v); q2 = [cx + (q2[0] - cx) * lift, cy + (q2[1] - cy) * lift, q2[2]];
+        path.push(q2);
+        if (prev && q2[2] > -0.05 && prev[2] > -0.05) { ctx.beginPath(); ctx.moveTo(prev[0], prev[1]); ctx.lineTo(q2[0], q2[1]); ctx.stroke(); }
+        prev = q2;
+      }
+      ctx.shadowBlur = 0;
+      // plane
+      if (!REDUCE && p2 >= 1 && path.length > 2) {
+        var f = ((now - tRoute - 1400) / 4200) % 1, idx = Math.min(path.length - 2, Math.floor(f * (path.length - 1))), a1 = path[idx], a2 = path[idx + 1];
+        if (a1[2] > 0) {
+          ctx.save(); ctx.translate(a1[0], a1[1]); ctx.rotate(Math.atan2(a2[1] - a1[1], a2[0] - a1[0]));
+          ctx.fillStyle = "#FFEFCF"; ctx.shadowColor = "#F3D293"; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-5, -2.5); ctx.lineTo(-8, -10); ctx.lineTo(-11, -10); ctx.lineTo(-9, -2.5); ctx.lineTo(-14, -2); ctx.lineTo(-16, -6); ctx.lineTo(-18, -6); ctx.lineTo(-16, 0); ctx.lineTo(-18, 6); ctx.lineTo(-16, 6); ctx.lineTo(-14, 2); ctx.lineTo(-9, 2.5); ctx.lineTo(-11, 10); ctx.lineTo(-8, 10); ctx.lineTo(-5, 2.5); ctx.closePath(); ctx.fill(); ctx.restore();
+        }
+      }
+      var qk = proj(kl), qo = proj(org), close = Math.hypot(qk[0] - qo[0], qk[1] - qo[1]) < 70;
+      pin(qk, INTL() ? KUL.en : KUL.zh, true, now, false);
+      pin(qo, INTL() ? cur[1] : cur[0], false, now, close);
+    }
+    function choose(en) {
+      var c = originByEn(en); if (!c) return;
+      cur = c; org = vec(c[2], c[3]);
+      var target = norm([kl[0] + org[0], kl[1] + org[1], kl[2] + org[2]]);
+      from = to; to = target; tSwitch = performance.now(); tRoute = tSwitch + 700;
+      $$(".gl-city", wrap).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-city") === en ? "true" : "false"); });
+      var ri = routeInfo(c), oc = $(".dclock", wrap);
+      if (oc) { oc.setAttribute("data-tz", c[4]); $("span", oc).textContent = INTL() ? c[1] : c[0]; }
+      $(".gl-eq", wrap).textContent = ri.diff === 0 ? "=" : "≠";
+      [["gl-diff", ri.diffTxt, ri.diffLbl], ["gl-hrs", String(ri.hrs), ri.hrsLbl], ["gl-km", ri.km.toLocaleString("en-US"), ri.kmLbl]].forEach(function (x) {
+        var b = $("." + x[0], wrap), l = $("." + x[0] + "-l", wrap);
+        b.textContent = x[1]; l.textContent = x[2];
+        b.classList.remove("gl-pop"); void b.offsetWidth; b.classList.add("gl-pop");
+      });
+      startClock();
+    }
+    wrap.addEventListener("click", function (e) {
+      var tb = e.target.closest(".gl-tab");
+      if (tb) {
+        var ri = tb.getAttribute("data-region");
+        $$(".gl-tab", wrap).forEach(function (b) { b.setAttribute("aria-pressed", b === tb ? "true" : "false"); });
+        $$(".gl-cities", wrap).forEach(function (d) { d.hidden = d.getAttribute("data-region") !== ri; });
+        var first = $('.gl-cities[data-region="' + ri + '"] .gl-city', wrap); if (first) choose(first.getAttribute("data-city"));
+        return;
+      }
+      var cb = e.target.closest(".gl-city"); if (cb) choose(cb.getAttribute("data-city"));
+    });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.05 }).observe(cv);
+    tSwitch = tRoute = performance.now();
+    globeRaf = requestAnimationFrame(draw);
   }
   function clockFace(tz, name) {
     var ticks = "";
@@ -1116,7 +1266,7 @@
     ]
   };
 
-  var JUMPS = [["mm-why", "為什麼選馬來西亞"], ["mm-fly", "零時差・航程"], ["mm-tiers", "四種類別"], ["mm-prop", "購屋門檻"], ["mm-perks", "家屬・福利・規定"], ["mm-steps", "申請流程"], ["mm-docs", "所需文件"]];
+  var JUMPS = [["mm-why", "為什麼選馬來西亞"], ["mm-fly", "飛行與時差"], ["mm-tiers", "四種類別"], ["mm-prop", "購屋門檻"], ["mm-perks", "家屬・福利・規定"], ["mm-steps", "申請流程"], ["mm-docs", "所需文件"]];
   function jumpBar() {
     return '<nav class="mm-jump" aria-label="本頁快速跳轉"><div class="mm-jump-in">' +
       JUMPS.map(function (j) { return '<button type="button" data-jump="' + j[0] + '">' + j[1] + "</button>"; }).join("") +
@@ -1172,7 +1322,7 @@
     function effCell(x, s) {
       if (!x.prop) return '<td class="eff na">依特區所在州屬規定</td>';
       var st = s[2] > x.prop, v = Math.max(x.prop, s[2]);
-      return '<td class="eff ' + (st ? "by-state" : "by-tier") + '"><b>' + myr(v) + "</b><small>" + (st ? "州屬門檻較高" : s[2] === x.prop ? "兩者相同" : "類別門檻較高") + '</small><small class="nt">約 ' + ntd(v) + "</small></td>";
+      return '<td class="eff ' + (st ? "by-state" : "by-tier") + '"><b>' + myr(v) + "</b><small>" + (st ? "州屬門檻較高" : s[2] === x.prop ? "兩者相同" : "類別門檻較高") + "</small>" + (INTL() ? "" : '<small class="nt">約 ' + ntd(v) + "</small>") + "</td>";
     }
     function yes(b) { return b ? '<span class="yn y">可</span>' : '<span class="yn n">不可</span>'; }
     function row(label, f) { return "<tr><th scope=\"row\">" + label + "</th>" + T.map(function (x) { return "<td>" + f(x) + "</td>"; }).join("") + "</tr>"; }
@@ -1195,6 +1345,7 @@
       ["單身與未就業法定聲明", "21–34 歲同行子女需簽署"],
       ["保證金（Security Bond）", "須經馬來西亞內陸稅收局蓋印（代辦服務費已含）"]
     ];
+    var whyList = INTL() ? [["clock", "UTC+8", "Asia’s time zone", "Malaysia shares UTC+8 with Singapore, Hong Kong, China, Taiwan and Perth — easy to keep in touch with family and business across Asia."], ["plane", "KLIA", "Global air hub", "Kuala Lumpur International Airport connects to major cities across Asia, the Middle East, Europe and Oceania."]].concat(WHY.slice(2)) : WHY;
     return '<section class="mm2h-hero view">' +
       '<div class="mh-flower" aria-hidden="true">' + hibiscusSVG() + "</div>" +
       '<div class="luxe-inner mh-text"><div class="eyebrow light">Malaysia My Second Home</div><h1>在馬來西亞，擁有第二個家</h1>' +
@@ -1212,25 +1363,12 @@
     '<section class="section" id="mm-why">' +
       '<div class="eyebrow">Why Malaysia</div>' +
       "<h2>為什麼選擇馬來西亞</h2>" +
-      '<div class="grid g4 whys mt">' + WHY.map(function (w) {
+      '<div class="grid g4 whys mt">' + whyList.map(function (w) {
         return '<div class="card why why-' + w[0] + '">' + whyIcon(w[0]) + "<b" + (/^[0-9]/.test(w[1]) ? "" : ' class="txt"') + ">" + w[1] + "</b><h3>" + w[2] + "</h3><p>" + w[3] + "</p></div>";
       }).join("") + "</div>" +
       '<p class="note mt">航程依航空公司與航班而定；氣候、語言、教育與醫療資訊為一般性介紹，僅供參考。</p>' +
     "</section>" +
-    '<section class="luxe" id="mm-fly"><div class="luxe-inner">' +
-      '<div class="eyebrow light">Taipei ⇄ Kuala Lumpur</div><h2>零時差，飛 4.5 小時就到家</h2>' +
-      '<div class="flight mt" data-reveal>' +
-        '<div class="fl-map">' + flightSVG() + "</div>" +
-        '<div class="fl-side">' +
-          '<div class="dclocks">' + clockFace("Asia/Taipei", "台北") + '<div class="eq" aria-hidden="true">=</div>' + clockFace("Asia/Kuala_Lumpur", "吉隆坡") + "</div>" +
-          '<div class="numbers fl-nums mt">' +
-            '<div class="stat"><b>0</b><span>小時時差・同屬 UTC+8</span></div>' +
-            '<div class="stat"><b>4.5</b><span>小時・台北直飛約略航程</span></div>' +
-            '<div class="stat"><b>3,246</b><span>公里・桃園—吉隆坡大圓距離</span></div>' +
-          "</div>" +
-        "</div>" +
-      "</div>" +
-    "</div></section>" +
+    globeBlock() +
     '<section class="section">' +
       '<h2 id="mm-tiers">四種類別</h2>' +
       '<div class="grid g4 tiers mt">' + T.map(function (x) {
@@ -1512,9 +1650,15 @@
       '<p class="lead" style="font-size:16px">售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣即為淨價；台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。點單位看戶型與完整試算。</p>' +
       '<div class="summary">' +
         '<div class="card stat"><b><span id="availN">' + avail + '</span> / 40</b><span>目前可售</span></div>' +
+        (INTL() ? (function () {
+          function rng(L) { var a = L.map(function (u) { return u.sqft; }); return Math.min.apply(null, a).toLocaleString("en-US") + "–" + Math.max.apply(null, a).toLocaleString("en-US"); }
+          return '<div class="card stat"><b>' + D.length + ' 間</b><span>D 系列・' + rng(D) + ' 平方呎</span></div>' +
+            '<div class="card stat"><b>' + E.length + ' 間</b><span>E 系列・' + rng(E) + ' 平方呎</span></div>' +
+            '<div class="card stat"><b>RM ' + Math.round(minD * (1 - CFG.discount) / 1000) + 'k</b><span>D 系列淨價起</span></div>';
+        })() :
         '<div class="card stat"><b>' + D.length + ' 間</b><span>D 系列・26.8–32.8 坪</span></div>' +
         '<div class="card stat"><b>' + E.length + ' 間</b><span>E 系列・37.6–45.7 坪</span></div>' +
-        '<div class="card stat"><b>' + (minD * (1 - CFG.discount) * fx / 10000).toFixed(0) + ' 萬</b><span>D 系列淨價起（新台幣）</span></div>' +
+        '<div class="card stat"><b>' + (minD * (1 - CFG.discount) * fx / 10000).toFixed(0) + ' 萬</b><span>D 系列淨價起（新台幣）</span></div>') +
       "</div>" +
       '<div class="toolbar">' +
         '<div class="chips"><span class="label">系列</span>' + chip("series", "all", "全部") + chip("series", "D", "D 系列") + chip("series", "E", "E 系列") + "</div>" +
@@ -1524,7 +1668,7 @@
       "</div>" +
       '<div class="units" id="units">' + unitCards() + "</div>" +
       '<div class="toolbar mt-l">' +
-        '<label class="field">匯率 馬幣 1 元＝NT$ <input id="fxInput" type="number" step="0.01" min="1" value="' + fx + '"></label>' +
+        (INTL() ? "" : '<label class="field">匯率 馬幣 1 元＝NT$ <input id="fxInput" type="number" step="0.01" min="1" value="' + fx + '"></label>') +
         '<span class="sync" id="syncState"></span>' +
         '<button class="btn small ghost" type="button" id="resetStatus">清除全部保留／已售標記</button>' +
         '<button class="btn small ghost" type="button" id="themeBtn">切換深色／淺色</button>' +
@@ -1547,8 +1691,8 @@
       var c = calc(u), st = statuses[u.u] || "open";
       return '<button class="unit" type="button" data-unit="' + u.u + '" data-status="' + st + '">' +
         '<div class="no">' + u.u + "</div>" +
-        '<div class="meta">' + u.type + "・" + u.ping + " 坪・" + u.facing + "</div>" +
-        '<div class="price"><s>' + rm(u.price) + "</s><b>" + rm(c.N) + '</b><span class="ntd">' + wan(c.N) + "</span></div>" +
+        '<div class="meta">' + u.type + "・" + (INTL() ? u.sqft.toLocaleString("en-US") + " 平方呎" : u.ping + " 坪") + "・" + u.facing + "</div>" +
+        '<div class="price"><s>' + rm(u.price) + "</s><b>" + rm(c.N) + "</b>" + (INTL() ? "" : '<span class="ntd">' + wan(c.N) + "</span>") + "</div>" +
         (st !== "open" ? '<span class="status">' + (st === "hold" ? "保留" : "已售") + "</span>" : "") +
         (u.bumi ? '<span class="flag" title="內部備註：需確認是否開放外國人購買"></span>' : "") +
         "</button>";
@@ -1568,9 +1712,12 @@
         '<div><span>年租金（12 個月）</span><b id="rsYear"></b><small id="rsYearNtd"></small></div>' +
         '<div><span>扣管理費後投報率</span><b id="rsNet"></b><small id="rsNetNtd"></small></div>' +
       "</div>" +
+      (INTL() ? '<p class="note mt-s">Estimated rent from the sales materials for Type ' + u.type.charAt(0) + " (" + sqftOf(r.ping).toLocaleString("en-US") + " sq ft): RM " + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") + " a month" +
+        (Math.abs(u.ping - r.ping) > 1 ? "; this unit is " + u.sqft.toLocaleString("en-US") + " sq ft, so actual rent may differ" : "") +
+        ". Yield = annual rent ÷ net price (" + rm(c.N).replace("馬幣 ", "RM ") + ") × 100%. Estimates only, not guaranteed returns.</p>" :
       '<p class="note mt-s">預估月租依銷售素材 ' + u.type.charAt(0) + ' 戶型（' + r.ping + ' 坪）馬幣 ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") +
         (Math.abs(u.ping - r.ping) > 1 ? "；本單位為 " + u.ping + " 坪，實際租金可能不同" : "") +
-        "。投報率＝年租金 ÷ 優惠後淨價（" + rm(c.N) + "）× 100%。台幣以 馬幣 1 元＝NT$" + fx + " 參考換算。預估值，不代表保證收益。</p>" +
+        "。投報率＝年租金 ÷ 優惠後淨價（" + rm(c.N) + "）× 100%。台幣以 馬幣 1 元＝NT$" + fx + " 參考換算。預估值，不代表保證收益。</p>") +
     "</div>";
   }
   function updateRentSim() {
@@ -1580,17 +1727,17 @@
     $("#rsRent").textContent = "馬幣 " + rent.toLocaleString("en-US");
     $("#rsYield").textContent = pct(yr / net);
     $("#rsYear").textContent = rm(yr);
-    $("#rsYearNtd").textContent = ntd(yr);
+    $("#rsYearNtd").textContent = INTL() ? "" : ntd(yr);
     $("#rsNet").textContent = pct((yr - mgmt * 12) / net);
-    $("#rsRentNtd").textContent = "約 NT$ " + ntdN(rent) + " / 月";
-    $("#rsNetNtd").textContent = "年淨收約 NT$ " + ntdN(yr - mgmt * 12);
+    $("#rsRentNtd").textContent = INTL() ? "" : "約 NT$ " + ntdN(rent) + " / 月";
+    $("#rsNetNtd").textContent = INTL() ? "" : "年淨收約 NT$ " + ntdN(yr - mgmt * 12);
   }
 
   function unitSheet(id) {
     var u = UNITS.filter(function (x) { return x.u === id; })[0]; if (!u) return;
     var c = calc(u), t = TYPES[u.type] || {}, st = statuses[u.u] || "open";
     var p = "assets/plans/" + u.type + ".webp";
-    function row(label, val, cls) { return "<tr" + (cls ? ' class="' + cls + '"' : "") + "><td>" + label + '</td><td class="num">' + (val < 0 ? "– " + rm(-val) : rm(val)) + '</td><td class="num">' + (val < 0 ? "– " + ntd(-val) : ntd(val)) + "</td></tr>"; }
+    function row(label, val, cls) { return "<tr" + (cls ? ' class="' + cls + '"' : "") + "><td>" + label + '</td><td class="num">' + (val < 0 ? "– " + rm(-val) : rm(val)) + "</td>" + (INTL() ? "" : '<td class="num">' + (val < 0 ? "– " + ntd(-val) : ntd(val)) + "</td>") + "</tr>"; }
     openSheet(
       '<div class="eyebrow" id="sheetTitle">Star Buy・' + u.type + "</div>" +
       '<h1 style="color:var(--aura)">' + u.u + "</h1>" +
@@ -1603,7 +1750,7 @@
         '<div class="planimg" data-zoom="' + p + '"><img src="' + src(p) + '" alt="' + u.type + ' 戶型平面圖"></div>' +
         "<div>" +
           "<h3>現金購屋試算</h3>" +
-          '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>項目</th><th class="num">馬幣</th><th class="num">台幣</th></tr></thead><tbody>' +
+          '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>項目</th><th class="num">馬幣</th>' + (INTL() ? "" : '<th class="num">台幣</th>') + '</tr></thead><tbody>' +
             row("買賣合約價", c.P) +
             row("Star Buy 折扣 " + Math.round(CFG.discount * 100) + "%", -c.D) +
             row("優惠後房價", c.N, "total") +
@@ -1771,6 +1918,7 @@
       initRing(main);
       initHud(main);
       initLrt(main);
+      initGlobe(main);
       initJump(main);
       startClock();
       if (id === "starbuy" && unlocked) startSync(); else stopSync();

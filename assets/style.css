@@ -1099,3 +1099,18 @@ html[lang="en"] .mm2h-hero h1 { max-width: 11em; }
 html[lang="en"] .mm2h-table th[scope=row] { white-space: normal; width: 32%; min-width: 200px; }
 html[lang="en"] .tier-head .eyebrow { display: none; }
 html[lang="en"] .tier-head h3 { margin-top: 0; }
+
+/* ---------- MM2H: interactive globe ---------- */
+.gl-pick { display: grid; gap: 10px; }
+.gl-tabs, .gl-cities { display: flex; flex-wrap: wrap; gap: 8px; }
+.gl-cities[hidden] { display: none; }
+.gl-tab { min-height: 38px; padding: 6px 14px; border-radius: 99px; border: 0; background: none; color: rgba(255,239,207,.65); font-size: 14px; letter-spacing: .04em; cursor: pointer; border-bottom: 2px solid transparent; border-radius: 0; }
+.gl-tab[aria-pressed="true"] { color: var(--gold); border-bottom-color: var(--gold); }
+.gl-city { min-height: 40px; padding: 7px 16px; border-radius: 99px; border: 1px solid rgba(255,239,207,.3); background: rgba(58,14,12,.4); color: var(--cream); font-size: 14.5px; cursor: pointer; transition: background .2s, border-color .2s; }
+.gl-city[aria-pressed="true"] { background: var(--cream); color: #5A1A15; border-color: var(--cream); }
+.gl-wrap { position: relative; aspect-ratio: 1 / 1; max-height: 560px; }
+.gl-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gl-pop { animation: glPop .5s ease; }
+@keyframes glPop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .gl-pop { animation: none; } }
+#mm-fly .numbers.fl-nums .stat b { font-size: clamp(34px, 3.6vw, 46px); }
