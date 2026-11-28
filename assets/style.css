@@ -1114,3 +1114,4 @@ html[lang="en"] .tier-head h3 { margin-top: 0; }
 @keyframes glPop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .gl-pop { animation: none; } }
 #mm-fly .numbers.fl-nums .stat b { font-size: clamp(34px, 3.6vw, 46px); }
+html[lang="en"] .ring-card .rc-en, html[lang="en"] .sd-text .eyebrow { display: none; }
