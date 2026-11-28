@@ -1281,22 +1281,13 @@
       pin(qk, INTL() ? KUL.en : KUL.zh, true, now, false);
       pin(qo, INTL() ? cur[1] : cur[0], false, now, close);
     }
-    // slim wide-body airliner, top view, nose pointing to +x (about 26 units long)
+    // airliner silhouette in brand wine with a gold edge (top view, nose pointing to +x)
     function drawAirliner(g) {
-      var grad = g.createLinearGradient(-13, 0, 13, 0);
-      grad.addColorStop(0, "#F3D293"); grad.addColorStop(0.55, "#FFFDF7"); grad.addColorStop(1, "#FFFFFF");
       g.beginPath();
-      // fuselage
-      g.moveTo(13.5, 0); g.quadraticCurveTo(13, -1.3, 10, -1.35); g.lineTo(-9.5, -1.15); g.quadraticCurveTo(-12.8, -0.8, -13.2, 0);
-      g.quadraticCurveTo(-12.8, 0.8, -9.5, 1.15); g.lineTo(10, 1.35); g.quadraticCurveTo(13, 1.3, 13.5, 0); g.closePath();
-      // swept, tapered wings with small winglets
-      g.moveTo(3.2, -1.2); g.lineTo(-4.2, -11.6); g.lineTo(-5.4, -12.4); g.lineTo(-5.9, -11.6); g.lineTo(-1.2, -1.2); g.closePath();
-      g.moveTo(3.2, 1.2); g.lineTo(-4.2, 11.6); g.lineTo(-5.4, 12.4); g.lineTo(-5.9, 11.6); g.lineTo(-1.2, 1.2); g.closePath();
-      // tailplane
-      g.moveTo(-9.2, -1); g.lineTo(-12.3, -4.6); g.lineTo(-13.3, -4.6); g.lineTo(-11.6, -0.9); g.closePath();
-      g.moveTo(-9.2, 1); g.lineTo(-12.3, 4.6); g.lineTo(-13.3, 4.6); g.lineTo(-11.6, 0.9); g.closePath();
-      g.fillStyle = grad; g.shadowColor = "rgba(243,210,147,.9)"; g.shadowBlur = 9; g.fill();
-      g.shadowBlur = 0; g.strokeStyle = "rgba(122,39,33,.85)"; g.lineWidth = 0.6; g.lineJoin = "round"; g.stroke();
+      g.moveTo(13, 0); g.bezierCurveTo(13, -1.4, 10.5, -1.5, 9, -1.5); g.lineTo(2.5, -1.5); g.lineTo(-4.5, -11.5); g.lineTo(-7, -11.5); g.lineTo(-3.2, -1.5); g.lineTo(-9, -1.4); g.lineTo(-12, -5); g.lineTo(-13.6, -5); g.lineTo(-12.2, -0.9);
+      g.lineTo(-12.2, 0.9); g.lineTo(-13.6, 5); g.lineTo(-12, 5); g.lineTo(-9, 1.4); g.lineTo(-3.2, 1.5); g.lineTo(-7, 11.5); g.lineTo(-4.5, 11.5); g.lineTo(2.5, 1.5); g.lineTo(9, 1.5); g.bezierCurveTo(10.5, 1.5, 13, 1.4, 13, 0); g.closePath();
+      g.fillStyle = "#7A2721"; g.shadowColor = "rgba(255,226,160,.95)"; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0;
+      g.strokeStyle = "#F3D293"; g.lineWidth = 0.9; g.lineJoin = "round"; g.stroke();
     }
     function choose(en) {
       var c = originByEn(en); if (!c) return;
