@@ -1280,7 +1280,7 @@ html[lang="en"] .tier-head h3 { margin-top: 0; }
   </div>
 </div>
 
-<script>window.AVIERA_BUILD = "2026-11-28 11:05";</script>
+<script>window.AVIERA_BUILD = "2026-11-28 11:08";</script>
 <script>
 /* =========================================================
    AVIERA 台灣說明會 iPad 網頁 — 資料檔
@@ -3368,13 +3368,34 @@ window.AVIERA_EN = {
         if (a1[2] > 0) {
           var px0 = a1[0] + (a2[0] - a1[0]) * fr, py0 = a1[1] + (a2[1] - a1[1]) * fr, sc = 1.2 * (1 + 0.18 * Math.sin(Math.PI * f));
           ctx.save(); ctx.translate(px0, py0); ctx.rotate(Math.atan2(a2[1] - a1[1], a2[0] - a1[0])); ctx.scale(sc, sc);
-          ctx.fillStyle = "#FFEFCF"; ctx.shadowColor = "#F3D293"; ctx.shadowBlur = 10;
-          ctx.beginPath(); ctx.moveTo(11, 0); ctx.lineTo(-5, -2.5); ctx.lineTo(-8, -10); ctx.lineTo(-11, -10); ctx.lineTo(-9, -2.5); ctx.lineTo(-14, -2); ctx.lineTo(-16, -6); ctx.lineTo(-18, -6); ctx.lineTo(-16, 0); ctx.lineTo(-18, 6); ctx.lineTo(-16, 6); ctx.lineTo(-14, 2); ctx.lineTo(-9, 2.5); ctx.lineTo(-11, 10); ctx.lineTo(-8, 10); ctx.lineTo(-5, 2.5); ctx.closePath(); ctx.fill(); ctx.restore();
+          drawAirliner(ctx); ctx.restore();
         }
       }
       var qk = proj(kl), qo = proj(org), close = Math.hypot(qk[0] - qo[0], qk[1] - qo[1]) < 70;
       pin(qk, INTL() ? KUL.en : KUL.zh, true, now, false);
       pin(qo, INTL() ? cur[1] : cur[0], false, now, close);
+    }
+    // passenger airliner, top view, nose pointing to +x (about 34 units long)
+    function drawAirliner(g) {
+      g.scale(1.15, 1.15);
+      g.beginPath();
+      // wings (slightly swept)
+      g.moveTo(3, -2); g.lineTo(-3.5, -15); g.lineTo(-6.5, -15); g.lineTo(-4, -2);
+      g.moveTo(3, 2); g.lineTo(-3.5, 15); g.lineTo(-6.5, 15); g.lineTo(-4, 2);
+      // tailplane
+      g.moveTo(-12.5, -1.6); g.lineTo(-16, -6.5); g.lineTo(-17.8, -6.5); g.lineTo(-16, -1.4);
+      g.moveTo(-12.5, 1.6); g.lineTo(-16, 6.5); g.lineTo(-17.8, 6.5); g.lineTo(-16, 1.4);
+      g.closePath();
+      g.fillStyle = "#FFFFFF"; g.shadowColor = "rgba(243,210,147,.95)"; g.shadowBlur = 12; g.fill();
+      g.shadowBlur = 0; g.strokeStyle = "#7A2721"; g.lineWidth = 1; g.lineJoin = "round"; g.stroke();
+      // engines
+      [-7, 7].forEach(function (y) { g.beginPath(); g.ellipse(-0.5, y, 2.6, 1.3, 0, 0, 7); g.fillStyle = "#F3D293"; g.fill(); g.stroke(); });
+      // fuselage (drawn on top)
+      g.beginPath(); g.moveTo(17, 0); g.quadraticCurveTo(16, -2.4, 11, -2.4); g.lineTo(-13, -2.1); g.quadraticCurveTo(-17.5, -1.4, -18, 0); g.quadraticCurveTo(-17.5, 1.4, -13, 2.1); g.lineTo(11, 2.4); g.quadraticCurveTo(16, 2.4, 17, 0); g.closePath();
+      g.fillStyle = "#FFFFFF"; g.shadowColor = "rgba(243,210,147,.95)"; g.shadowBlur = 8; g.fill(); g.shadowBlur = 0; g.stroke();
+      // cockpit + tail fin hint
+      g.beginPath(); g.moveTo(14.2, -1); g.quadraticCurveTo(15.6, 0, 14.2, 1); g.strokeStyle = "#7A2721"; g.lineWidth = 0.9; g.stroke();
+      g.beginPath(); g.moveTo(-13.5, 0); g.lineTo(-17.2, 0); g.strokeStyle = "#C99A45"; g.lineWidth = 1.4; g.stroke();
     }
     function choose(en) {
       var c = originByEn(en); if (!c) return;
