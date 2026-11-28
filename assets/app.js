@@ -1433,8 +1433,8 @@
       ["親屬關係證明", "結婚證書、子女出生證明、監護權文件、身心障礙子女醫師證明、父母／岳父母相關證明等（依同行家屬而定），須經馬來西亞駐外館處或外交部認證，認證效期 6 個月"]
     ];
     var endorse = [
-      ["有條件批准信（Conditional Approval Letter）", "收到後 90 天內須完成背書"],
-      ["護照正本・馬來西亞數位入境卡（MDAC）", "背書當天須攜帶所有人護照正本"],
+      ["有條件批准信（Conditional Approval Letter）", "收到後 90 天內須完成貼簽"],
+      ["護照正本・馬來西亞數位入境卡（MDAC）", "貼簽當天須攜帶所有人護照正本"],
       ["醫療保險保單與收據", "未滿 60 歲者須提供；馬來西亞或海外（全球保障）保單皆可"],
       ["定存證明與銀行確認函", "代辦協助預約銀行開戶"],
       ["體檢表（MF II）", "於馬來西亞指定診所／醫院體檢"],
@@ -1452,7 +1452,7 @@
         '<div class="stat"><b>25</b><span>歲起可申請（特區 21 歲起）</span></div>' +
         '<div class="stat"><b>20</b><span>年・鉑金准證最長效期</span></div>' +
         '<div class="stat"><b>90</b><span>天・每年最低累計居住（50 歲以上豁免）</span></div>' +
-        '<div class="stat"><b>50%</b><span>定存本金背書後可提領，用於購屋、教育、醫療</span></div>' +
+        '<div class="stat"><b>50%</b><span>定存本金貼簽後可提領，用於購屋、教育、醫療</span></div>' +
       "</div></div>" +
     "</section>" +
     jumpBar() +
@@ -1514,7 +1514,7 @@
         '<div class="card viz"><div class="viz-fig ring-fig"><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="track" cx="60" cy="60" r="50"/><circle class="arc" cx="60" cy="60" r="50" transform="rotate(-90 60 60)"/></svg><div class="ring-num"><b>90</b><span>/ 365 天</span></div></div>' +
           '<h3>居住天數</h3><p>每年須在馬來西亞累計居住至少 90 天。主申請人 25–49 歲：可由本人或家屬滿足；50 歲以上：豁免。</p></div>' +
         '<div class="card viz"><div class="viz-fig fd-fig"><div class="fd-labels"><span><b>50%</b> 可提領</span><span>保留 50%</span></div><div class="fdbar"><i></i></div><div class="fd-uses"><span>購屋</span><span>教育</span><span>醫療</span><span>國內旅遊</span></div></div>' +
-          '<h3>定存提領</h3><p>完成背書後，憑收據或支出證明，最多可提領定存本金 50%，用於在馬來西亞購屋、教育、醫療及國內旅遊。</p></div>' +
+          '<h3>定存提領</h3><p>完成貼簽後，憑收據或支出證明，最多可提領定存本金 50%，用於在馬來西亞購屋、教育、醫療及國內旅遊。</p></div>' +
         '<div class="card viz"><div class="viz-fig yr-fig"><div class="years">' + [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (n) { return '<i style="--k:' + n + '"><em>' + n + "</em></i>"; }).join("") + '</div><div class="yr-cap"><span>10 年內不可出售</span><span class="up">可換購更高價值房產 ↗</span></div></div>' +
           '<h3>購屋規定</h3><p>所購房產 10 年內不可出售，但可換購價值更高的房產；可由主申請人與 MM2H 家屬共同持有。</p></div>' +
       "</div>" +
@@ -1523,14 +1523,14 @@
       '<ol class="steps mt">' +
         "<li><div><h3>準備文件・送件</h3><p>由 MM2H 代辦機構協助備齊文件，向 MM2H 一站式中心提出申請。</p></div></li>" +
         "<li><div><h3>審查</h3><p>所有申請皆經馬來西亞皇家警察安全審查。</p></div></li>" +
-        "<li><div><h3>有條件批准</h3><p>收到有條件批准信（Conditional Approval Letter）後，90 天內須完成背書。</p></div></li>" +
-        "<li><div><h3>來馬背書</h3><p>開立定存、購買醫療保險、指定醫院體檢、繳交保證金，攜護照正本辦理背書。</p></div></li>" +
+        "<li><div><h3>有條件批准</h3><p>收到有條件批准信（Conditional Approval Letter）後，90 天內須完成貼簽。</p></div></li>" +
+        "<li><div><h3>來馬貼簽</h3><p>開立定存、購買醫療保險、指定醫院體檢、繳交保證金，攜護照正本辦理貼簽。</p></div></li>" +
         "<li><div><h3>取得准證</h3><p>依類別取得 5–20 年准證，每 5 年續簽；符合條件後依規定購屋。</p></div></li>" +
       "</ol>" +
       '<h2 class="mt-l" id="mm-docs">所需文件</h2>' +
       '<div class="grid g2 docs mt">' +
         '<div class="card"><div class="eyebrow">Step 1</div><h3>申請送件</h3><ol class="doclist">' + apply.map(function (d) { return "<li><b>" + d[0] + "</b><span>" + d[1] + "</span></li>"; }).join("") + "</ol></div>" +
-        '<div class="card"><div class="eyebrow">Step 2</div><h3>背書階段（收到批准信後）</h3><ol class="doclist">' + endorse.map(function (d) { return "<li><b>" + d[0] + "</b><span>" + d[1] + "</span></li>"; }).join("") + "</ol></div>" +
+        '<div class="card"><div class="eyebrow">Step 2</div><h3>貼簽階段（收到批准信後）</h3><ol class="doclist">' + endorse.map(function (d) { return "<li><b>" + d[0] + "</b><span>" + d[1] + "</span></li>"; }).join("") + "</ol></div>" +
       "</div>" +
       '<ul class="note mt">' +
         "<li>所有文件須為英文；非英文文件須由合格翻譯人員翻譯。</li>" +
