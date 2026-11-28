@@ -636,5 +636,9 @@ window.AVIERA_EN = {
   "預估月租依銷售素材 D 戶型（{n} 坪）RM {n}–{n}。投報率＝年租金 ÷ 優惠後淨價（RM {n}）× {n}%。台幣以 RM {n} 元＝NT${n} 參考換算。預估值，不代表保證收益。": "Estimated rent from the sales materials for Type D ({n} ping): RM {n}–{n} a month. Yield = annual rent ÷ net price (RM {n}) × {n}%. NT$ at RM {n} = NT${n} for reference. Estimates only, not guaranteed returns.",
   "試算假設訂金已付、{n}% 折扣於簽約時全額抵扣。台幣按 RM {n} 元＝NT${n} 參考換算，實際以RM 計價及匯款時匯率為準。價格、折扣、付款安排及費用以開發商與律師最終確認為準。": "Assumes the booking fee is paid and the {n}% discount is applied in full at signing. NT$ at RM {n} = NT${n} for reference; prices are in RM and the actual rate applies at remittance. Prices, discount, payment schedule and costs are subject to final confirmation by the developer and lawyers.",
   "站": "stops",
-  "特區 Economic Zone": "Economic Zone"
+  "特區 Economic Zone": "Economic Zone",
+  "離線準備中…": "Preparing offline copy…",
+  "離線準備中 {n}/{n}": "Preparing offline copy {n}/{n}",
+  "✓ 已可離線使用": "✓ Ready to use offline",
+  "切換為中文": "切換為中文 / Switch to Chinese"
 };

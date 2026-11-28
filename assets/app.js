@@ -55,7 +55,7 @@
   var STATIC_ORIG = [];
   function trNode(root, remember) {
     if (LANG !== "en" || !root) return;
-    if (root.nodeType === 3) { var tv = trText(root.nodeValue); if (tv !== root.nodeValue) { if (remember) STATIC_ORIG.push([root, null, root.nodeValue]); root.nodeValue = tv; } return; }
+    if (root.nodeType === 3) { if (root.parentNode && /^(SCRIPT|STYLE)$/.test(root.parentNode.nodeName)) return; var tv = trText(root.nodeValue); if (tv !== root.nodeValue) { if (remember) STATIC_ORIG.push([root, null, root.nodeValue]); root.nodeValue = tv; } return; }
     if (root.nodeType !== 1 || root.nodeName === "SCRIPT" || root.nodeName === "STYLE") return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, list = [];
     while ((n = w.nextNode())) list.push(n);
