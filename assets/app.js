@@ -10,6 +10,79 @@
   /* ---------- storage (never required) ---------- */
   function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- language: Traditional Chinese (default) / English ----------
+     The views are written in Chinese. In English mode every rendered text segment is looked up in
+     window.AVIERA_EN (assets/i18n.js). Numbers are templated as {n} (or {0},{1}… to reorder), "馬幣" → "RM",
+     and "N 萬" → "N×10k" (k / M), so prices and counts stay live. Unknown segments are listed in window.__I18N_MISS. */
+  var EN = window.AVIERA_EN || {};
+  var LANG = load("aviera_lang", "zh") === "en" ? "en" : "zh";
+  var I18N_MISS = window.__I18N_MISS = {};
+  var CJK = /[　-〿㐀-鿿＀-￯・「」]/;
+  var PUNCT = { "（": " (", "）": ")", "，": ", ", "、": ", ", "：": ": ", "；": "; ", "。": ". ", "・": " · ", "「": "“", "」": "”", "『": "“", "』": "”", "～": "–", "！": "!", "？": "?", "＋": "+", "＝": " = ", "　": " " };
+  function wanUnits(s) {
+    return s.replace(/(\d[\d,]*(?:\.\d+)?)\s*萬/g, function (m, n) {
+      var v = parseFloat(n.replace(/,/g, "")) * 10000;
+      return v >= 1e6 ? +(v / 1e6).toFixed(2) + "M" : +(v / 1e3).toFixed(1) + "k";
+    });
+  }
+  function trText(s) {
+    if (LANG !== "en" || !s || !CJK.test(s)) return s;
+    var lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim(), nums = [];
+    var key = wanUnits(core).replace(/馬幣\s?/g, "RM ").replace(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g, function (m) { nums.push(m); return "{n}"; });
+    var out = EN[key];
+    if (out == null) {
+      var flat = key.replace(/[（），、：；。・「」『』～！？＋＝　]/g, function (c) { return PUNCT[c]; }).replace(/\s{2,}/g, " ").trim();
+      if (!CJK.test(flat)) out = flat;
+      else if (core.indexOf("・") > 0) {
+        var parts = core.split("・").map(function (p) { return trText(p); });
+        if (parts.every(function (p) { return !CJK.test(p); })) return lead + parts.join(" · ") + trail;
+        I18N_MISS[key] = core; return s;
+      } else { I18N_MISS[key] = core; return s; }
+    }
+    var i = 0;
+    out = out.replace(/\{n\}|\{(\d)\}/g, function (m, d) { return d != null ? (nums[+d] || "") : (nums[i++] || ""); });
+    return lead + out + trail;
+  }
+  function dec(s) { return s.replace(/&(amp|quot|#39|lt|gt|nbsp);/g, function (m, e) { return { amp: "&", quot: '"', "#39": "'", lt: "<", gt: ">", nbsp: " " }[e]; }); }
+  function encT(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function encA(s) { return encT(s).replace(/"/g, "&quot;"); }
+  function trHTML(h) {
+    if (LANG !== "en") return h;
+    return h.replace(/>([^<]+)</g, function (m, txt) { return CJK.test(txt) ? ">" + encT(trText(dec(txt))) + "<" : m; })
+      .replace(/\s(aria-label|title|alt|placeholder)="([^"]*)"/g, function (m, a, v) { return CJK.test(v) ? " " + a + '="' + encA(trText(dec(v))) + '"' : m; });
+  }
+  var STATIC_ORIG = [];
+  function trNode(root, remember) {
+    if (LANG !== "en" || !root) return;
+    if (root.nodeType === 3) { var tv = trText(root.nodeValue); if (tv !== root.nodeValue) { if (remember) STATIC_ORIG.push([root, null, root.nodeValue]); root.nodeValue = tv; } return; }
+    if (root.nodeType !== 1 || root.nodeName === "SCRIPT" || root.nodeName === "STYLE") return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (x) { if (x.parentNode && /^(SCRIPT|STYLE)$/.test(x.parentNode.nodeName)) return; trNode(x, remember); });
+    [root].concat($$("[aria-label],[title],[alt],[placeholder]", root)).forEach(function (el) {
+      ["aria-label", "title", "alt", "placeholder"].forEach(function (a) {
+        var v = el.getAttribute && el.getAttribute(a); if (!v || !CJK.test(v)) return;
+        var tv = trText(v); if (tv !== v) { if (remember) STATIC_ORIG.push([el, a, v]); el.setAttribute(a, tv); }
+      });
+    });
+  }
+  if ("MutationObserver" in window) {
+    new MutationObserver(function (muts) {
+      if (LANG !== "en") return;
+      muts.forEach(function (m) {
+        if (m.type === "characterData") trNode(m.target);
+        else Array.prototype.forEach.call(m.addedNodes, function (n) { trNode(n); });
+      });
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+  function applyStaticLang() {
+    document.documentElement.lang = LANG === "en" ? "en" : "zh-Hant-TW";
+    STATIC_ORIG.forEach(function (o) { if (o[1]) o[0].setAttribute(o[1], o[2]); else o[0].nodeValue = o[2]; });
+    STATIC_ORIG = [];
+    if (LANG === "en") { trNode($(".rail"), true); trNode($("#overlay"), true); trNode($("title"), true); }
+    var b = $("#langToggle"); if (b) { b.setAttribute("aria-pressed", LANG === "en" ? "true" : "false"); b.setAttribute("aria-label", LANG === "en" ? "切換為中文" : "Switch to English"); }
+  }
   var settings = load("aviera_settings", {});
   var fx = Number(settings.fx) > 0 ? Number(settings.fx) : CFG.fxRate;
   var statuses = load("aviera_status", {});
@@ -120,14 +193,14 @@
     var bv = $("#buildVer"); if (bv) bv.textContent = "版本 " + BUILD;
     var bl = $(".brand-logo"); if (bl && IMG["assets/logo/aviera-bangsar-south-cream.svg"]) bl.src = IMG["assets/logo/aviera-bangsar-south-cream.svg"];
     var n = 0;
-    $("#nav").innerHTML = ROUTES.map(function (r) {
+    $("#nav").innerHTML = trHTML(ROUTES.map(function (r) {
       if (r.sep) return '<li class="sep" aria-hidden="true"></li>';
       if (r.hidden && r.hidden()) return "";
       n++;
       return '<li><a href="#' + r.id + '"' + (r.id === active ? ' aria-current="page"' : "") + '>' +
         '<span class="num">' + (r.team ? "" : String(n).padStart(2, "0")) + "</span>" + r.label +
         (r.team ? '<span class="lock">' + (unlocked ? "業務" : "🔒") + "</span>" : "") + "</a></li>";
-    }).join("");
+    }).join(""));
   }
 
   function disclaimerHTML() {
@@ -480,9 +553,9 @@
       if (st.hub) { lx = st.x + 16; anc = "start"; }
       if (st.left) { lx = st.x - 14; anc = "end"; }
       if (st.home) { ly = st.y + 40; ey = 19; }
-      s += '<text class="nm" x="' + lx + '" y="' + ly + '" text-anchor="' + anc + '">' + st.zh + "</text>";
-      s += '<text class="en" x="' + lx + '" y="' + (ly + ey) + '" text-anchor="' + anc + '">' + st.en + "</text>";
-      if (st.home) s += '<text class="home-t" x="' + lx + '" y="' + (ly + 40) + '" text-anchor="middle">Aviera 就在站旁</text>';
+      s += '<text class="nm" x="' + lx + '" y="' + ly + '" text-anchor="' + anc + '">' + (LANG === "en" ? st.en : st.zh) + "</text>";
+      if (LANG !== "en") s += '<text class="en" x="' + lx + '" y="' + (ly + ey) + '" text-anchor="' + anc + '">' + st.en + "</text>";
+      if (st.home) s += '<text class="home-t" x="' + lx + '" y="' + (ly + (LANG === "en" ? 22 : 40)) + '" text-anchor="middle">Aviera 就在站旁</text>';
       if (st.tags) {
         st.tags.forEach(function (tg, k) {
           var w = tagW(tg), tx, ty;
@@ -499,7 +572,7 @@
     s += "</svg>";
     var list = '<ol class="lrt-v">' + LRT_ST.map(function (st, i) {
       var k = i - 2;
-      return '<li class="' + (st.home ? "home" : "") + '"><span class="nm">' + st.zh + "<small>" + st.en + (st.home ? "・Aviera 就在站旁" : "") + "</small></span>" +
+      return '<li class="' + (st.home ? "home" : "") + '"><span class="nm">' + (LANG === "en" ? st.en + (st.home ? "<small>Aviera 就在站旁</small>" : "") : st.zh + "<small>" + st.en + (st.home ? "・Aviera 就在站旁" : "") + "</small>") + "</span>" +
         '<b>' + (k === 0 ? "★" : Math.abs(k) + " 站") + "</b>" +
         (st.tags ? '<span class="tags">' + st.tags.map(function (tg) { return "<em>" + tg + "</em>"; }).join("") + "</span>" : "") + "</li>";
     }).join("") + "</ol>";
@@ -679,7 +752,7 @@
         var gc = PAL.cat ? PAL.cat[gi] : g[2];
         ctx.strokeStyle = gc; ctx.globalAlpha = (focus === "all" || +focus === gi ? 0.8 : 0.15) * intro; ctx.lineWidth = 3; ctx.stroke();
         var am = (a0 + a1) / 2, lq = proj(R * 1.16 * Math.cos(am), R * 1.16 * Math.sin(am), 0);
-        ctx.fillStyle = gc; ctx.font = "600 13px Outfit, 'PingFang TC', sans-serif"; ctx.textAlign = "center"; ctx.fillText(g[0], lq[0], lq[1]); ctx.textAlign = "start";
+        ctx.fillStyle = gc; ctx.font = "600 13px Outfit, 'PingFang TC', sans-serif"; ctx.textAlign = "center"; ctx.fillText(trText(g[0]), lq[0], lq[1]); ctx.textAlign = "start";
         ctx.globalAlpha = 1;
       });
       ctx.globalCompositeOperation = PAL.blend;
@@ -1039,7 +1112,7 @@
       { k: "silver", en: "Silver", zh: "白銀", age: "25 歲以上", fd: "USD 15 萬", prop: 600000, pass: "5 年", fee: "馬幣 1,000", agency: "馬幣 40,000", renew: "馬幣 1,500", helper: false, work: false },
       { k: "gold", en: "Gold", zh: "黃金", age: "25 歲以上", fd: "USD 50 萬", prop: 1000000, pass: "15 年", fee: "馬幣 3,000", agency: "馬幣 55,000", renew: "馬幣 3,000", helper: false, work: false },
       { k: "platinum", en: "Platinum", zh: "鉑金", age: "25 歲以上", fd: "USD 100 萬", prop: 2000000, pass: "20 年", fee: "馬幣 200,000", agency: "馬幣 70,000", renew: "馬幣 5,000", helper: true, work: true },
-      { k: "sez", en: "Special Zone", zh: "特區", age: "21 歲以上", fd: "USD 6.5 萬<small>21 歲以上</small>USD 3.2 萬<small>50 歲以上</small>", prop: 0, pass: "10 年", fee: "馬幣 1,000", agency: "馬幣 40,000", renew: "馬幣 300", helper: false, work: false }
+      { k: "sez", en: "Economic Zone", zh: "特區", age: "21 歲以上", fd: "USD 6.5 萬<small>21 歲以上</small>USD 3.2 萬<small>50 歲以上</small>", prop: 0, pass: "10 年", fee: "馬幣 1,000", agency: "馬幣 40,000", renew: "馬幣 300", helper: false, work: false }
     ]
   };
 
@@ -1163,7 +1236,7 @@
       '<div class="grid g4 tiers mt">' + T.map(function (x) {
         return '<div class="card tier tier-' + x.k + '"><div class="tier-head"><span class="eyebrow">' + x.en + "</span><h3>" + x.zh + "</h3></div>" +
           '<dl><dt>定存</dt><dd class="big">' + x.fd + "</dd>" +
-          "<dt>購屋門檻</dt><dd>" + propTxt(x) + '<small>' + (x.prop ? "並須符合州屬門檻，取較高者" : "依特區所在州屬規定") + "</small></dd>" +
+          "<dt>購屋門檻</dt><dd>" + propTxt(x) + (x.prop || LANG !== "en" ? '<small>' + (x.prop ? "並須符合州屬門檻，取較高者" : "依特區所在州屬規定") + "</small>" : "") + "</dd>" +
           "<dt>准證效期</dt><dd>" + x.pass + "</dd>" +
           "<dt>申請年齡</dt><dd>" + x.age + "</dd></dl></div>";
       }).join("") + "</div>" +
@@ -1691,7 +1764,7 @@
     renderNav(id);
     var main = $("#view");
     wipe(id, function () {
-      main.innerHTML = '<div class="view">' + V[id]() + "</div>";
+      main.innerHTML = '<div class="view">' + trHTML(V[id]()) + "</div>";
       window.scrollTo(0, 0);
       $$(".section > h1, .luxe h2, .radar-grid h2, .mm2h-hero h1", main).forEach(splitHeading);
       initMotion(main);
@@ -1760,6 +1833,14 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#overlay").hidden) closeSheet(); });
 
   if (settings.theme === "light" || settings.theme === "dark") document.documentElement.setAttribute("data-theme", settings.theme);
+  var langBtn = $("#langToggle");
+  if (langBtn) langBtn.addEventListener("click", function () {
+    LANG = LANG === "en" ? "zh" : "en"; save("aviera_lang", LANG);
+    var ov = $("#overlay"); if (ov && !ov.hidden && typeof closeSheet === "function") closeSheet();
+    applyStaticLang();
+    var keep = scrollY; firstRoute = true; route(); window.scrollTo(0, keep);
+  });
+  applyStaticLang();
   window.addEventListener("hashchange", route);
   route();
 })();

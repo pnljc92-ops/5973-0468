@@ -1088,3 +1088,14 @@ ul.note { padding-left: 1.2em; }
 .lrt-info.swap > *:nth-child(2) { animation-delay: .06s; }
 @keyframes infoSwap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lrt-aviera .wins rect, .lrt-plane path, .lrt-st.xfer .dot, .lrt-info.swap > * { animation: none !important; } .lrt-aviera .wins rect { opacity: .35; } .lrt-amb { display: none; } }
+
+/* ---------- language toggle ---------- */
+.lang-toggle { display: inline-flex; align-self: flex-start; margin: 8px 28px 2px; padding: 3px; border-radius: 99px; border: 1px solid rgba(255,239,207,.35); background: rgba(0,0,0,.12); cursor: pointer; color: var(--aura-ink); font: 500 12.5px var(--sans); letter-spacing: .06em; }
+.lang-toggle span { padding: 5px 11px; border-radius: 99px; opacity: .65; transition: background .2s, color .2s, opacity .2s; }
+.lang-toggle[aria-pressed="false"] .zh, .lang-toggle[aria-pressed="true"] .en { background: var(--aura-ink); color: #5A1A15; opacity: 1; }
+@media (max-width: 900px) { .lang-toggle { margin: 0 10px 0 4px; align-self: center; flex: none; } }
+html[lang="en"] .mm2h-hero h1 { max-width: 11em; }
+.mm2h-table td small { display: block; color: var(--muted); font-size: 12px; margin: 1px 0 6px; }
+html[lang="en"] .mm2h-table th[scope=row] { white-space: normal; width: 32%; min-width: 200px; }
+html[lang="en"] .tier-head .eyebrow { display: none; }
+html[lang="en"] .tier-head h3 { margin-top: 0; }

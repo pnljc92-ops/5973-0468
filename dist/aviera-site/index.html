@@ -1220,6 +1220,17 @@ ul.note { padding-left: 1.2em; }
 @keyframes infoSwap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) { .lrt-aviera .wins rect, .lrt-plane path, .lrt-st.xfer .dot, .lrt-info.swap > * { animation: none !important; } .lrt-aviera .wins rect { opacity: .35; } .lrt-amb { display: none; } }
 
+/* ---------- language toggle ---------- */
+.lang-toggle { display: inline-flex; align-self: flex-start; margin: 8px 28px 2px; padding: 3px; border-radius: 99px; border: 1px solid rgba(255,239,207,.35); background: rgba(0,0,0,.12); cursor: pointer; color: var(--aura-ink); font: 500 12.5px var(--sans); letter-spacing: .06em; }
+.lang-toggle span { padding: 5px 11px; border-radius: 99px; opacity: .65; transition: background .2s, color .2s, opacity .2s; }
+.lang-toggle[aria-pressed="false"] .zh, .lang-toggle[aria-pressed="true"] .en { background: var(--aura-ink); color: #5A1A15; opacity: 1; }
+@media (max-width: 900px) { .lang-toggle { margin: 0 10px 0 4px; align-self: center; flex: none; } }
+html[lang="en"] .mm2h-hero h1 { max-width: 11em; }
+.mm2h-table td small { display: block; color: var(--muted); font-size: 12px; margin: 1px 0 6px; }
+html[lang="en"] .mm2h-table th[scope=row] { white-space: normal; width: 32%; min-width: 200px; }
+html[lang="en"] .tier-head .eyebrow { display: none; }
+html[lang="en"] .tier-head h3 { margin-top: 0; }
+
 </style>
 </head>
 <body>
@@ -1229,6 +1240,7 @@ ul.note { padding-left: 1.2em; }
       <img class="brand-logo" src="assets/logo/aviera-bangsar-south-cream.svg" alt="AVIERA Bangsar South" width="436" height="139">
     </a>
     <ul class="nav" id="nav"></ul>
+    <button class="lang-toggle" id="langToggle" type="button" aria-pressed="false" aria-label="Switch to English"><span class="zh">中</span><span class="en">EN</span></button>
     <button class="rail-foot" id="openDisclaimer" type="button">免責聲明</button>
     <div class="build-ver" id="buildVer"></div>
     <div class="offline-state" id="offlineState"></div>
@@ -1253,7 +1265,7 @@ ul.note { padding-left: 1.2em; }
   </div>
 </div>
 
-<script>window.AVIERA_BUILD = "2026-11-27 19:43";</script>
+<script>window.AVIERA_BUILD = "2026-11-28 08:49";</script>
 <script>
 /* =========================================================
    AVIERA 台灣說明會 iPad 網頁 — 資料檔
@@ -1411,6 +1423,649 @@ window.AVIERA_SCHEDULE = [
 
 </script>
 <script>
+/* English copy for the language toggle (generated from scratch files; edit here directly).
+   Keys = Chinese text with numbers replaced by {n} ({0},{1}… to reorder); "馬幣" is already turned into "RM". */
+window.AVIERA_EN = {
+  "中": "中",
+  "免責聲明": "Disclaimer",
+  "章節": "Chapters",
+  "AVIERA 首頁": "AVIERA home",
+  "關閉": "Close",
+  "AVIERA 台灣說明會": "AVIERA Taiwan Presentation",
+  "首頁": "Home",
+  "開發商": "Developer",
+  "地段生活圈": "Location",
+  "樓中樓戶型": "Duplex Layouts",
+  "{n}° VR 看房": "{n}° VR Tour",
+  "影片導覽": "Video",
+  "公設": "Facilities",
+  "租賃市場": "Rental Market",
+  "購屋流程": "Buying Process",
+  "第二家園 MM{n}H": "MM{n}H",
+  "常見問題": "FAQ",
+  "台灣首發說明會・{n}/{n}/{n} 台中・{n}/{n}/{n} 台北": "Taiwan launch · {n}/{n}/{n} Taichung · {n}/{n}/{n} Taipei",
+  "吉隆坡・孟沙南區": "Kuala Lumpur · Bangsar South",
+  "永久地契三房樓中樓": "Freehold 3-bedroom duplexes",
+  "把兩層透天的生活格局搬上高空。上層靜、下層動，{n} 米挑高客廳迎進整片天光。": "The layout of a two-storey house, lifted into the sky. Quiet upstairs, lively downstairs, and a {n} m double-height living room filled with daylight.",
+  "看戶型": "Layouts",
+  "看地段": "Location",
+  "坪・{n}–{n} 平方呎": "ping · {n}–{n} sq ft",
+  "層・Aviera Skye": "storeys · Aviera Skye",
+  "年・預計交屋": "expected handover",
+  "小時・與台灣時差": "hours time difference from Taiwan",
+  "FREEHOLD・永久地契": "FREEHOLD",
+  "Aviera Bangsar South 外觀・效果圖": "Aviera Bangsar South · artist’s impression",
+  "一個社區，兩種生活": "One community, two ways to live",
+  "英畝基地": "acre site",
+  "戶・兩棟合計": "units across two towers",
+  "項裙樓公設": "podium facilities",
+  "公尺泳池": "m swimming pool",
+  "個月瑕疵保固": "months defect liability",
+  "{n} 層・{n} 戶・{n}–{n} 平方呎雙層樓中樓，D、E 系列 {n} 房，最多 {n} 個車位。": "{n} storeys · {n} units · {n}–{n} sq ft duplexes. D and E series, {n} bedrooms, up to {n} car parks.",
+  "本次台灣推出": "Launching in Taiwan",
+  "{n} 層・{n} 戶・{n}–{n} 平方呎精巧單位，搭配共享辦公空間，鎖定都市專業族群。": "{n} storeys · {n} units · compact {n}–{n} sq ft units with co-working space, for urban professionals.",
+  "Tan & Tan Developments Berhad・IGB 集團旗下・{n} 年成立": "Tan & Tan Developments Berhad · part of IGB Group · founded {n}",
+  "名稱由來": "The name",
+  "Aviera 一字同時有「空氣、氛圍」與「勇敢、無畏」的意涵——象徵開闊與自由，也代表選擇大膽生活的人那份從容自信。": "Aviera evokes both “air and atmosphere” and “bravery and boldness” — openness and freedom, and the quiet confidence of people who choose to live boldly.",
+  "本頁所有圖片、效果圖與示意圖均為藝術家構想，僅供參考。開發商保留依主管機關核准修改、調整本案任何部分之權利；所有資訊、規格、格局與公設以最終核准為準，不構成任何陳述或契約義務。實際規格以買賣合約（SPA）為準。台幣金額以 RM {n} 元＝NT${n} 參考換算，實際以RM 計價及匯款時匯率為準。": "All images, renderings and illustrations on this page are artist’s impressions for reference only. The Developer reserves the right to amend any part of the development as approved by the authorities; all information, specifications, layouts and facilities are subject to final approval and do not constitute any representation or contractual obligation. Actual specifications follow the Sale and Purchase Agreement (SPA). NT$ amounts are converted at RM {n} = NT${n} for reference only; prices are in RM and the actual rate applies at remittance.",
+  "網頁版本：{n}-{n}-{n} {n}:{n}": "Page version: {n}-{n}-{n} {n}:{n}",
+  "Aviera Bangsar South 雙塔外觀效果圖": "Aviera Bangsar South twin towers, artist’s impression",
+  "版本 {n}-{n}-{n} {n}:{n}": "Version {n}-{n}-{n} {n}:{n}",
+  "{n} 年成立，是 IGB Berhad 集團旗下的房地產開發公司。IGB 集團的業務涵蓋商用不動產投資與管理、REIT 管理，並持有及營運 Mid Valley Megamall、The Gardens Mall 等商場與飯店——就在 Aviera 一站之遙。": "Founded in {n}, Tan & Tan is the property development arm of IGB Berhad. IGB’s businesses span commercial property investment and management and REIT management, and it owns and operates malls and hotels including Mid Valley Megamall and The Gardens Mall — one station from Aviera.",
+  "背後是 IGB 集團": "Backed by IGB Group",
+  "Tan & Tan 隸屬馬來西亞上市公司 IGB Berhad。IGB 從開發商起家，轉型為「持有並營運收租資產」的集團，打造出吉隆坡地標 Mid Valley City——Aviera 就在一站之遙。": "Tan & Tan belongs to IGB Berhad, a Malaysian listed company. IGB began as a developer and grew into a group that owns and operates income-producing assets, creating the Kuala Lumpur landmark Mid Valley City — one station from Aviera.",
+  "集團創立": "Group founded",
+  "億RM ・三大商場估值": "RM bn · value of three malls",
+  "棟商辦大樓・全數綠建築": "office towers · all green-certified",
+  "間酒店（馬來西亞・澳洲）": "hotels (Malaysia · Australia)",
+  "檔上市 REIT": "listed REITs",
+  "八大業務板塊": "Eight business segments",
+  "拖曳轉動，點選板塊看詳細介紹": "Drag to rotate; tap a segment for details",
+  "購物商場": "Retail",
+  "商業辦公": "Commercial",
+  "酒店": "Hospitality",
+  "房地產開發": "Property development",
+  "國際教育": "International education",
+  "共居住宅": "Co-living",
+  "樂齡照護": "Assisted living",
+  "水務處理": "Water treatment",
+  "國際版圖": "International footprint",
+  "吉隆坡": "Kuala Lumpur",
+  "檳城": "Penang",
+  "新山": "Johor Bahru",
+  "亞庇": "Kota Kinabalu",
+  "馬尼拉": "Manila",
+  "雪梨": "Sydney",
+  "上海": "Shanghai",
+  "連雲港": "Lianyungang",
+  "煙台": "Yantai",
+  "馬來西亞": "Malaysia",
+  "吉隆坡 Mid Valley City・新山 Southkey 商場與辦公；吉隆坡、檳城、怡保、新山、亞庇酒店": "Malls and offices at Mid Valley City (Kuala Lumpur) and Southkey (Johor Bahru); hotels in Kuala Lumpur, Penang, Ipoh, Johor Bahru and Kota Kinabalu",
+  "澳洲・雪梨": "Australia · Sydney",
+  "Rydges Australia Square（雪梨中央商業區）": "Rydges Australia Square (Sydney CBD)",
+  "菲律賓・馬尼拉": "Philippines · Manila",
+  "St Giles Makati（聯營酒店）": "St Giles Makati (joint-venture hotel)",
+  "中國": "China",
+  "水務與污水處理（上海、江蘇連雲港、山東煙台）": "Water and wastewater treatment (Shanghai; Lianyungang, Jiangsu; Yantai, Shandong)",
+  "資料來源：IGB Berhad 官方網站 igbbhd.com（商場估值截至 {n} 年 {n} 月 {n} 日）、The Edge Malaysia {n} 年 {n} 月 {n} 日；中國水務據集團簡介。圖片來源：igbbhd.com。": "Sources: IGB Berhad website igbbhd.com (mall valuations as at {n}-{n}-{n}); The Edge Malaysia, {n}-{n}-{n}; China water business from the group profile. Images: igbbhd.com.",
+  "馬來西亞第一": "Malaysia’s firsts",
+  "馬來西亞第一個公寓（Condominium）建案，開啟國內高樓住宅時代。": "Malaysia’s first condominium, which opened the era of high-rise living in the country.",
+  "國內第一個結合服務式公寓與飯店設施的開發案。": "The country’s first development combining serviced apartments with hotel facilities.",
+  "國內第一個封閉式門禁社區，安全、私密的居住環境。": "The country’s first gated and guarded community, offering a safe and private setting.",
+  "五十年代表作": "Fifty years of landmarks",
+  "項目照片來源：Tan & Tan 官方網站（tantan.com）。": "Project photos: Tan & Tan website (tantan.com).",
+  "獲獎紀錄": "Awards",
+  "{n}（第 {n} 度獲獎）": "{n} (awarded {n} times)",
+  "專業團隊": "Project team",
+  "建築設計": "Architect",
+  "吉隆坡、墨爾本、金邊三地工作室": "Studios in Kuala Lumpur, Melbourne and Phnom Penh",
+  "景觀設計": "Landscape",
+  "{n} 年成立的吉隆坡景觀事務所": "Kuala Lumpur landscape practice founded in {n}",
+  "公共區域室內設計": "Common-area interior design",
+  "土木結構": "Civil & structural",
+  "機電": "Mechanical & electrical",
+  "綠建築顧問": "Green building consultant",
+  "買賣合約簽約主體": "Contracting party for the SPA",
+  "Level {n}, The Gardens South Tower, Mid Valley City, Kuala Lumpur・開發商執照 {n}/{n}-{n}/{n}(N)・廣告及銷售許可 {n}-{n}/{n}-{n}/{n}(A)-(S)": "Level {n}, The Gardens South Tower, Mid Valley City, Kuala Lumpur · Developer licence {n}/{n}-{n}/{n}(N) · Advertising & sales permit {n}-{n}/{n}-{n}/{n}(A)-(S)",
+  "圖片為示意圖，資訊以開發商最終核准及買賣合約為準。": "Images are for illustration only. Information is subject to the developer’s final approval and the SPA.",
+  "上一個板塊": "Previous segment",
+  "下一個板塊": "Next segment",
+  "IGB 集團國際版圖：馬來西亞、澳洲、菲律賓、中國": "IGB Group international footprint: Malaysia, Australia, the Philippines, China",
+  "Desa Kudalari・{n} 外觀": "Desa Kudalari · {n} exterior",
+  "MiCasa All Suite Hotel・{n} 外觀": "MiCasa All Suite Hotel · {n} exterior",
+  "Sierramas Resort Homes・{n} 外觀": "Sierramas Resort Homes · {n} exterior",
+  "Desa Kudalari 外觀": "Desa Kudalari exterior",
+  "MiCasa All Suite Hotel 外觀": "MiCasa All Suite Hotel exterior",
+  "Desa Angkasa 外觀": "Desa Angkasa exterior",
+  "Sri Murni 外觀": "Sri Murni exterior",
+  "Sierramas Resort Homes 外觀": "Sierramas Resort Homes exterior",
+  "Hampshire Park 外觀": "Hampshire Park exterior",
+  "Sri Bukit Persekutuan 外觀": "Sri Bukit Persekutuan exterior",
+  "U-Thant Residence 外觀": "U-Thant Residence exterior",
+  "Hampshire Place 外觀": "Hampshire Place exterior",
+  "Seri Ampang Hilir 外觀": "Seri Ampang Hilir exterior",
+  "Three{n} Tun Razak 外觀": "Three{n} Tun Razak exterior",
+  "Stonor {n} 外觀": "Stonor {n} exterior",
+  "RM {n} 億": "RM {n} bn",
+  "三大商場估值合計": "combined value of three malls",
+  "由 IGB REIT（{n} 年上市）持有三座地標商場：Mid Valley Megamall（{n} 年開幕，淨出租面積 {n}M平方呎、逾 {n} 家商戶，估值 RM {n} 億）、The Gardens Mall（{n} 年，Hermès、Louis Vuitton、Cartier 等精品與 Isetan，估值 RM {n} 億），以及新山 The Mall, Mid Valley Southkey（{n} 年，約 {n}M平方呎，估值 RM {n} 億）。": "IGB REIT (listed {n}) owns three landmark malls: Mid Valley Megamall (opened {n}, {n}M sq ft net lettable area, over {n} tenants, valued at RM {n} bn), The Gardens Mall ({n}; Hermès, Louis Vuitton, Cartier and Isetan; valued at RM {n} bn), and The Mall, Mid Valley Southkey in Johor Bahru ({n}; about {n}M sq ft; valued at RM {n} bn).",
+  "孟沙南區 Bangsar South": "Bangsar South",
+  "吉隆坡西南的辦公＋住宅混合區，屬 MSC 多媒體超級走廊，聚集跨國企業區域總部、金融科技與共享服務中心。Menara TM、UOA Corporate Tower、The Vertical、KL Eco City 等辦公大樓都在步行或短程車距內，三座生活商場走路就到。": "A mixed office and residential district in south-west Kuala Lumpur, within the MSC Malaysia corridor, home to regional headquarters of multinationals, fintech firms and shared-service centres. Menara TM, UOA Corporate Tower, The Vertical and KL Eco City are a short walk or drive away, and three lifestyle malls are within walking distance.",
+  "緊鄰": "Next to",
+  "Kerinchi LRT 站連接天橋就在基地旁": "the Kerinchi LRT link bridge, right beside the site",
+  "{n}–{n} 分": "{n}–{n} min",
+  "車程到 Mid Valley": "drive to Mid Valley",
+  "約 {n} 分": "about {n} min",
+  "車程到 KL Sentral": "drive to KL Sentral",
+  "車程到 KLCC": "drive to KLCC",
+  "交通": "Getting around",
+  "LRT Kelana Jaya 線（Kerinchi 站、Universiti 站約 {n} 公尺）、鄰近 Abdullah Hukum 站可轉乘 KTM 與 LRT；開車走 Federal Highway 進出市中心與巴生谷。": "LRT Kelana Jaya Line (Kerinchi station; Universiti station about {n} m). Nearby Abdullah Hukum station connects to KTM and LRT. By car, the Federal Highway links to the city centre and the Klang Valley.",
+  "說明：Aviera 與 Kerinchi 站之間沒有直接連通通道，LRT 連接天橋位於基地旁。車程為一般時段參考，尖峰時段 Federal Highway 較壅塞。": "Note: there is no direct covered link between Aviera and Kerinchi station; the LRT link bridge is beside the site. Drive times are typical off-peak times; the Federal Highway is busier at peak hours.",
+  "捷運站就在旁邊": "The LRT station is right next door",
+  "Aviera 位於捷運格拉那再也線（Kelana Jaya Line）格林芝站（Kerinchi）旁，不用轉車就能直達吉隆坡中央車站與雙子塔。": "Aviera sits beside Kerinchi station on the LRT Kelana Jaya Line, with direct trains to KL Sentral and the Petronas Twin Towers — no changes needed.",
+  "吉隆坡中央車站": "KL Sentral",
+  "{n} 站": "{n} stops",
+  "雙子塔 KLCC": "KLCC Twin Towers",
+  "中央藝術坊": "Pasar Seni",
+  "吉隆坡國際機場": "KLIA Airport",
+  "吉隆坡國際機場 KLIA": "Kuala Lumpur International Airport (KLIA)",
+  "機場快線 KLIA Ekspres 直達・約 {n} 分鐘": "KLIA Ekspres non-stop · about {n} min",
+  "再也花園": "Taman Jaya",
+  "馬來亞大學": "Universiti",
+  "格林芝": "Kerinchi",
+  "Aviera 就在站旁": "Aviera is right beside the station",
+  "阿都拉胡昆": "Abdullah Hukum",
+  "KTM 通勤火車": "KTM Komuter",
+  "孟沙": "Bangsar",
+  "單軌列車": "Monorail",
+  "MRT 捷運": "MRT",
+  "機場快線": "KLIA Ekspres",
+  "MRT 加影線": "MRT Kajang Line",
+  "占美清真寺": "Masjid Jamek",
+  "LRT 安邦・大城堡線": "LRT Ampang & Sri Petaling Lines",
+  "當旺宜": "Dang Wangi",
+  "甘榜巴魯": "Kampung Baru",
+  "吉隆坡城中城": "KLCC",
+  "雙子塔": "Twin Towers",
+  "Kerinchi・Aviera 就在站旁": "Aviera is right beside the station",
+  "站數依 Rapid KL 格拉那再也線路線圖，自格林芝站起算；中文站名為通用譯名，現場請以英文站名為準。機場快線時間依官方標示，實際以營運公告為準。": "Stop counts follow the Rapid KL Kelana Jaya Line map, counted from Kerinchi. KLIA Ekspres journey time is as published by the operator; check service notices for actual times.",
+  "{n} 公里生活圈": "Everything within {n} km",
+  "以 Aviera 為中心的 {n} 處生活設施。拖曳可旋轉，點光柱看名稱與距離。": "{n} amenities around Aviera. Drag to rotate; tap a beam to see its name and distance.",
+  "全部": "All",
+  "購物・生活": "Shopping & lifestyle",
+  "醫療": "Medical",
+  "教育": "Education",
+  "處・{n} 公里內": "places within {n} km",
+  "距離依 Sales Kit 所列直線距離；方位依類別分區示意，非實際地理方向。": "Straight-line distances from the sales kit. Directions are grouped by category for illustration and are not actual compass bearings.",
+  "Universiti Malaya 馬來亞大學": "Universiti Malaya",
+  "距離為 Sales Kit 所列直線距離，僅供參考。": "Straight-line distances from the sales kit, for reference only.",
+  "選擇目的地": "Choose a destination",
+  "捷運格拉那再也線路線圖：Aviera 位於格林芝站旁，{n} 站到吉隆坡中央車站，{n} 站到雙子塔": "LRT Kelana Jaya Line map: Aviera is beside Kerinchi station, {n} stops to KL Sentral and {n} stops to KLCC",
+  "Aviera {n} 公里生活圈立體雷達：{n} 處購物、醫療與教育設施": "3D radar of amenities within {n} km of Aviera: {n} shopping, medical and education places",
+  "篩選類別": "Filter by category",
+  "分": "min",
+  "約": "about",
+  "不用轉車": "No change",
+  "{n} 站直達吉隆坡中央車站（KL Sentral），全吉隆坡最大的交通樞紐，可轉乘機場快線、MRT 捷運、KTM 通勤火車與單軌列車。": "{n} stops direct to KL Sentral, Kuala Lumpur’s largest transport hub, with connections to the KLIA Ekspres, MRT, KTM Komuter and Monorail.",
+  "一路坐到底，不用轉車，{n} 站直達吉隆坡城中城（KLCC）的雙子塔與 Suria KLCC 購物中心。": "Stay on to the end of the ride — {n} stops with no change to KLCC, the Petronas Twin Towers and Suria KLCC.",
+  "轉乘 MRT": "Change to MRT",
+  "{n} 站到中央藝術坊（Pasar Seni）轉乘 MRT 加影線，可前往敦拉薩國際貿易中心（TRX）與武吉免登（Bukit Bintang）。": "{n} stops to Pasar Seni, then the MRT Kajang Line to Tun Razak Exchange (TRX) and Bukit Bintang.",
+  "轉乘機場快線": "Change to KLIA Ekspres",
+  "{n} 站到吉隆坡中央車站，轉乘機場快線（KLIA Ekspres）直達吉隆坡國際機場，官方標示約 {n} 分鐘。": "{n} stops to KL Sentral, then the KLIA Ekspres non-stop to Kuala Lumpur International Airport — about {n} minutes as published by the operator.",
+  "天空中的透天厝": "A house in the sky",
+  "Aviera Skye 把雙層透天的格局帶進高樓：下層是客餐廳與廚房，上層是臥室與家庭空間；挑高客廳讓採光與空間感加倍，一家人有共處的地方，也各自有安靜的角落。": "Aviera Skye brings a two-storey house layout into a high-rise: living, dining and kitchen downstairs, bedrooms and family space upstairs. The double-height living room doubles the light and sense of space — room to be together, and quiet corners of your own.",
+  "一道樓梯，連起一家人的日常": "One staircase that connects the family’s day",
+  "情境示意": "Mood image",
+  "客廳雙層挑高・其餘空間樓板到樓板約 {n} m": "double-height living room · other rooms about {n} m floor to floor",
+  "D・E 系列": "D · E series",
+  "{n} – {n} 平方呎，共 {n} 種戶型": "{n} – {n} sq ft, {n} layouts",
+  "最多 {n} 車位": "Up to {n} car parks",
+  "E 系列 {n}–{n} 個獨立車位": "E series: {n}–{n} independent car parks",
+  "每平方呎每月管理費（含維修基金）": "per sq ft per month, service charge incl. sinking fund",
+  "戶型圖": "Floor plans",
+  "標準戶・雙層樓中樓": "Standard unit · duplex",
+  "建築面積": "Built-up area",
+  "{n} 平方呎（約 {n} 坪）": "{n} sq ft (about {n} ping)",
+  "格局": "Layout",
+  "{n} 房（含書房）・{n} 衛": "{n} bedrooms (incl. study) · {n} bathrooms",
+  "上下層面積": "Floor areas",
+  "下層約 {n} ㎡・上層約 {n} ㎡": "lower floor about {n} m² · upper floor about {n} m²",
+  "陽台／露台": "Balcony / terrace",
+  "陽台深約 {n} m": "balcony about {n} m deep",
+  "車位": "Car parks",
+  "{n} 個縱列車位 或 {n}–{n} 個獨立車位": "{n} tandem bays or {n}–{n} independent bays",
+  "管理費（估）": "Service charge (est.)",
+  "約 RM {n} / 月": "about RM {n} / month",
+  "點圖可放大。坪數以 {n} 坪 ≈ {n} 平方呎換算；合約面積以平方公尺為準。": "Tap a plan to enlarge. Ping converted at {n} ping ≈ {n} sq ft; contract areas are in square metres.",
+  "E 戶型・挑高客餐廳（效果圖）": "Type E · double-height living & dining (artist’s impression)",
+  "E 戶型・主臥（效果圖）": "Type E · master bedroom (artist’s impression)",
+  "交屋配備": "Handover specifications",
+  "冷氣": "Air-conditioning",
+  "D：下層客餐廳 {n}HP ×{n}、三間房各 {n}HP": "D: living & dining {n}HP ×{n}; {n}HP in each of three bedrooms",
+  "E：下層客餐廳 {n}HP ×{n}、三間房各 {n}HP": "E: living & dining {n}HP ×{n}; {n}HP in each of three bedrooms",
+  "廚房": "Kitchen",
+  "上下櫥櫃、檯面防濺板、抽油煙機與爐具、水槽、預留冰箱位，廚房龍頭附熱水。": "Upper and lower cabinets, backsplash, cooker hood and hob, sink, fridge space, and hot water at the kitchen tap.",
+  "衛浴": "Bathrooms",
+  "每間浴室附儲熱式熱水器、淋浴拉門、面盆檯；主浴附雨淋花灑。預留免治沖洗水源。": "Storage water heater, shower screen and vanity in every bathroom; rain shower in the master bath. Water point for a bidet seat.",
+  "地坪": "Flooring",
+  "客餐廳、廚房 {n}×{n} 拋光石英磚；臥室石英磚或工程木地板；樓梯為工程木。": "Living, dining and kitchen: {n}×{n} polished porcelain tiles; bedrooms: porcelain tiles or engineered timber; stairs: engineered timber.",
+  "陽台": "Balcony",
+  "D、E 系列陽台附水龍頭及插座；D{n}–D{n}、E{n}–E{n} 為私人露台。": "D and E balconies have a tap and power point; D{n}–D{n} and E{n}–E{n} have private terraces.",
+  "安全與智慧": "Security & smart features",
+  "三重保全、公共區域 CCTV、室內自動灑水、光纖插座、門鈴。可養寵物（依住戶規約）。": "Three-tier security, CCTV in common areas, indoor sprinklers, fibre outlet and doorbell. Pets allowed (per house rules).",
+  "品牌、型號與規格尚未最終確定，以開發商最終規格表為準。": "Brands, models and specifications are not final; the developer’s final specification list applies.",
+  "D{n} 戶型平面圖": "Type D{n} floor plan",
+  "E 戶型客餐廳效果圖": "Type E living & dining, artist’s impression",
+  "E 戶型主臥效果圖": "Type E master bedroom, artist’s impression",
+  "最多": "Up to",
+  "邊間・雙層樓中樓": "Corner unit · duplex",
+  "私人露台・雙層樓中樓": "Private terrace · duplex",
+  "私人露台深約 {n}–{n} m": "private terrace about {n}–{n} m deep",
+  "依車位配置表": "per car park allocation",
+  "E{n} 戶型平面圖": "Type E{n} floor plan",
+  "{n} 房・{n} 衛＋工作間": "{n} bedrooms · {n} bathrooms + utility room",
+  "{n}–{n} 個獨立車位": "{n}–{n} independent car parks",
+  "用手指拖曳就能 {n}° 環顧，雙指縮放看細節；人在台灣，也能先走一趟吉隆坡的家。": "Drag with one finger to look around {n}°, pinch to zoom in — walk through your Kuala Lumpur home before you fly.",
+  "Aviera {n}° VR 導覽": "Aviera {n}° VR tour",
+  "VR 導覽・點擊後以新頁面開啟（需網路）": "VR tour · opens in a new page (internet needed)",
+  "點影片即可全螢幕播放；播放中可用畫面下方的控制列暫停或拖曳進度。": "Tap the video to play full screen; use the controls at the bottom to pause or scrub.",
+  "Aviera 影片導覽": "Aviera video tour",
+  "YouTube・需網路": "YouTube · internet needed",
+  "{n} 項裙樓公設＋空中花園": "{n} podium facilities + sky garden",
+  "{n} 樓裙樓整層規劃六大主題公設；Aviera Skye 頂樓 {n}A 樓另有空中花園：社區農園、空中草坪、露營區與空中 BBQ 休憩區。": "The entire level {n} podium is planned around six themes. Aviera Skye also has a sky garden on level {n}A: community farm, sky lawn, camping area and sky BBQ lounge.",
+  "下樓就是健身房、瑜珈室與 {n} 公尺泳池": "Gym, yoga room and a {n} m pool, just downstairs",
+  "{n} 公尺泳池（{n} 樓裙樓）": "{n} m pool (level {n} podium)",
+  "{n}A 樓空中花園・夜景": "Level {n}A sky garden · night view",
+  "健身房（{n} 樓）": "Gym (level {n})",
+  "瑜珈室（{n} 樓）": "Yoga room (level {n})",
+  "Aviera Skye 大廳": "Aviera Skye lobby",
+  "Aviera Flex 大廳": "Aviera Flex lobby",
+  "共享辦公室（{n} 樓）": "Co-working space (level {n})",
+  "遊戲室（{n}A 樓）": "Games room (level {n}A)",
+  "兒童遊戲場・攀岩牆": "Playground · climbing wall",
+  "社區交誼": "Social",
+  "社區餐廳、社區廚房、多功能廳（約 {n} 呎，可設 {n} 座匹克球場或 {n} 桌圓桌）、BBQ 區、戶外露台、涼亭、戶外休憩區、中庭平台、訪客大廳": "Community dining, community kitchen, multipurpose hall (about {n} sq ft; fits {n} pickleball courts or {n} round tables), BBQ area, outdoor terrace, pavilion, outdoor lounge, courtyard deck, visitor lobby",
+  "工作空間": "Work",
+  "共享辦公室、自由座位區、咖啡吧、會議室、Podcast 錄音室": "Co-working space, hot desks, coffee bar, meeting room, podcast studio",
+  "運動": "Fitness",
+  "健身房（約 {n} 呎）、瑜珈室、慢跑步道": "Gym (about {n} sq ft), yoga room, jogging track",
+  "水岸休閒": "Pool",
+  "{n} 公尺長泳池、按摩池、池畔小屋、躺椅休憩區": "{n} m lap pool, jacuzzi, pool cabanas, sun loungers",
+  "親子": "Family",
+  "兒童戲水池、兒童遊戲場、小小探險家花園、攀岩牆": "Kids’ wading pool, playground, little explorers’ garden, climbing wall",
+  "綠意": "Green",
+  "都市農園、靜心花園": "Urban farm, meditation garden",
+  "{n}A 樓・空中花園": "Level {n}A · sky garden",
+  "社區農園、空中草坪、露營區、空中 BBQ 休憩區。": "Community farm, sky lawn, camping area and sky BBQ lounge.",
+  "{n}A 樓・遊戲室": "Level {n}A · games room",
+  "約 {n} 平方呎，桌球、撞球、棋藝桌與遊戲機。": "About {n} sq ft with table tennis, pool table, board games and arcade games.",
+  "{n} 公尺泳池（{n} 樓裙樓） 效果圖": "{n} m pool (level {n} podium), artist’s impression",
+  "{n}A 樓空中花園・夜景 效果圖": "Level {n}A sky garden at night, artist’s impression",
+  "健身房（{n} 樓） 效果圖": "Gym (level {n}), artist’s impression",
+  "瑜珈室（{n} 樓） 效果圖": "Yoga room (level {n}), artist’s impression",
+  "Aviera Skye 大廳 效果圖": "Aviera Skye lobby, artist’s impression",
+  "Aviera Flex 大廳 效果圖": "Aviera Flex lobby, artist’s impression",
+  "共享辦公室（{n} 樓） 效果圖": "Co-working space (level {n}), artist’s impression",
+  "遊戲室（{n}A 樓） 效果圖": "Games room (level {n}A), artist’s impression",
+  "兒童遊戲場・攀岩牆 效果圖": "Playground and climbing wall, artist’s impression",
+  "企業租客撐起的租賃需求": "Rental demand driven by corporate tenants",
+  "孟沙南區的租屋需求主要來自區內的就業人口：跨國企業區域總部、金融科技、共享服務中心與醫療相關產業。這類租客多為外派人員與專業人士，租期普遍 {n}–{n} 年。": "Rental demand in Bangsar South comes mainly from people who work in the area: regional headquarters of multinationals, fintech, shared-service centres and healthcare. Most tenants are expatriates and professionals on {n}–{n} year leases.",
+  "Aviera Skye 樓中樓租金預估": "Aviera Skye duplex rent estimates",
+  "D 戶型・{n} 坪": "Type D · {n} ping",
+  "預估月租": "Est. monthly rent",
+  "約 NT$ {n}–{n} / 月・年租金約 NT$ {n}–{n}": "about NT$ {n}–{n} / month · about NT$ {n}–{n} a year",
+  "預估年毛租金投報率": "est. gross rental yield",
+  "E 戶型・{n} 坪": "Type E · {n} ping",
+  "投報率＝預估年租金（出租 {n} 個月）÷ 優惠後淨價 × {n}%；淨價以 Star Buy 標準戶（D {n} 平方呎、E {n} 平方呎）售價扣除 {n}% 折扣計算。台幣以 RM {n} 元＝NT${n} 參考換算。個別單位試算請見業務專區。": "Yield = estimated annual rent ({n} months let) ÷ net price after discount × {n}%. Net price uses Star Buy standard units (D {n} sq ft, E {n} sq ft) less the {n}% discount. NT$ at RM {n} = NT${n} for reference. See the sales area for individual units.",
+  "周邊全配家具租金參考": "Nearby fully furnished rents",
+  "社區": "Development",
+  "面積": "Size",
+  "月租（RM ）": "Rent (RM / month)",
+  "約合新台幣": "approx. NT$",
+  "資料性質": "Source type",
+  "{n} 坪": "{n} ping",
+  "刊登開價": "Listed asking rent",
+  "企業租賃成交報導": "Reported corporate lease",
+  "資料來源：引用 iProperty {n} 年 {n}–{n} 月刊登資料、EdgeProp {n} 年 {n} 月企業租賃報導。依原研究整理，非即時行情。預估租金與投報率僅供參考，不代表保證收益。": "Sources: iProperty listings, {n} (months {n}–{n}); EdgeProp corporate lease report, {n}-{n}. Compiled from the original research, not live market data. Estimated rents and yields are for reference only and are not guaranteed returns.",
+  "主力租客": "Main tenants",
+  "企業外派家庭偏好 {n}–{n} 房、全裝修、設施完善的物件，且續租意願高。": "Expatriate families prefer {n}–{n} bedroom, fully fitted homes with good facilities, and tend to renew.",
+  "適合的持有方式": "Best suited to",
+  "以長期持有、穩定收租為主的配置型資產，而非短期轉手。": "Long-term holding for steady rental income, not short-term flipping.",
+  "需要知道的風險": "Risks to know",
+  "Federal Highway 尖峰壅塞；區域租金漲幅有限；租客集中於企業與專業人士，受景氣與企業進駐影響。": "Federal Highway congestion at peak hours; limited rental growth in the area; tenants concentrated in corporates and professionals, so demand depends on the economy and on companies moving in.",
+  "本頁為市場資訊整理，不構成投資建議，亦不保證任何租金收益、投資報酬或資本增值。": "This page summarises market information. It is not investment advice and does not guarantee any rental income, return or capital appreciation.",
+  "可": "Yes",
+  "台灣買家購屋流程": "How to buy from Taiwan",
+  "外國人可在吉隆坡購買本案。買賣合約可透過電子簽約遠端完成，不必專程飛到馬來西亞簽約。": "Foreigners can buy at Aviera. The Sale and Purchase Agreement can be signed electronically and remotely — no need to fly to Malaysia to sign.",
+  "選房・下訂": "Choose a unit · book",
+  "選定單位後支付訂金 RM {n}，並提供護照等購屋人資料。訂金退款依訂購文件所列條件辦理。": "Pay a booking fee of RM {n} and provide your passport and buyer details. Refunds follow the terms in the booking documents.",
+  "簽署買賣合約（SPA）": "Sign the SPA",
+  "透過 iDsaya 電子簽約平台遠端簽署，請先以訂購時登記的 Email 註冊 iDsaya，並記住 {n} 位數 PIN。簽約時支付合約價 {n}%（扣除訂金與折扣）。": "Sign remotely on the iDsaya e-signing platform: register on iDsaya with the email used at booking and remember your {n}-digit PIN. Pay {n}% of the contract price at signing (less booking fee and discount).",
+  "外國人購屋核准": "Foreign purchase approval",
+  "由律師代為向主管機關申請外國人購屋核准。吉隆坡外國人購屋門檻為合約價 RM {n}M以上（以最新法規及律師確認為準）。": "Your lawyer applies to the authorities for foreign purchase consent. The foreign buyer threshold in Kuala Lumpur is a contract price of RM {n}M or more (subject to current rules and your lawyer’s confirmation).",
+  "工程期分期付款": "Progress payments",
+  "其餘 {n}% 依工程進度分期支付；也可洽配合銀行申請貸款，外國買家貸款成數依銀行審核。": "The remaining {n}% is paid in stages as construction progresses. You may also apply for a loan with a panel bank; loan margins for foreign buyers depend on the bank’s assessment.",
+  "交屋（VP）": "Vacant possession (VP)",
+  "預計 {n} 年 {n} 月交屋，交屋後享 {n} 個月瑕疵保固（DLP）。": "Expected handover {n}-{n}, followed by a {n}-month defect liability period (DLP).",
+  "產權轉讓（MOT）": "Memorandum of transfer (MOT)",
+  "交屋後辦理產權轉讓並繳納印花稅，取得永久地契分層地契。": "After handover, the title is transferred and stamp duty paid; you receive a freehold strata title.",
+  "工程進度付款表（預估）": "Progress payment schedule (estimate)",
+  "簽約 {n}%": "Signing {n}%",
+  "工程期 {n}%": "Construction {n}%",
+  "交屋 {n}%": "Handover {n}%",
+  "交屋後 {n}%": "After handover {n}%",
+  "階段": "Stage",
+  "項目": "Item",
+  "比例": "Share",
+  "累計": "Cumulative",
+  "預估時間": "Est. timing",
+  "簽約時": "On signing",
+  "建築地基": "Foundation",
+  "{n} 年 {n} 月": "{1}/{0}",
+  "結構體 — 裙樓": "Structure — podium",
+  "結構體 — 塔樓": "Structure — tower",
+  "牆面、門窗": "Walls, doors and windows",
+  "屋頂、配線、水管": "Roof, wiring and plumbing",
+  "室內粉刷": "Internal plastering",
+  "外牆粉刷": "External plastering",
+  "污水工程": "Sewerage works",
+  "排水工程": "Drainage works",
+  "道路工程": "Road works",
+  "交屋後 {n} 個月": "{n} months after handover",
+  "保留款釋放": "Release of retention sum",
+  "時程僅供參考，實際依工程進度而定。": "Timing is indicative; actual dates depend on construction progress.",
+  "購屋相關費用（現金購屋，估算）": "Purchase costs (cash purchase, estimate)",
+  "買賣合約代墊費用": "SPA disbursements",
+  "外國買家購屋核准相關費用": "Foreign purchase consent fees",
+  "約 RM {n}": "about RM {n}",
+  "產權轉讓印花稅（外國買家）": "Stamp duty on transfer (foreign buyers)",
+  "約合約價 {n}%": "about {n}% of contract price",
+  "管理費＋維修基金": "Service charge + sinking fund",
+  "RM {n} / 平方呎 / 月": "RM {n} / sq ft / month",
+  "費用以開發商與律師最終確認為準；貸款購屋另有貸款相關費用。": "Fees are subject to final confirmation by the developer and lawyers; loan purchases incur additional loan-related costs.",
+  "第二家園（MM{n}H）申請條件": "MM{n}H requirements",
+  "四種類別的定存、購屋門檻、居住天數與所需文件，一頁看完。": "Fixed deposits, property thresholds, stay requirements and documents for all four tiers on one page.",
+  "付款比例：簽約 {n}%，工程期 {n}%，交屋 {n}%，交屋後 {n}%": "Payment split: signing {n}%, construction {n}%, handover {n}%, after handover {n}%",
+  "在馬來西亞，擁有第二個家": "A second home in Malaysia",
+  "第二家園（MM{n}H）是馬來西亞政府為外國人提供的長期居留計畫。依定存金額分為四種類別，取得准證後可攜家人長住，並每 {n} 年續簽。": "Malaysia My Second Home (MM{n}H) is the Malaysian government’s long-stay programme for foreigners. There are four tiers based on the fixed deposit; pass holders can live in Malaysia with their family and renew every {n} years.",
+  "種類別：白銀、黃金、鉑金、特區": "categories: Silver, Gold, Platinum, Economic Zone",
+  "歲起可申請（特區 {n} 歲起）": "years old & above to apply (Economic Zone: {n} & above)",
+  "年・鉑金准證最長效期": "years · longest pass (Platinum)",
+  "天・每年最低累計居住（{n} 歲以上豁免）": "days · minimum stay each year (exempt from age {n})",
+  "定存本金背書後可提領，用於購屋、教育、醫療": "of the fixed deposit principal can be withdrawn after endorsement for residential purchase, education and medical needs",
+  "為什麼選馬來西亞": "Why Malaysia",
+  "零時差・航程": "Time zone & flight",
+  "四種類別": "Four categories",
+  "購屋門檻": "Property Value Threshold",
+  "家屬・福利・規定": "Family · benefits · rules",
+  "申請流程": "Application",
+  "所需文件": "Documents",
+  "為什麼選擇馬來西亞": "Why choose Malaysia",
+  "小時時差": "hours time difference",
+  "零時差": "Same time zone",
+  "與台灣同屬 UTC+{n}，聯絡家人、遠端工作、處理台灣事務都不必換算時間。": "Like Taiwan, Malaysia is on UTC+{n} — no time conversion when calling family, working remotely or handling things back home.",
+  "小時航程": "hour flight",
+  "直飛就到": "Direct flights",
+  "台北直飛吉隆坡約 {n} 小時，往返台灣方便。": "Taipei to Kuala Lumpur is about {n} hours non-stop, so trips home are easy.",
+  "種常用語言": "common languages",
+  "華語通行": "Mandarin widely spoken",
+  "馬來語、英語、華語、粵語皆通行，華人社群完整，生活溝通無障礙。": "Malay, English, Mandarin and Cantonese are all widely used, and there is a large Chinese community, so daily life is easy.",
+  "四季如夏": "Summer all year",
+  "全年溫暖，沒有冬天；吉隆坡位於颱風帶之外。": "Warm all year with no winter; Kuala Lumpur lies outside the typhoon belt.",
+  "子女就學": "Schooling",
+  "英式、美式、IB 等國際學校選擇多；MM{n}H 子女可在馬就學至大專。": "Plenty of British, American and IB international schools; MM{n}H children can study in Malaysia up to tertiary level.",
+  "醫療旅遊": "Medical tourism",
+  "醫療完善": "Quality healthcare",
+  "私立醫院體系完善，是亞洲熱門的醫療旅遊目的地；MM{n}H 持證者可在馬長期就醫。": "A well-developed private hospital system and a popular medical-tourism destination in Asia; MM{n}H holders may receive long-term treatment in Malaysia.",
+  "海外收入免稅": "Tax-free offshore income",
+  "稅務友善": "Tax friendly",
+  "MM{n}H 持證者的海外收入，以及匯入馬來西亞的資金（如定存）享免稅。": "MM{n}H holders’ offshore income and funds remitted to Malaysia (such as fixed deposits) are tax-exempt.",
+  "永久地契": "Freehold",
+  "安心置產": "Secure ownership",
+  "外國人可購買永久地契房產；Aviera 即為永久地契，可長期持有、傳承下一代。": "Foreigners can buy freehold property. Aviera is freehold — yours to hold and pass on to the next generation.",
+  "航程依航空公司與航班而定；氣候、語言、教育與醫療資訊為一般性介紹，僅供參考。": "Flight times vary by airline and flight. Climate, language, education and healthcare information is general and for reference only.",
+  "零時差，飛 {n} 小時就到家": "Same time zone, home in a {n}-hour flight",
+  "台北": "Taipei",
+  "小時時差・同屬 UTC+{n}": "hours time difference · both UTC+{n}",
+  "小時・台北直飛約略航程": "hours · approx. non-stop flight from Taipei",
+  "公里・桃園—吉隆坡大圓距離": "km · great-circle distance Taoyuan–Kuala Lumpur",
+  "白銀": "Silver",
+  "定存": "Fixed Deposit Placement",
+  "並須符合州屬門檻，取較高者": "and the state threshold, whichever is higher",
+  "准證效期": "MM2H Pass Validity",
+  "{n} 年": "{n} years",
+  "申請年齡": "Principal’s age",
+  "{n} 歲以上": "{n} years old & above",
+  "黃金": "Gold",
+  "鉑金": "Platinum",
+  "特區": "Economic Zone",
+  "依州政府規定": "Subject to State Authority",
+  "依特區所在州屬規定": "Set by the state where the zone is located",
+  "條件比較": "Eligibility requirements and categories",
+  "白銀 Silver": "Silver",
+  "黃金 Gold": "Gold",
+  "鉑金 Platinum": "Platinum",
+  "特區 Special Zone": "Economic Zone",
+  "主申請人年齡": "Principal’s Age Requirement",
+  "定存（美元或等值RM ）": "Fixed Deposit Placement (USD or MYR equivalent)",
+  "購屋門檻（類別）": "Property Value Threshold",
+  "吉隆坡實際門檻": "Effective threshold in Kuala Lumpur",
+  "{n} 年（每 {n} 年續簽）": "{0} years",
+  "參與費（主申請人一次性）": "Participation Fee (one-off fee for principal, no fee required for dependents)",
+  "代辦服務費": "Agency Service Fee",
+  "續簽費（含家屬）": "Renewal Fee (include principal & dependents)",
+  "聘請外籍幫傭": "Foreign Helper",
+  "不可": "No",
+  "在馬經商／投資／工作": "Do business / invest and work in Malaysia",
+  "受撫養家屬不需另付參與費。": "No participation fee is required for dependents.",
+  "購屋門檻：類別與州屬，取較高者": "Property threshold: tier or state, whichever is higher",
+  "以 MM{n}H 身分購屋，除了類別門檻，也必須符合房產所在州屬的外國人購屋門檻，以兩者中": "When buying under MM{n}H, the property must meet both the tier threshold and the foreign buyer threshold of the state where it is located — ",
+  "較高者": "whichever is higher",
+  "為準。例如持白銀准證在吉隆坡購屋，門檻是 RM {n}M，不是 RM {n}k。": " applies. For example, a Silver holder buying in Kuala Lumpur needs RM {n}M, not RM {n}k.",
+  "例：白銀 × 吉隆坡": "Example: Silver × Kuala Lumpur",
+  "白銀類別門檻": "Silver tier threshold",
+  "吉隆坡外國人門檻": "Kuala Lumpur foreign buyer threshold",
+  "RM {n}M ✓ 適用": "RM {n}M ✓ applies",
+  "州屬": "State",
+  "州屬門檻": "State threshold",
+  "類別門檻 RM {n}": "Tier threshold RM {n}",
+  "Kuala Lumpur・Aviera 所在地": "Aviera’s location",
+  "州屬門檻較高": "State threshold applies",
+  "約 NT$ {n}": "about NT$ {n}",
+  "兩者相同": "Same for both",
+  "類別門檻較高": "Tier threshold applies",
+  "雪蘭莪": "Selangor",
+  "檳城島": "Penang Island",
+  "Penang Island・高樓（分層）": "High-rise (strata)",
+  "Penang Island・有地住宅": "Landed",
+  "柔佛": "Johor",
+  "表中為各州外國人購屋門檻與 MM{n}H 類別門檻取較高者後的實際門檻。特區類別依特區所在州屬規定。檳城、柔佛數字整理自公開資料；柔佛部分地區（如依斯干達特區）另有規定，其他州屬（如馬六甲）請洽業務。各州門檻可能調整，購買前請以律師及州政府最新規定為準。": "The table shows the effective threshold: the higher of the state’s foreign buyer threshold and the MM{n}H tier threshold. The Special Zone tier follows the rules of the state concerned. Penang and Johor figures are compiled from public sources; some areas of Johor (such as Iskandar) have their own rules, and for other states (such as Melaka) please ask our team. State thresholds may change — confirm with your lawyer and the latest state rules before buying.",
+  "可同行的家屬": "Dependents",
+  "配偶": "Spouse (husband/wife)",
+  "未滿 {n} 歲的子女（親生、繼子女、養子女）": "Biological child / stepchild / adopted child (below {n} years old)",
+  "{n}–{n} 歲、在馬期間未婚且未就業的子女": "Biological child / stepchild / adopted child who is unemployed and single while in Malaysia ({n}–{n} years old)",
+  "經專科醫師證明的身心障礙子女（不限年齡）": "Disabled child certified by a medical specialist (no age limit)",
+  "父母及岳父母／公婆": "Parents and/or parents-in-law",
+  "持證福利": "Benefits",
+  "海外收入與匯入馬來西亞的資金（如定存）免稅": "Tax exemption on offshore income and funds remitted to Malaysia (e.g. fixed deposits)",
+  "可在馬來西亞長期就醫": "Long-term medical treatment is permitted in Malaysia",
+  "子女可在馬來西亞就學至大專（須為政府認可院校），可使用 MM{n}H 准證或自動取得學生簽證": "Dependents (children) can study in Malaysia up to higher education level (at an institution recognised by the Malaysian government), using the obtained MM{n}H pass or an automatically obtained student visa",
+  "主申請人身故，准證可轉給登記在案的家屬（須於 {n} 個月內通報）": "If the principal passes away, the MM2H pass is transferable to the next-of-kin among the registered dependents, who must inform the OSC MM2H within {n} months",
+  "/ {n} 天": "/ {n} days",
+  "居住天數": "Minimum Stay",
+  "每年須在馬來西亞累計居住至少 {n} 天。主申請人 {n}–{n} 歲：可由本人或家屬滿足；{n} 歲以上：豁免。": "A cumulative stay of at least {n} days in Malaysia is required each year. For participants aged {n}–{n}, the stay can be fulfilled by the principal or dependents; aged {n} and above: exempt.",
+  "可提領": "withdrawable",
+  "保留 {n}%": "{n}% retained",
+  "購屋": "Residential purchase",
+  "國內旅遊": "Tourism",
+  "定存提領": "Withdrawal of Fixed Deposit",
+  "完成背書後，憑收據或支出證明，最多可提領定存本金 {n}%，用於在馬來西亞購屋、教育、醫療及國內旅遊。": "Upon endorsement, a maximum of {n}% of the fixed deposit principal may be withdrawn for residential purchase, education, medical and tourism activity in Malaysia, against receipts or proof of spending.",
+  "{n} 年內不可出售": "No sale within {n} years",
+  "可換購更高價值房產 ↗": "Upgrade to a higher-value home ↗",
+  "購屋規定": "Property Purchase",
+  "所購房產 {n} 年內不可出售，但可換購價值更高的房產；可由主申請人與 MM{n}H 家屬共同持有。": "The property cannot be sold for {n} years; however, it can be upgraded to a property of higher value than the current one. It can be owned jointly by the principal and an MM{n}H dependent.",
+  "Aviera 位於吉隆坡。以 MM{n}H 身分購買 Aviera，白銀與黃金須合約價 RM {n}M以上、鉑金須 RM {n}M以上（取類別門檻與吉隆坡外國人門檻之較高者）。單位合約價是否達標，請與業務確認。": "Aviera is in Kuala Lumpur. To buy at Aviera under MM{n}H, Silver and Gold holders need a contract price of RM {n}M or more and Platinum holders RM {n}M or more (the higher of the tier threshold and the Kuala Lumpur foreign buyer threshold). Please check with our team whether a unit’s contract price qualifies.",
+  "準備文件・送件": "Prepare documents · submit",
+  "由 MM{n}H 代辦機構協助備齊文件，向 MM{n}H 一站式中心提出申請。": "A licensed MM{n}H agent helps prepare the documents and submits the application to the MM{n}H One Stop Centre.",
+  "審查": "Review",
+  "所有申請皆經馬來西亞皇家警察安全審查。": "All applications go through security screening by the Royal Malaysia Police.",
+  "有條件批准": "Conditional approval",
+  "收到有條件批准信（Conditional Approval Letter）後，{n} 天內須完成背書。": "The MM2H pass must be endorsed within {n} days from the date of the Conditional Approval Letter.",
+  "來馬背書": "Endorsement in Malaysia",
+  "開立定存、購買醫療保險、指定醫院體檢、繳交保證金，攜護照正本辦理背書。": "Open the fixed deposit, buy medical insurance, take the medical check-up at a panel clinic, pay the security bond, and bring original passports for endorsement.",
+  "取得准證": "Pass issued",
+  "依類別取得 {n}–{n} 年准證，每 {n} 年續簽；符合條件後依規定購屋。": "Receive a {n}–{n} year pass depending on the tier, renewable every {n} years; buy property as required by the rules.",
+  "申請送件": "For submission",
+  "主申請人與受撫養人護照": "Passports of principal and dependants",
+  "護照資料頁彩色掃描，效期至少 {n} 個月；換發未滿一年者需附舊護照": "Colour scan of the bio-data page, valid for at least {n} months; include the old passport if renewed less than a year ago",
+  "護照規格照片": "Passport photos",
+  "電子檔，白色或藍色背景": "Digital, white or blue background",
+  "主申請人與配偶履歷": "Résumés of principal and spouse",
+  "代辦機構提供範本": "Template provided by the agent",
+  "在職證明／退休自述書": "Employment letter / retirement declaration",
+  "在職證明需公司抬頭、英文姓名、護照號碼、到職年份、職稱、月薪與年薪，並由授權人簽名蓋章；退休者說明退休年份、財務狀況與生活費來源": "Employment letter on company letterhead with English name, passport number, start year, position, monthly and annual salary, signed and stamped by an authorised person; retirees state their retirement year, financial position and source of living expenses",
+  "MM{n}H 申請信": "MM{n}H application letter",
+  "授權代辦、申請原因、財務與收入來源說明（由代辦依資料撰寫）": "Authorises the agent and explains the reasons for applying, finances and income sources (drafted by the agent)",
+  "IMM.{n} 表格": "Form IMM.{n}",
+  "主申請人與每位受撫養人各一份（代辦填寫）": "One for the principal and each dependant (completed by the agent)",
+  "良民證（警察刑事紀錄證明）": "Police clearance certificate",
+  "{n} 歲以上申請人皆需提供；非英文須翻譯並公證": "Required for every applicant aged {n} and above; non-English documents must be translated and notarised",
+  "親屬關係證明": "Proof of relationship",
+  "結婚證書、子女出生證明、監護權文件、身心障礙子女醫師證明、父母／岳父母相關證明等（依同行家屬而定），須經馬來西亞駐外館處或外交部認證，認證效期 {n} 個月": "Marriage certificate, children’s birth certificates, custody documents, medical certification for children with disabilities, documents for parents or parents-in-law (depending on dependants). Must be certified by a Malaysian mission or the Ministry of Foreign Affairs; certification is valid for {n} months",
+  "背書階段（收到批准信後）": "For endorsement (after approval letter)",
+  "有條件批准信（Conditional Approval Letter）": "Conditional Approval Letter",
+  "收到後 {n} 天內須完成背書": "The pass must be endorsed within {n} days from the date of the letter",
+  "護照正本・馬來西亞數位入境卡（MDAC）": "Original passports · Malaysia Digital Arrival Card (MDAC)",
+  "背書當天須攜帶所有人護照正本": "Bring everyone’s original passport on endorsement day",
+  "醫療保險保單與收據": "Medical insurance policy and receipt",
+  "未滿 {n} 歲者須提供；馬來西亞或海外（全球保障）保單皆可": "Required for those under {n}; Malaysian or overseas (worldwide cover) policies accepted",
+  "定存證明與銀行確認函": "Fixed deposit certificate and bank confirmation letter",
+  "代辦協助預約銀行開戶": "The agent helps arrange the bank account opening",
+  "體檢表（MF II）": "Medical report (MF II)",
+  "於馬來西亞指定診所／醫院體檢": "Medical check-up at a panel clinic or hospital in Malaysia",
+  "單身與未就業法定聲明": "Statutory declaration of single and unemployed status",
+  "{n}–{n} 歲同行子女需簽署": "Required for accompanying children aged {n}–{n}",
+  "保證金（Security Bond）": "Security bond",
+  "須經馬來西亞內陸稅收局蓋印（代辦服務費已含）": "Stamped by the Inland Revenue Board of Malaysia (included in the agency fee)",
+  "所有文件須為英文；非英文文件須由合格翻譯人員翻譯。": "All documents must be in English; non-English documents must be translated by a qualified translator.",
+  "僅受理文件齊全的申請；送件文件不予退還。": "Only complete applications are accepted; submitted documents are not returned.",
+  "提供不實資料屬違反馬來西亞移民法之罪行，可處最高 RM {n} 罰款或 {n} 年以下徒刑，或兩者併罰。": "Giving false information is an offence under Malaysian immigration law, punishable by a fine of up to RM {n}, imprisonment of up to {n} years, or both.",
+  "資料來源：Starlight MM{n}H〈MM{n}H Summary〉{n}/{n}/{n}、〈MM{n}H Document Checklist〉{n}/{n}/{n}。MM{n}H 條件由馬來西亞觀光、藝術及文化部（MOTAC）不定期調整，實際申請條件、費用與文件以官方最新公告為準。本頁不構成移民或法律意見。": "Sources: Starlight MM{n}H “MM{n}H Summary” {n}/{n}/{n} and “MM{n}H Document Checklist” {n}/{n}/{n}. MM{n}H requirements are revised from time to time by the Ministry of Tourism, Arts and Culture (MOTAC); the latest official announcements apply to requirements, fees and documents. This page is not immigration or legal advice.",
+  "吉隆坡天際線：吉隆坡塔、雙子星塔、默迪卡 {n}": "Kuala Lumpur skyline: KL Tower, Petronas Twin Towers, Merdeka {n}",
+  "本頁快速跳轉": "Jump to section",
+  "回到本頁頂端": "Back to top",
+  "台北直飛吉隆坡航線圖，約 {n} 公里": "Taipei to Kuala Lumpur flight route, about {n} km",
+  "產權是永久的嗎？": "Is the title freehold?",
+  "是。Aviera 為永久地契（Freehold），以分層地契（Strata Title）登記。": "Yes. Aviera is freehold and registered under strata title.",
+  "什麼時候完工交屋？": "When is completion?",
+  "自買賣合約簽署日起 {n} 個月，預計 {n} 年 {n} 月交屋。": "{n} months from the SPA date; handover is expected in {n}-{n}.",
+  "交屋後有保固嗎？": "Is there a warranty after handover?",
+  "有 {n} 個月瑕疵保固期（Defect Liability Period）。": "Yes, a {n}-month defect liability period.",
+  "管理費多少？": "How much is the service charge?",
+  "預估每平方呎每月 RM {n}，已含維修基金。以 {n} 平方呎的 D 戶型為例，約 RM {n} / 月。": "An estimated RM {n} per sq ft per month, including the sinking fund. For a {n} sq ft Type D unit, about RM {n} a month.",
+  "可以養寵物嗎？": "Are pets allowed?",
+  "可以，依住戶規約及相關限制。": "Yes, subject to the house rules and related restrictions.",
+  "跟 Kerinchi 捷運站有直接連通嗎？": "Is there a direct link to Kerinchi LRT station?",
+  "沒有直接連通通道。Kerinchi 站的連接天橋就在基地旁，Universiti 站約 {n} 公尺。": "There is no direct covered link. The Kerinchi station link bridge is right beside the site, and Universiti station is about {n} m away.",
+  "樓中樓可以自己加樓板嗎？": "Can I add a floor slab inside the duplex?",
+  "不行。加設樓板會偏離核准的建築圖。": "No. Adding a slab would deviate from the approved building plans.",
+  "可以改格局嗎？": "Can I change the layout?",
+  "D、E 系列的非結構牆可在管理處核准後調整；任何單位都不得拆改戶與戶之間的分戶牆。": "Non-structural walls in D and E units may be altered with management approval; party walls between units may not be altered in any unit.",
+  "室內高度多少？": "What are the ceiling heights?",
+  "客廳為雙層挑高，約 {n} 公尺；其餘空間樓板到樓板約 {n} 公尺；無包樑處約 {n} 公尺，包樑處約 {n} 公尺；D 系列浴室約 {n} 公尺。": "The living room is double height, about {n} m. Other spaces are about {n} m floor to floor; about {n} m where there are no beams and {n} m under beams; D-series bathrooms about {n} m.",
+  "有幾個車位？可以加買嗎？": "How many car parks? Can I buy more?",
+  "D 系列為 {n} 個縱列車位或 {n}–{n} 個獨立車位，E 系列 {n}–{n} 個獨立車位，依單位配置。不開放加購車位。": "D series: {n} tandem bays or {n}–{n} independent bays; E series: {n}–{n} independent bays, depending on the unit. Additional bays are not sold.",
+  "有電動車充電嗎？": "Is there EV charging?",
+  "地面層 Tower B 大廳前設有 {n} 個 AC 充電車位；個人車位無法安裝充電樁。": "There are {n} AC charging bays at ground level in front of the Tower B lobby; chargers cannot be installed at individual bays.",
+  "電費是商用還是住宅費率？": "Is electricity billed at commercial or residential rates?",
+  "B、C、D、E 戶型在交屋後可申請轉為住宅電費（與商用費率約差 {n}–{n}%）。E 系列為三相電。": "Types B, C, D and E can apply to switch to residential tariffs after handover (about {n}–{n}% different from commercial rates). E series units have three-phase power.",
+  "有防震設計嗎？": "Is the building designed for earthquakes?",
+  "結構依馬來西亞建築法規與核准的工程標準設計，並非專門的防震設計。": "The structure is designed to Malaysian building regulations and approved engineering standards; it is not a specific seismic design.",
+  "衛浴與熱水器是什麼品牌？": "What brands are the sanitary ware and water heaters?",
+  "尚未最終確定，預計為 TOTO、Hansgrohe 或同等級品牌，以最終規格表為準。": "Not yet final — expected to be TOTO, Hansgrohe or equivalent, per the final specification list.",
+  "水電怎麼繳？": "How are utilities billed?",
+  "自來水由 Air Selangor 供應，D、E 系列各戶直接計費；污水由 IWK 管理。": "Water is supplied by Air Selangor and billed directly to each D and E unit; sewerage is managed by IWK.",
+  "有綠建築認證嗎？": "Is it green-certified?",
+  "Aviera Skye 目標 GreenRE 金級（Aviera Flex 為銀級），並設有雨水回收系統用於景觀澆灌。": "Aviera Skye targets GreenRE Gold (Aviera Flex targets Silver), with rainwater harvesting for landscape irrigation.",
+  "停車場高度多少？": "What is the car park headroom?",
+  "車道淨高至少 {n} 公尺，車位處至少 {n} 公尺，高於吉隆坡市政局 {n} 公尺的最低要求。": "At least {n} m along driveways and {n} m at bays, above DBKL’s minimum of {n} m.",
+  "泳池有多大？": "How big is the pool?",
+  "約 {n} 公尺長、{n} 公尺寬，位於 {n} 樓裙樓。": "About {n} m long and {n} m wide, on the level {n} podium.",
+  "整理自開發商 FAQ（{n}/{n}/{n} 版），以開發商最終確認為準。": "Compiled from the developer’s FAQ ({n}/{n}/{n} edition); subject to the developer’s final confirmation.",
+  "業務專區": "Sales area",
+  "Star Buy 價格與試算僅供業務一對一說明使用，請輸入密碼。": "Star Buy prices and calculations are for one-to-one sales use only. Please enter the PIN.",
+  "進入": "Enter",
+  "密碼": "PIN",
+  "密碼不正確": "Incorrect PIN",
+  "業務": "Sales",
+  "{n} 間精選單位": "{n} selected units",
+  "售價扣除 {n}% 折扣即為淨價；台幣以 RM {n} 元＝NT${n} 參考換算。點單位看戶型與完整試算。": "Net price = list price less the {n}% discount. NT$ at RM {n} = NT${n} for reference. Tap a unit for the floor plan and full calculation.",
+  "目前可售": "available now",
+  "{n} 間": "{n} units",
+  "D 系列・{n}–{n} 坪": "D series · {n}–{n} ping",
+  "E 系列・{n}–{n} 坪": "E series · {n}–{n} ping",
+  "D 系列淨價起（新台幣）": "D series net price from (NT$)",
+  "系列": "Series",
+  "D 系列": "D series",
+  "E 系列": "E series",
+  "景觀": "View",
+  "公設景觀": "Facility view",
+  "城市景觀": "City view",
+  "孟沙南區": "Bangsar South",
+  "樓層": "Floor",
+  "{n}–{n} 樓": "Levels {n}–{n}",
+  "排序": "Sort",
+  "價格": "Price",
+  "約 NT$ {n}M": "about NT$ {n}M",
+  "北": "North",
+  "南": "South",
+  "東": "East",
+  "西": "West",
+  "{n} 樓": "Level {n}",
+  "E{n}（邊間）": "E{n} (corner)",
+  "D{n}（邊間）": "D{n} (corner)",
+  "匯率 RM {n} 元＝NT$": "Rate: RM {n} = NT$",
+  "清除全部保留／已售標記": "Clear all reserved / sold marks",
+  "切換深色／淺色": "Toggle dark / light",
+  "鎖定業務專區": "Lock sales area",
+  "保留／已售標記會同步到全團隊的 iPad（通常 {n} 秒內更新，自己按的會立即顯示）；離線時先存在本機，恢復連線後自動上傳。標記僅供現場協調，實際銷控以開發商實時價格表為準。單位卡右下角橘點為內部備註：此單位在原始名單標示 BUMI，請先向開發商確認是否開放外國人購買。": "Reserved / sold marks sync to every iPad on the team (usually within {n} seconds; your own taps show instantly). Offline marks are stored on this iPad and uploaded when back online. Marks are for coordination on site only; the developer’s live price list is the actual sales record. An orange dot at the bottom right of a unit card is an internal note: the unit is marked BUMI in the original list — check with the developer whether foreigners can buy it.",
+  "內部備註：需確認是否開放外國人購買": "Internal note: check whether foreigners can buy",
+  "約 NT$": "about NT$",
+  "本機模式（未上線）": "This iPad only (offline)",
+  "同步中…": "Syncing…",
+  "全團隊同步・{n}:{n}:{n}": "Team sync · {n}:{n}:{n}",
+  "離線：標記暫存本機，連線後自動上傳": "Offline: marks saved on this iPad, uploaded when back online",
+  "可售": "Available",
+  "保留": "Reserved",
+  "已售": "Sold",
+  "內部備註：原始名單標示 BUMI，請先向開發商確認此單位是否開放外國人購買。": "Internal note: marked BUMI in the original list — check with the developer whether foreigners can buy this unit.",
+  "現金購屋試算": "Cash purchase calculation",
+  "台幣": "NT$",
+  "買賣合約價": "SPA price",
+  "Star Buy 折扣 {n}%": "Star Buy discount {n}%",
+  "優惠後房價": "Net price",
+  "付款安排": "Payment schedule",
+  "① 訂金": "① Booking fee",
+  "② 簽約金（{n}% − 折扣 − 訂金）": "② On signing ({n}% − discount − booking fee)",
+  "③ 工程進度款（{n}%）": "③ Progress payments ({n}%)",
+  "購屋相關費用（估）": "Purchase costs (est.)",
+  "產權轉讓印花稅（合約價 {n}%）": "Stamp duty on transfer ({n}% of SPA price)",
+  "房價＋費用合計": "Total price + costs",
+  "租金投報試算": "Rental yield",
+  "約 NT$ {n} / 月": "about NT$ {n} / month",
+  "年毛租金投報率": "Gross rental yield",
+  "年租金（{n} 個月）": "Annual rent ({n} months)",
+  "扣管理費後投報率": "Yield after service charge",
+  "年淨收約 NT$ {n}": "net about NT$ {n} a year",
+  "預估月租依銷售素材 E 戶型（{n} 坪）RM {n}–{n}。投報率＝年租金 ÷ 優惠後淨價（RM {n}）× {n}%。台幣以 RM {n} 元＝NT${n} 參考換算。預估值，不代表保證收益。": "Estimated rent from the sales materials for Type E ({n} ping): RM {n}–{n} a month. Yield = annual rent ÷ net price (RM {n}) × {n}%. NT$ at RM {n} = NT${n} for reference. Estimates only, not guaranteed returns.",
+  "預估月租依銷售素材 D 戶型（{n} 坪）RM {n}–{n}。投報率＝年租金 ÷ 優惠後淨價（RM {n}）× {n}%。台幣以 RM {n} 元＝NT${n} 參考換算。預估值，不代表保證收益。": "Estimated rent from the sales materials for Type D ({n} ping): RM {n}–{n} a month. Yield = annual rent ÷ net price (RM {n}) × {n}%. NT$ at RM {n} = NT${n} for reference. Estimates only, not guaranteed returns.",
+  "試算假設訂金已付、{n}% 折扣於簽約時全額抵扣。台幣按 RM {n} 元＝NT${n} 參考換算，實際以RM 計價及匯款時匯率為準。價格、折扣、付款安排及費用以開發商與律師最終確認為準。": "Assumes the booking fee is paid and the {n}% discount is applied in full at signing. NT$ at RM {n} = NT${n} for reference; prices are in RM and the actual rate applies at remittance. Prices, discount, payment schedule and costs are subject to final confirmation by the developer and lawyers.",
+  "站": "stops",
+  "特區 Economic Zone": "Economic Zone"
+};
+
+</script>
+<script>
 /* AVIERA iPad presentation — views & interactions */
 (function () {
   "use strict";
@@ -1423,6 +2078,79 @@ window.AVIERA_SCHEDULE = [
   /* ---------- storage (never required) ---------- */
   function load(k, d) { try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+  /* ---------- language: Traditional Chinese (default) / English ----------
+     The views are written in Chinese. In English mode every rendered text segment is looked up in
+     window.AVIERA_EN (assets/i18n.js). Numbers are templated as {n} (or {0},{1}… to reorder), "馬幣" → "RM",
+     and "N 萬" → "N×10k" (k / M), so prices and counts stay live. Unknown segments are listed in window.__I18N_MISS. */
+  var EN = window.AVIERA_EN || {};
+  var LANG = load("aviera_lang", "zh") === "en" ? "en" : "zh";
+  var I18N_MISS = window.__I18N_MISS = {};
+  var CJK = /[　-〿㐀-鿿＀-￯・「」]/;
+  var PUNCT = { "（": " (", "）": ")", "，": ", ", "、": ", ", "：": ": ", "；": "; ", "。": ". ", "・": " · ", "「": "“", "」": "”", "『": "“", "』": "”", "～": "–", "！": "!", "？": "?", "＋": "+", "＝": " = ", "　": " " };
+  function wanUnits(s) {
+    return s.replace(/(\d[\d,]*(?:\.\d+)?)\s*萬/g, function (m, n) {
+      var v = parseFloat(n.replace(/,/g, "")) * 10000;
+      return v >= 1e6 ? +(v / 1e6).toFixed(2) + "M" : +(v / 1e3).toFixed(1) + "k";
+    });
+  }
+  function trText(s) {
+    if (LANG !== "en" || !s || !CJK.test(s)) return s;
+    var lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim(), nums = [];
+    var key = wanUnits(core).replace(/馬幣\s?/g, "RM ").replace(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g, function (m) { nums.push(m); return "{n}"; });
+    var out = EN[key];
+    if (out == null) {
+      var flat = key.replace(/[（），、：；。・「」『』～！？＋＝　]/g, function (c) { return PUNCT[c]; }).replace(/\s{2,}/g, " ").trim();
+      if (!CJK.test(flat)) out = flat;
+      else if (core.indexOf("・") > 0) {
+        var parts = core.split("・").map(function (p) { return trText(p); });
+        if (parts.every(function (p) { return !CJK.test(p); })) return lead + parts.join(" · ") + trail;
+        I18N_MISS[key] = core; return s;
+      } else { I18N_MISS[key] = core; return s; }
+    }
+    var i = 0;
+    out = out.replace(/\{n\}|\{(\d)\}/g, function (m, d) { return d != null ? (nums[+d] || "") : (nums[i++] || ""); });
+    return lead + out + trail;
+  }
+  function dec(s) { return s.replace(/&(amp|quot|#39|lt|gt|nbsp);/g, function (m, e) { return { amp: "&", quot: '"', "#39": "'", lt: "<", gt: ">", nbsp: " " }[e]; }); }
+  function encT(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+  function encA(s) { return encT(s).replace(/"/g, "&quot;"); }
+  function trHTML(h) {
+    if (LANG !== "en") return h;
+    return h.replace(/>([^<]+)</g, function (m, txt) { return CJK.test(txt) ? ">" + encT(trText(dec(txt))) + "<" : m; })
+      .replace(/\s(aria-label|title|alt|placeholder)="([^"]*)"/g, function (m, a, v) { return CJK.test(v) ? " " + a + '="' + encA(trText(dec(v))) + '"' : m; });
+  }
+  var STATIC_ORIG = [];
+  function trNode(root, remember) {
+    if (LANG !== "en" || !root) return;
+    if (root.nodeType === 3) { var tv = trText(root.nodeValue); if (tv !== root.nodeValue) { if (remember) STATIC_ORIG.push([root, null, root.nodeValue]); root.nodeValue = tv; } return; }
+    if (root.nodeType !== 1 || root.nodeName === "SCRIPT" || root.nodeName === "STYLE") return;
+    var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, list = [];
+    while ((n = w.nextNode())) list.push(n);
+    list.forEach(function (x) { if (x.parentNode && /^(SCRIPT|STYLE)$/.test(x.parentNode.nodeName)) return; trNode(x, remember); });
+    [root].concat($$("[aria-label],[title],[alt],[placeholder]", root)).forEach(function (el) {
+      ["aria-label", "title", "alt", "placeholder"].forEach(function (a) {
+        var v = el.getAttribute && el.getAttribute(a); if (!v || !CJK.test(v)) return;
+        var tv = trText(v); if (tv !== v) { if (remember) STATIC_ORIG.push([el, a, v]); el.setAttribute(a, tv); }
+      });
+    });
+  }
+  if ("MutationObserver" in window) {
+    new MutationObserver(function (muts) {
+      if (LANG !== "en") return;
+      muts.forEach(function (m) {
+        if (m.type === "characterData") trNode(m.target);
+        else Array.prototype.forEach.call(m.addedNodes, function (n) { trNode(n); });
+      });
+    }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+  }
+  function applyStaticLang() {
+    document.documentElement.lang = LANG === "en" ? "en" : "zh-Hant-TW";
+    STATIC_ORIG.forEach(function (o) { if (o[1]) o[0].setAttribute(o[1], o[2]); else o[0].nodeValue = o[2]; });
+    STATIC_ORIG = [];
+    if (LANG === "en") { trNode($(".rail"), true); trNode($("#overlay"), true); trNode($("title"), true); }
+    var b = $("#langToggle"); if (b) { b.setAttribute("aria-pressed", LANG === "en" ? "true" : "false"); b.setAttribute("aria-label", LANG === "en" ? "切換為中文" : "Switch to English"); }
+  }
   var settings = load("aviera_settings", {});
   var fx = Number(settings.fx) > 0 ? Number(settings.fx) : CFG.fxRate;
   var statuses = load("aviera_status", {});
@@ -1533,14 +2261,14 @@ window.AVIERA_SCHEDULE = [
     var bv = $("#buildVer"); if (bv) bv.textContent = "版本 " + BUILD;
     var bl = $(".brand-logo"); if (bl && IMG["assets/logo/aviera-bangsar-south-cream.svg"]) bl.src = IMG["assets/logo/aviera-bangsar-south-cream.svg"];
     var n = 0;
-    $("#nav").innerHTML = ROUTES.map(function (r) {
+    $("#nav").innerHTML = trHTML(ROUTES.map(function (r) {
       if (r.sep) return '<li class="sep" aria-hidden="true"></li>';
       if (r.hidden && r.hidden()) return "";
       n++;
       return '<li><a href="#' + r.id + '"' + (r.id === active ? ' aria-current="page"' : "") + '>' +
         '<span class="num">' + (r.team ? "" : String(n).padStart(2, "0")) + "</span>" + r.label +
         (r.team ? '<span class="lock">' + (unlocked ? "業務" : "🔒") + "</span>" : "") + "</a></li>";
-    }).join("");
+    }).join(""));
   }
 
   function disclaimerHTML() {
@@ -1893,9 +2621,9 @@ window.AVIERA_SCHEDULE = [
       if (st.hub) { lx = st.x + 16; anc = "start"; }
       if (st.left) { lx = st.x - 14; anc = "end"; }
       if (st.home) { ly = st.y + 40; ey = 19; }
-      s += '<text class="nm" x="' + lx + '" y="' + ly + '" text-anchor="' + anc + '">' + st.zh + "</text>";
-      s += '<text class="en" x="' + lx + '" y="' + (ly + ey) + '" text-anchor="' + anc + '">' + st.en + "</text>";
-      if (st.home) s += '<text class="home-t" x="' + lx + '" y="' + (ly + 40) + '" text-anchor="middle">Aviera 就在站旁</text>';
+      s += '<text class="nm" x="' + lx + '" y="' + ly + '" text-anchor="' + anc + '">' + (LANG === "en" ? st.en : st.zh) + "</text>";
+      if (LANG !== "en") s += '<text class="en" x="' + lx + '" y="' + (ly + ey) + '" text-anchor="' + anc + '">' + st.en + "</text>";
+      if (st.home) s += '<text class="home-t" x="' + lx + '" y="' + (ly + (LANG === "en" ? 22 : 40)) + '" text-anchor="middle">Aviera 就在站旁</text>';
       if (st.tags) {
         st.tags.forEach(function (tg, k) {
           var w = tagW(tg), tx, ty;
@@ -1912,7 +2640,7 @@ window.AVIERA_SCHEDULE = [
     s += "</svg>";
     var list = '<ol class="lrt-v">' + LRT_ST.map(function (st, i) {
       var k = i - 2;
-      return '<li class="' + (st.home ? "home" : "") + '"><span class="nm">' + st.zh + "<small>" + st.en + (st.home ? "・Aviera 就在站旁" : "") + "</small></span>" +
+      return '<li class="' + (st.home ? "home" : "") + '"><span class="nm">' + (LANG === "en" ? st.en + (st.home ? "<small>Aviera 就在站旁</small>" : "") : st.zh + "<small>" + st.en + (st.home ? "・Aviera 就在站旁" : "") + "</small>") + "</span>" +
         '<b>' + (k === 0 ? "★" : Math.abs(k) + " 站") + "</b>" +
         (st.tags ? '<span class="tags">' + st.tags.map(function (tg) { return "<em>" + tg + "</em>"; }).join("") + "</span>" : "") + "</li>";
     }).join("") + "</ol>";
@@ -2092,7 +2820,7 @@ window.AVIERA_SCHEDULE = [
         var gc = PAL.cat ? PAL.cat[gi] : g[2];
         ctx.strokeStyle = gc; ctx.globalAlpha = (focus === "all" || +focus === gi ? 0.8 : 0.15) * intro; ctx.lineWidth = 3; ctx.stroke();
         var am = (a0 + a1) / 2, lq = proj(R * 1.16 * Math.cos(am), R * 1.16 * Math.sin(am), 0);
-        ctx.fillStyle = gc; ctx.font = "600 13px Outfit, 'PingFang TC', sans-serif"; ctx.textAlign = "center"; ctx.fillText(g[0], lq[0], lq[1]); ctx.textAlign = "start";
+        ctx.fillStyle = gc; ctx.font = "600 13px Outfit, 'PingFang TC', sans-serif"; ctx.textAlign = "center"; ctx.fillText(trText(g[0]), lq[0], lq[1]); ctx.textAlign = "start";
         ctx.globalAlpha = 1;
       });
       ctx.globalCompositeOperation = PAL.blend;
@@ -2452,7 +3180,7 @@ window.AVIERA_SCHEDULE = [
       { k: "silver", en: "Silver", zh: "白銀", age: "25 歲以上", fd: "USD 15 萬", prop: 600000, pass: "5 年", fee: "馬幣 1,000", agency: "馬幣 40,000", renew: "馬幣 1,500", helper: false, work: false },
       { k: "gold", en: "Gold", zh: "黃金", age: "25 歲以上", fd: "USD 50 萬", prop: 1000000, pass: "15 年", fee: "馬幣 3,000", agency: "馬幣 55,000", renew: "馬幣 3,000", helper: false, work: false },
       { k: "platinum", en: "Platinum", zh: "鉑金", age: "25 歲以上", fd: "USD 100 萬", prop: 2000000, pass: "20 年", fee: "馬幣 200,000", agency: "馬幣 70,000", renew: "馬幣 5,000", helper: true, work: true },
-      { k: "sez", en: "Special Zone", zh: "特區", age: "21 歲以上", fd: "USD 6.5 萬<small>21 歲以上</small>USD 3.2 萬<small>50 歲以上</small>", prop: 0, pass: "10 年", fee: "馬幣 1,000", agency: "馬幣 40,000", renew: "馬幣 300", helper: false, work: false }
+      { k: "sez", en: "Economic Zone", zh: "特區", age: "21 歲以上", fd: "USD 6.5 萬<small>21 歲以上</small>USD 3.2 萬<small>50 歲以上</small>", prop: 0, pass: "10 年", fee: "馬幣 1,000", agency: "馬幣 40,000", renew: "馬幣 300", helper: false, work: false }
     ]
   };
 
@@ -2576,7 +3304,7 @@ window.AVIERA_SCHEDULE = [
       '<div class="grid g4 tiers mt">' + T.map(function (x) {
         return '<div class="card tier tier-' + x.k + '"><div class="tier-head"><span class="eyebrow">' + x.en + "</span><h3>" + x.zh + "</h3></div>" +
           '<dl><dt>定存</dt><dd class="big">' + x.fd + "</dd>" +
-          "<dt>購屋門檻</dt><dd>" + propTxt(x) + '<small>' + (x.prop ? "並須符合州屬門檻，取較高者" : "依特區所在州屬規定") + "</small></dd>" +
+          "<dt>購屋門檻</dt><dd>" + propTxt(x) + (x.prop || LANG !== "en" ? '<small>' + (x.prop ? "並須符合州屬門檻，取較高者" : "依特區所在州屬規定") + "</small>" : "") + "</dd>" +
           "<dt>准證效期</dt><dd>" + x.pass + "</dd>" +
           "<dt>申請年齡</dt><dd>" + x.age + "</dd></dl></div>";
       }).join("") + "</div>" +
@@ -3104,7 +3832,7 @@ window.AVIERA_SCHEDULE = [
     renderNav(id);
     var main = $("#view");
     wipe(id, function () {
-      main.innerHTML = '<div class="view">' + V[id]() + "</div>";
+      main.innerHTML = '<div class="view">' + trHTML(V[id]()) + "</div>";
       window.scrollTo(0, 0);
       $$(".section > h1, .luxe h2, .radar-grid h2, .mm2h-hero h1", main).forEach(splitHeading);
       initMotion(main);
@@ -3173,6 +3901,14 @@ window.AVIERA_SCHEDULE = [
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !$("#overlay").hidden) closeSheet(); });
 
   if (settings.theme === "light" || settings.theme === "dark") document.documentElement.setAttribute("data-theme", settings.theme);
+  var langBtn = $("#langToggle");
+  if (langBtn) langBtn.addEventListener("click", function () {
+    LANG = LANG === "en" ? "zh" : "en"; save("aviera_lang", LANG);
+    var ov = $("#overlay"); if (ov && !ov.hidden && typeof closeSheet === "function") closeSheet();
+    applyStaticLang();
+    var keep = scrollY; firstRoute = true; route(); window.scrollTo(0, keep);
+  });
+  applyStaticLang();
   window.addEventListener("hashchange", route);
   route();
 })();

@@ -75,3 +75,9 @@ vrTours: [
   - `dist/aviera-site/`：上線用。首頁本身約 160 KB，圖片分開按需載入；含 `sw.js` 離線快取——iPad 有網路時完整打開一次（左下角出現「✓ 已可離線使用」），之後斷網也能瀏覽全部章節與圖片。VR、YouTube 與全團隊同步需要網路。
 - 字型自架於 `assets/fonts/`（不再依賴 Google Fonts）。新增中文內容後如 build 出現「new Chinese characters」警告，執行 `python3 tools/fetch_fonts.py` 再 build。
 - 全團隊單位狀態同步：`netlify/functions/status.js`（Netlify Functions + Blobs），寫入需業務專區密碼。
+
+## 中英切換
+
+- 左側選單底部（手機在頂部選單最右）有「中 / EN」切換鈕，iPad 會記住上次的語言。
+- 英文內容在 `assets/i18n.js`：鍵是中文原文（數字以 `{n}` 代替，`{0}`、`{1}` 可調順序），值是英文。英文模式下金額寫 RM，「萬」自動換成 k / M。
+- 新增或修改中文文字後，英文版會顯示原中文；在英文模式打開頁面，於瀏覽器主控台查看 `window.__I18N_MISS` 即可列出尚未翻譯的句子，補進 `assets/i18n.js` 後執行 `python3 build.py`。
