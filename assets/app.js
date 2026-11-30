@@ -1898,10 +1898,10 @@
 
   /* ---------- FX: 3D floor section (facilities) ---------- */
   var TOWER_LV = [
-    { id: "g", lv: 0, tag: "G", zh: "地面層・大廳", text: "Aviera Skye 大廳與訪客大廳；大廳前設有電動車充電車位。", img: "assets/img/lobby-b.jpg" },
-    { id: "3a", lv: 3, tag: "3A", zh: "3A 樓・遊戲室", text: "約 1,583 平方呎，桌球、撞球、棋藝桌與遊戲機。", img: "assets/img/games.jpg" },
-    { id: "6", lv: 6, tag: "6", zh: "6 樓・裙樓公設層", text: "整層六大主題公設：40 公尺泳池、健身房、瑜珈室、共享辦公室、社區交誼與親子區。", img: "assets/img/pool.jpg" },
-    { id: "53a", lv: 54, tag: "53A", zh: "53A 樓・空中花園", text: "社區農園、空中草坪、露營區與空中 BBQ 休憩區，俯瞰吉隆坡夜景。", img: "assets/img/rooftop.jpg" }
+    { id: "g", lv: 0, m3: { y: 1.5, area: "skye", ax: -32, az: 62 }, tag: "G", zh: "地面層・大廳", text: "Aviera Skye 大廳與訪客大廳；大廳前設有電動車充電車位。", img: "assets/img/lobby-b.jpg" },
+    { id: "3a", lv: 3, m3: { y: 13.5, area: "skye", ax: 36, az: 62 }, tag: "3A", zh: "3A 樓・遊戲室", text: "約 1,583 平方呎，桌球、撞球、棋藝桌與遊戲機。", img: "assets/img/games.jpg" },
+    { id: "6", lv: 6, m3: { y: 18.6, area: "podium", ax: -36, az: -18 }, tag: "6", zh: "6 樓・裙樓公設層", text: "整層六大主題公設：40 公尺泳池、健身房、瑜珈室、共享辦公室、社區交誼與親子區。", img: "assets/img/pool.jpg" },
+    { id: "53a", lv: 54, m3: { y: 180, area: "skye", ax: 34, az: 42 }, tag: "53A", zh: "53A 樓・空中花園", text: "社區農園、空中草坪、露營區與空中 BBQ 休憩區，俯瞰吉隆坡夜景。", img: "assets/img/rooftop.jpg" }
   ];
   // Level bands on the official facade render (assets/img/facade.jpg, 2318×2576 px).
   // Measured on the render: ground 2361, podium roof (L6) 2113 → ~41 px per podium storey; tower ~37 px per storey;
@@ -1918,30 +1918,54 @@
     }).join("");
     var scan = REDUCE ? "" : '<rect class="t3-scan" x="' + (T3.x0 - 10) + '" width="' + (T3.x1 - T3.x0 + 20) + '" height="10" y="2361"><animate attributeName="y" values="2361;200;2361" keyTimes="0;0.85;1" dur="7s" repeatCount="indefinite"/></rect>';
     return '<div class="luxe tower3d mt-l" data-reveal><div class="t3-grid">' +
-      '<div class="t3-stage"><svg class="t3-svg" viewBox="380 130 1450 2300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Aviera Skye 外觀與公設樓層：大廳、遊戲室、裙樓公設層與空中花園的位置">' +
+      '<div class="t3-stage-wrap"><div class="t3-mode" role="group" aria-label="切換檢視"><button type="button" data-mode="3d" aria-pressed="true">3D 模型</button><button type="button" data-mode="photo" aria-pressed="false">外觀效果圖</button></div>' +
+      '<div class="t3-stage m3" data-view="3d"><div class="m3-host"></div><span class="m3-hint">拖曳旋轉・雙指縮放</span></div>' +
+      '<div class="t3-stage photo" data-view="photo" hidden><svg class="t3-svg" viewBox="380 130 1450 2300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Aviera Skye 外觀與公設樓層：大廳、遊戲室、裙樓公設層與空中花園的位置">' +
         '<defs><linearGradient id="t3tint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A0E0B" stop-opacity=".42"/><stop offset=".6" stop-color="#5A1A15" stop-opacity=".18"/><stop offset="1" stop-color="#2A0806" stop-opacity=".6"/></linearGradient></defs>' +
         '<g class="t3-photo"><image href="' + src("assets/img/facade.jpg") + '" x="0" y="0" width="2318" height="2576" preserveAspectRatio="none"/></g>' +
         '<rect class="t3-tint" x="0" y="0" width="2318" height="2576" fill="url(#t3tint)"/>' +
         scan + bands +
-      "</svg></div>" +
+      "</svg></div></div>" +
       '<div class="t3-side"><div class="eyebrow light">Vertical Living</div><h2>一棟樓，四個生活樓層</h2>' +
         '<p class="muted-light">點選樓層，看公設在 Aviera Skye 的哪一層。</p>' +
         '<div class="t3-chips">' + TOWER_LV.map(function (l, i) { return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === 2) + '"><b>' + l.tag + "</b>" + l.zh.replace(/^[^・]*・/, "") + "</button>"; }).join("") + "</div>" +
         '<div class="t3-card"></div>' +
-        '<p class="note light">底圖為開發商外觀效果圖，樓層位置依圖面估算標示；樓層編號依開發商資料。</p>' +
+        '<p class="note light">3D 模型依開發商核准建築圖（剖面與立面）及單位平面圖建立之量體示意，非實際外觀；外觀效果圖為藝術家構想。樓層編號依開發商資料。</p>' +
       "</div></div></div>";
   }
-  var towerTimer = 0;
+  var towerTimer = 0, towerModel = null;
+  function webglOK() { try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl") || c.getContext("experimental-webgl"))); } catch (e) { return false; } }
   function initTower3d(root) {
     clearInterval(towerTimer);
+    if (towerModel) { towerModel.destroy(); towerModel = null; }
     var wrap = $(".tower3d", root); if (!wrap) return;
     var card = $(".t3-card", wrap), sel = 2, lastTouch = -1e9;
+    function setMode(m) {
+      $$(".t3-mode button", wrap).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-mode") === m ? "true" : "false"); });
+      $$(".t3-stage", wrap).forEach(function (s) { s.hidden = s.getAttribute("data-view") !== m; });
+    }
+    var can3d = window.AviModel && webglOK();
+    function mount3d() {
+      if (towerModel || !wrap.isConnected) return;
+      var wp = document.getElementById("wipe"); if (wp && !wp.hidden) { setTimeout(mount3d, 200); return; } // never compete with the chapter transition
+      towerModel = window.AviModel.mount($(".m3-host", wrap), { reduce: REDUCE, levels: TOWER_LV.map(function (l) { return { tag: l.tag, y: l.m3.y, area: l.m3.area, ax: l.m3.ax, az: l.m3.az }; }), onPick: function (i) { lastTouch = Date.now(); show(i); } });
+      towerModel.select(sel);
+    }
+    if (can3d) {
+      // build the WebGL scene only once the block is on screen, after the chapter transition has finished
+      if ("IntersectionObserver" in window) {
+        var mio = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { mio.disconnect(); setTimeout(mount3d, 120); } }, { rootMargin: "200px" });
+        mio.observe(wrap);
+      } else setTimeout(mount3d, 600);
+    } else { setMode("photo"); var mb = $(".t3-mode", wrap); if (mb) mb.hidden = true; }
+    wrap.addEventListener("click", function (e) { var b = e.target.closest(".t3-mode button"); if (b) setMode(b.getAttribute("data-mode")); });
     function show(i) {
       sel = i; var l = TOWER_LV[sel];
       card.innerHTML = '<img src="' + src(l.img) + '" alt=""><div><span class="tag">' + l.tag + "</span><h3>" + l.zh + "</h3><p>" + l.text + "</p></div>";
       card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
       $$(".t3-chips button", wrap).forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-lv") === sel ? "true" : "false"); });
       $$(".t3-band", wrap).forEach(function (g) { g.classList.toggle("on", +g.getAttribute("data-lv") === sel); });
+      if (towerModel) towerModel.select(sel);
     }
     wrap.addEventListener("click", function (e) {
       var b = e.target.closest(".t3-chips button, .t3-band"); if (!b) return;

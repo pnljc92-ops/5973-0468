@@ -54,14 +54,28 @@ def check_font_coverage():
     if not have.exists():
         print("WARNING: no self-hosted fonts — run: python3 tools/fetch_fonts.py"); return
     covered = set(have.read_text(encoding="utf-8"))
-    txt = "".join((ROOT / f).read_text(encoding="utf-8") for f in ("assets/app.js", "assets/data.js", "index.html"))
+    txt = "".join((ROOT / f).read_text(encoding="utf-8") for f in ("assets/app.js", "assets/data.js", "index.html", "assets/model3d.js"))
     missing = sorted(set(c for c in txt if ord(c) > 0x2E7F) - covered)
     if missing:
         print(f"WARNING: {len(missing)} new Chinese characters are not in the offline font ({''.join(missing[:20])}…) — run: python3 tools/fetch_fonts.py")
 
 
+VENDOR = ["assets/vendor/three.min.js", "assets/vendor/OrbitControls.js", "assets/model3d.js"]
+
+
+def inline_vendor(html):
+    """inline the 3D engine + model scripts (both outputs stay fully offline)"""
+    for rel in VENDOR:
+        p = ROOT / rel
+        tag = f'<script src="{rel}"></script>'
+        if tag in html:
+            js = p.read_text(encoding="utf-8").replace("</script", "<\\/script")
+            html = html.replace(tag, f"<script>\n{js}\n</script>")
+    return html
+
+
 def page(html, css, scripts):
-    html = GOOGLE_FONT_LINKS.sub("", html)
+    html = inline_vendor(GOOGLE_FONT_LINKS.sub("", html))
     html = html.replace('<link rel="stylesheet" href="assets/style.css">', f"<style>\n{css}\n</style>")
     return re.sub(r'<script src="assets/data.js"></script>\s*(<script src="assets/i18n.js"></script>\s*)?<script src="assets/app.js"></script>', lambda m: scripts, html)
 
