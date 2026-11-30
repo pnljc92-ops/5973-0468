@@ -1115,3 +1115,70 @@ html[lang="en"] .tier-head h3 { margin-top: 0; }
 @media (prefers-reduced-motion: reduce) { .gl-pop { animation: none; } }
 #mm-fly .numbers.fl-nums .stat b { font-size: clamp(34px, 3.6vw, 46px); }
 html[lang="en"] .ring-card .rc-en, html[lang="en"] .sd-text .eyebrow { display: none; }
+
+/* ---------- FX: hero floor scan ---------- */
+.hero-scan { position: absolute; inset: 0; z-index: 0; pointer-events: none; transition: opacity 1.2s ease; }
+.hero-scan.done { opacity: 0; }
+.hs-dim { position: absolute; left: 0; right: 0; top: 0; height: 100%; background: linear-gradient(180deg, rgba(40,10,8,.78), rgba(40,10,8,.62)); backdrop-filter: saturate(.2) brightness(.7); -webkit-backdrop-filter: saturate(.2) brightness(.7); }
+.hs-line { position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: linear-gradient(90deg, rgba(243,210,147,0), #F3D293 18%, #FFF6E0 50%, #F3D293 82%, rgba(243,210,147,0)); box-shadow: 0 0 18px 4px rgba(243,210,147,.55), 0 0 60px 10px rgba(243,210,147,.25); }
+.hs-count { position: absolute; right: 7%; bottom: 10px; font-family: "Gilda Display", serif; color: #FFF1D6; font-size: 15px; letter-spacing: .18em; text-shadow: 0 0 12px rgba(243,210,147,.9); }
+.hs-count b { font-weight: 400; font-size: 44px; letter-spacing: 0; margin-right: 4px; }
+@media (min-width: 901px) { .hero-scan { left: 44%; } }
+
+/* ---------- FX: 3D floor section ---------- */
+.tower3d { border-radius: 22px; }
+.t3-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; padding: 34px 36px; align-items: center; }
+.t3-stage { position: relative; aspect-ratio: 1 / 1.05; }
+.t3-cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.t3-side h2 { margin: 8px 0 0; }
+.t3-side p { margin: 10px 0 0; }
+.t3-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
+.t3-chips button { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 14px; border-radius: 12px; border: 1px solid rgba(255,239,207,.25); background: rgba(58,14,12,.4); color: var(--cream); font-size: 14.5px; text-align: left; cursor: pointer; }
+.t3-chips button b { font-family: "Gilda Display", serif; font-weight: 400; font-size: 20px; color: var(--gold); min-width: 38px; }
+.t3-chips button[aria-pressed="true"] { border-color: var(--gold); background: rgba(243,210,147,.16); }
+.t3-card { display: grid; grid-template-columns: 120px 1fr; gap: 14px; margin-top: 16px; padding: 12px; border-radius: 14px; border: 1px solid rgba(255,239,207,.16); background: rgba(58,14,12,.35); min-height: 112px; }
+.t3-card img { width: 120px; height: 100%; min-height: 88px; object-fit: cover; border-radius: 10px; }
+.t3-card .tag { font-family: "Gilda Display", serif; color: var(--gold); font-size: 13px; letter-spacing: .2em; }
+.t3-card h3 { color: var(--cream); margin: 2px 0 4px; font-size: 18px; }
+.t3-card p { margin: 0; color: rgba(255,239,207,.8); font-size: 14px; line-height: 1.6; }
+.t3-card.swap > * { animation: infoSwap .45s ease both; }
+@media (max-width: 900px) { .t3-grid { grid-template-columns: 1fr; padding: 26px 18px; } .t3-stage { max-width: 460px; margin: 0 auto; width: 100%; } }
+
+/* ---------- FX: payment builds the tower ---------- */
+.buildpay { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: center; padding: 22px 24px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+.bp-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.bp-ground { stroke: var(--muted); stroke-width: 1.5; }
+.bp-svg [data-from] { opacity: 0; transition: opacity .6s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
+.bp-svg [data-from].on { opacity: 1; }
+.bp-crane path { fill: none; stroke: #C99A45; stroke-width: 2.2; stroke-linejoin: round; }
+.bp-crane rect { fill: #C99A45; }
+.bp-found { fill: #9C7F5E; }
+.bp-floor { fill: none; stroke: var(--aura); stroke-width: 1.4; transform-box: fill-box; transform-origin: bottom; transform: scaleY(0); transition-delay: calc(var(--k) * 45ms) !important; }
+.bp-floor.on { transform: none; }
+.bp-win { fill: rgba(122,39,33,.18); transition-delay: calc(var(--k) * 25ms) !important; }
+.lit .bp-win.on { fill: #F3D293; filter: drop-shadow(0 0 3px rgba(243,210,147,.9)); }
+.bp-roof { fill: none; stroke: var(--aura); stroke-width: 2; }
+.bp-skin { fill: rgba(122,39,33,.08); }
+.bp-sewer, .bp-drain, .bp-road { fill: none; stroke-width: 3; stroke-linecap: round; }
+.bp-sewer { stroke: #9C7F5E; } .bp-drain { stroke: #7FC3E8; } .bp-road { stroke: var(--muted); stroke-dasharray: 10 8; }
+.bp-key circle, .bp-key path { fill: none; stroke: #C99A45; stroke-width: 3; stroke-linecap: round; }
+.bp-doc rect { fill: var(--card); stroke: var(--aura); stroke-width: 2; } .bp-doc path { stroke: var(--aura); stroke-width: 1.6; }
+.bp-chk circle { fill: #3F6B4A; } .bp-chk path { fill: none; stroke: #fff; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bp-cum span { display: block; font-size: 13px; letter-spacing: .12em; color: var(--muted); }
+.bp-cum b { display: block; font-family: "Gilda Display", serif; font-weight: 400; font-size: 72px; line-height: 1; color: var(--aura); font-variant-numeric: tabular-nums; }
+.bp-stage { margin-top: 14px; min-height: 84px; }
+.bp-no { font-family: "Gilda Display", serif; color: #C99A45; font-size: 15px; letter-spacing: .12em; }
+.bp-name { margin: 2px 0 4px; font-size: 20px; }
+.bp-meta { margin: 0; color: var(--muted); font-size: 14.5px; }
+.bp-ctrl { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
+.bp-ctrl .note { margin: 0; }
+.paytable tbody tr { cursor: pointer; transition: background .3s; }
+.paytable tbody tr.done td { color: var(--muted); }
+.paytable tbody tr.now td { background: rgba(232,194,122,.22); color: var(--ink); font-weight: 600; }
+@media (max-width: 760px) { .buildpay { grid-template-columns: 1fr; } .bp-cum b { font-size: 56px; } }
+
+/* ---------- FX: parallax ---------- */
+.plx { scale: 1.12; will-change: translate; }
+.hero-bg.plx { scale: 1.08; }
+
+@media (prefers-reduced-motion: reduce) { .bp-floor { transform: none; } .plx { scale: none; translate: none !important; } }

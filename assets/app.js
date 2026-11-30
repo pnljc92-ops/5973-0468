@@ -232,6 +232,7 @@
     var ev = (CFG.events || []).map(function (e) { return e.date.replace(/（.*?）/, "") + " " + e.city; }).join("・");
     return '<section class="hero2">' +
       '<img class="hero-bg" src="' + src("assets/img/facade.jpg") + '" alt="Aviera Bangsar South 雙塔外觀效果圖">' +
+      '<div class="hero-scan" aria-hidden="true"><div class="hs-dim"><div class="hs-line"><span class="hs-count"><b>1</b>F</span></div></div></div>' +
       '<div class="hero-shade" aria-hidden="true"></div><div class="hero-lines" aria-hidden="true"></div>' +
       '<div class="hero-content">' +
         (ev ? '<div class="hero-kicker"><span class="pulse"></span>台灣首發說明會・' + ev + "</div>" : "") +
@@ -923,6 +924,7 @@
       '<div class="eyebrow">Facilities</div>' +
       "<h1>27 項裙樓公設＋空中花園</h1>" +
       '<p class="lead">6 樓裙樓整層規劃六大主題公設；Aviera Skye 頂樓 53A 樓另有空中花園：社區農園、空中草坪、露營區與空中 BBQ 休憩區。</p>' +
+      towerBlock() +
       mood("assets/img/mood-active.jpg", "An Urban Retreat", "下樓就是健身房、瑜珈室與 40 公尺泳池") +
       '<div class="gallery mt">' + pics.map(function (p) { var s = "assets/img/" + p[0]; return '<figure class="' + (p[2] || "") + '" data-zoom="' + s + '"><img loading="lazy" src="' + src(s) + '" alt="' + p[1] + ' 效果圖"><figcaption>' + p[1] + "</figcaption></figure>"; }).join("") + "</div>" +
       '<div class="grid g3 mt-l">' + groups.map(function (g) { return '<div class="card"><div class="eyebrow">' + g[1] + "</div><h3 class=\"mt-s\">" + g[0] + "</h3><p>" + g[2] + "</p></div>"; }).join("") + "</div>" +
@@ -986,8 +988,9 @@
         SCHED.map(function (s, i) { var phase = i === 0 ? "a" : /^[34]$/.test(s[0]) ? "c" : /^5/.test(s[0]) ? "d" : "b"; return '<i class="ph-' + phase + '" style="flex:' + s[2] + ";--i:" + i + '"></i>'; }).join("") +
       "</div>" +
       '<ul class="paylegend"><li><i class="ph-a"></i>簽約 10%</li><li><i class="ph-b"></i>工程期 65%</li><li><i class="ph-c"></i>交屋時 20%</li><li><i class="ph-d"></i>交屋後 5%</li></ul>' +
-      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>階段</th><th>項目</th><th class="num">比例</th><th class="num">累計</th><th>預估時間</th></tr></thead><tbody>' +
-        SCHED.map(function (s) { total += s[2]; return "<tr><td>" + s[0] + "</td><td>" + s[1] + '</td><td class="num">' + s[2] + '%</td><td class="num">' + total + "%</td><td>" + s[3] + "</td></tr>"; }).join("") +
+      buildPayBlock() +
+      '<div class="table-wrap"><table class="table mt-s paytable"><thead><tr><th>階段</th><th>項目</th><th class="num">比例</th><th class="num">累計</th><th>預估時間</th></tr></thead><tbody>' +
+        SCHED.map(function (s, i) { total += s[2]; return '<tr data-stage="' + i + '"><td>' + s[0] + "</td><td>" + s[1] + '</td><td class="num">' + s[2] + '%</td><td class="num">' + total + "%</td><td>" + s[3] + "</td></tr>"; }).join("") +
       "</tbody></table></div>" +
       '<p class="note">付款比例依 HDA 附表 H（Schedule H）；預估時間僅供參考，實際依工程進度而定。保留款 5% 由開發商律師託管，於交屋後 8 個月及 24 個月各釋放 2.5%。</p>' +
       '<h3 class="mt-l">購屋相關費用（現金購屋，估算）</h3>' +
@@ -1873,6 +1876,197 @@
     updateRentSim();
   }
 
+
+  /* ---------- FX: hero floor scan (home) ---------- */
+  var scanRaf = 0;
+  function initHeroScan(root) {
+    cancelAnimationFrame(scanRaf);
+    var box = $(".hero-scan", root); if (!box) return;
+    if (REDUCE) { box.remove(); return; }
+    var dim = $(".hs-dim", box), cnt = $(".hs-count b", box), floors = 57, t0 = 0, dur = 2600, delay = 450;
+    function step(now) {
+      if (!box.isConnected) return;
+      if (!t0) t0 = now;
+      var p = Math.max(0, Math.min(1, (now - t0 - delay) / dur)), e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      dim.style.height = ((1 - e) * 100).toFixed(2) + "%";
+      cnt.textContent = Math.max(1, Math.round(e * floors));
+      if (p < 1) scanRaf = requestAnimationFrame(step);
+      else { box.classList.add("done"); setTimeout(function () { if (box.isConnected) box.remove(); }, 1400); }
+    }
+    scanRaf = requestAnimationFrame(step);
+  }
+
+  /* ---------- FX: 3D floor section (facilities) ---------- */
+  var TOWER_LV = [
+    { id: "g", lv: 0, tag: "G", zh: "地面層・大廳", text: "Aviera Skye 大廳與訪客大廳；大廳前設有電動車充電車位。", img: "assets/img/lobby-b.jpg" },
+    { id: "3a", lv: 3, tag: "3A", zh: "3A 樓・遊戲室", text: "約 1,583 平方呎，桌球、撞球、棋藝桌與遊戲機。", img: "assets/img/games.jpg" },
+    { id: "6", lv: 6, tag: "6", zh: "6 樓・裙樓公設層", text: "整層六大主題公設：40 公尺泳池、健身房、瑜珈室、共享辦公室、社區交誼與親子區。", img: "assets/img/pool.jpg" },
+    { id: "53a", lv: 54, tag: "53A", zh: "53A 樓・空中花園", text: "社區農園、空中草坪、露營區與空中 BBQ 休憩區，俯瞰吉隆坡夜景。", img: "assets/img/rooftop.jpg" }
+  ];
+  function towerBlock() {
+    return '<div class="luxe tower3d mt-l" data-reveal><div class="t3-grid">' +
+      '<div class="t3-stage"><canvas class="t3-cv" role="img" aria-label="Aviera Skye 立體樓層剖面示意：大廳、遊戲室、裙樓公設層與空中花園的位置"></canvas></div>' +
+      '<div class="t3-side"><div class="eyebrow light">Vertical Living</div><h2>一棟樓，四個生活樓層</h2>' +
+        '<p class="muted-light">點選樓層，看公設在哪一層。拖曳可旋轉大樓。</p>' +
+        '<div class="t3-chips">' + TOWER_LV.map(function (l, i) { return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === 2) + '"><b>' + l.tag + "</b>" + l.zh.replace(/^[^・]*・/, "") + "</button>"; }).join("") + "</div>" +
+        '<div class="t3-card"></div>' +
+        '<p class="note light">樓層位置為示意，非比例；樓層編號依開發商資料。</p>' +
+      "</div></div></div>";
+  }
+  var towerRaf = 0;
+  function initTower3d(root) {
+    cancelAnimationFrame(towerRaf);
+    var wrap = $(".tower3d", root); if (!wrap) return;
+    var cv = $(".t3-cv", wrap), ctx = cv.getContext("2d"), card = $(".t3-card", wrap); if (!ctx) return;
+    var W = 0, H = 0, dpr = 1, theta = 0.62, sel = 2, lastTouch = -1e9, drag = null, visible = true, t0 = 0, lastSel = performance.now();
+    var FLOORS = 57, POD = 6, PW = 2.6, PD = 1.5, TW = 1.05, TD = 0.85, TX = 0.35;
+    function cs(name) { return getComputedStyle(wrap).getPropertyValue(name).trim(); }
+    function size() { var w = cv.clientWidth, h = cv.clientHeight; if (w === W && h === H) return; W = w; H = h; dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    function showCard() {
+      var l = TOWER_LV[sel];
+      card.innerHTML = '<img src="' + src(l.img) + '" alt=""><div><span class="tag">' + l.tag + "</span><h3>" + l.zh + "</h3><p>" + l.text + "</p></div>";
+      card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
+      $$(".t3-chips button", wrap).forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-lv") === sel ? "true" : "false"); });
+    }
+    function draw(now) {
+      if (!cv.isConnected) return;
+      towerRaf = requestAnimationFrame(draw);
+      if (!visible) return;
+      size(); if (!W) return;
+      if (!t0) t0 = now;
+      if (!REDUCE && !drag && now - lastTouch > 3500) theta += 0.0016;
+      if (!REDUCE && now - lastTouch > 9000 && now - lastSel > 4200) { sel = (sel + 1) % TOWER_LV.length; lastSel = now; showCard(); }
+      var grow = REDUCE ? 1 : Math.min(1, (now - t0) / 1600), ease = 1 - Math.pow(1 - grow, 3);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      var PODX = 2.8, S = Math.min(W * 0.2, H * 0.24), hl = (H * 0.78) / (FLOORS - POD + POD * PODX), baseY = H * 0.9, cx = W * 0.47, ct = Math.cos(theta), st = Math.sin(theta);
+      function Y(lv) { return lv <= POD ? lv * PODX : POD * PODX + (lv - POD); }
+      function P(x, lv, z) { return [cx + (x * ct - z * st) * S, baseY - Y(lv) * hl * ease + (x * st + z * ct) * S * 0.42]; }
+      function rect(x0, z0, w, d, lv) { return [P(x0, lv, z0), P(x0 + w, lv, z0), P(x0 + w, lv, z0 + d), P(x0, lv, z0 + d)]; }
+      function poly(pts, fill, stroke, lw) { ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } }
+      var gold = cs("--gold") || "#E8C27A", cream = "rgba(255,239,207,";
+      // ground shadow
+      var g0 = P(0, 0, 0), sh = ctx.createRadialGradient(g0[0], g0[1], 0, g0[0], g0[1], S * 2.4);
+      sh.addColorStop(0, "rgba(243,210,147,.22)"); sh.addColorStop(1, "rgba(243,210,147,0)");
+      ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(g0[0], g0[1], S * 2.6, S * 1.05, 0, 0, 7); ctx.fill();
+      // podium
+      var px0 = -PW / 2, pz0 = -PD / 2;
+      for (var l = 0; l <= POD; l++) poly(rect(px0, pz0, PW, PD, l), l === 0 ? "rgba(255,239,207,.05)" : null, cream + (l === POD ? ".55)" : ".16)"), l === POD ? 1.2 : 0.8);
+      [[px0, pz0], [px0 + PW, pz0], [px0 + PW, pz0 + PD], [px0, pz0 + PD]].forEach(function (c) { var a = P(c[0], 0, c[1]), b = P(c[0], POD, c[1]); ctx.strokeStyle = cream + ".35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+      // tower
+      var tx0 = TX - TW / 2, tz0 = -TD / 2;
+      for (var k = POD; k <= FLOORS; k++) poly(rect(tx0, tz0, TW, TD, k), null, cream + (k % 5 === 0 ? ".26)" : ".09)"), k % 5 === 0 ? 0.9 : 0.6);
+      [[tx0, tz0], [tx0 + TW, tz0], [tx0 + TW, tz0 + TD], [tx0, tz0 + TD]].forEach(function (c) { var a = P(c[0], POD, c[1]), b = P(c[0], FLOORS, c[1]); ctx.strokeStyle = cream + ".45)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
+      poly(rect(tx0, tz0, TW, TD, FLOORS), "rgba(255,239,207,.10)", cream + ".7)", 1.3);
+      // scan light running up the tower
+      if (!REDUCE) { var sl = ((now / 5200) % 1) * FLOORS; poly(rect(tx0 - 0.02, tz0 - 0.02, TW + 0.04, TD + 0.04, sl), "rgba(243,210,147,.10)", "rgba(243,210,147,.5)", 1); }
+      // highlighted levels
+      var labs = TOWER_LV.map(function (L) { var r = L.lv <= POD ? rect(px0, pz0, PW, PD, L.lv) : rect(tx0, tz0, TW, TD, L.lv); var rt = r.reduce(function (m, p) { return p[0] > m[0] ? p : m; }, r[0]); return { r: r, right: rt, y: rt[1] }; });
+      var order = labs.map(function (o, i) { return i; }).sort(function (a, b) { return labs[b].y - labs[a].y; });
+      for (var q = 1; q < order.length; q++) { var cur = labs[order[q]], prv = labs[order[q - 1]]; if (prv.y - cur.y < 24) cur.y = prv.y - 24; }
+      TOWER_LV.forEach(function (L, i) {
+        var on = i === sel, inPod = L.lv <= POD, r = inPod ? rect(px0, pz0, PW, PD, L.lv) : rect(tx0, tz0, TW, TD, L.lv);
+        var pulse = on && !REDUCE ? 0.5 + 0.5 * Math.sin(now / 320) : 1;
+        poly(r, on ? "rgba(243,210,147," + (0.28 + 0.22 * pulse).toFixed(3) + ")" : "rgba(243,210,147,.10)", on ? gold : "rgba(243,210,147,.55)", on ? 2.2 : 1);
+        // leader + label
+        var right = labs[i].right, lx = W * 0.9, ly = labs[i].y;
+        ctx.strokeStyle = on ? gold : "rgba(243,210,147,.45)"; ctx.lineWidth = on ? 1.6 : 1; ctx.setLineDash(on ? [] : [3, 4]);
+        ctx.beginPath(); ctx.moveTo(right[0] + 4, right[1]); ctx.lineTo(lx - 22, ly); ctx.lineTo(lx - 6, ly); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = on ? gold : "rgba(255,239,207,.75)"; ctx.font = (on ? "600 " : "500 ") + "15px 'Gilda Display', serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
+        ctx.fillText(L.tag, lx, ly);
+      });
+    }
+    function pick(i) { sel = i; lastSel = performance.now(); lastTouch = lastSel; showCard(); }
+    wrap.addEventListener("click", function (e) { var b = e.target.closest(".t3-chips button"); if (b) pick(+b.getAttribute("data-lv")); });
+    cv.addEventListener("pointerdown", function (e) { drag = { x: e.clientX }; lastTouch = performance.now(); try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
+    cv.addEventListener("pointermove", function (e) { if (!drag) return; theta += (e.clientX - drag.x) * 0.008; drag.x = e.clientX; lastTouch = performance.now(); });
+    cv.addEventListener("pointerup", function () { drag = null; lastTouch = performance.now(); });
+    cv.addEventListener("pointercancel", function () { drag = null; });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !visible) t0 = 0; visible = v; }, { threshold: 0.15 }).observe(cv);
+    showCard();
+    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { towerRaf = requestAnimationFrame(draw); });
+  }
+
+  /* ---------- FX: payment schedule builds the tower (process) ---------- */
+  function buildPayBlock() {
+    var floors = "", wins = "";
+    for (var f = 0; f < 18; f++) floors += '<rect class="bp-floor" data-from="2" style="--k:' + f + '" x="150" y="' + (300 - 14 * (f + 1)) + '" width="120" height="13" rx="1"/>';
+    for (var r = 0; r < 18; r++) for (var c = 0; c < 5; c++) wins += '<rect class="bp-win" data-from="3" x="' + (158 + c * 22.5) + '" y="' + (303 - 14 * (r + 1)) + '" width="13" height="7" style="--k:' + ((r * 5 + c) % 23) + '"/>';
+    var svg = '<svg class="bp-svg" viewBox="0 0 420 340" role="img" aria-label="工程進度示意：依付款階段逐步蓋起大樓">' +
+      '<line class="bp-ground" x1="20" y1="302" x2="400" y2="302"/>' +
+      '<g class="bp-crane" data-from="0" data-to="8"><path d="M300 302 V40 M300 40 H390 M300 40 H250 M300 40 L330 20 L390 40 M300 60 L330 20 M372 40 V110"/><rect x="364" y="110" width="16" height="10"/></g>' +
+      '<rect class="bp-found" data-from="1" x="140" y="296" width="140" height="10"/>' +
+      floors +
+      '<g class="bp-wins">' + wins + "</g>" +
+      '<path class="bp-roof" data-from="4" d="M146 48 H274 M156 48 V34 H264 V48 M200 34 V18 H220 V34"/>' +
+      '<rect class="bp-skin" data-from="5" x="150" y="48" width="120" height="252"/>' +
+      '<path class="bp-sewer" data-from="6" d="M40 318 H380"/><path class="bp-drain" data-from="7" d="M40 326 H380"/><path class="bp-road" data-from="8" d="M20 334 H400"/>' +
+      '<g class="bp-key" data-from="9"><circle cx="350" cy="250" r="14"/><path d="M362 256 L392 274 M380 267 L386 260 M387 271 L392 265"/></g>' +
+      '<g class="bp-doc" data-from="10"><rect x="60" y="220" width="40" height="52" rx="3"/><path d="M68 236 H92 M68 246 H92 M68 256 H84"/></g>' +
+      '<g class="bp-chk" data-from="11"><circle cx="76" cy="186" r="11"/><path d="M70 186 L75 191 L83 181"/></g>' +
+      '<g class="bp-chk" data-from="12"><circle cx="104" cy="186" r="11"/><path d="M98 186 L103 191 L111 181"/></g>' +
+      "</svg>";
+    return '<div class="buildpay mt" data-reveal>' +
+      '<div class="bp-art">' + svg + "</div>" +
+      '<div class="bp-info"><div class="bp-cum"><span>累計付款</span><b class="bp-pct">0%</b></div>' +
+        '<div class="bp-stage"><span class="bp-no"></span><h3 class="bp-name"></h3><p class="bp-meta"></p></div>' +
+        '<div class="bp-ctrl"><button type="button" class="btn small ghost bp-play" aria-pressed="true">暫停</button><span class="note">點下方表格任一階段可直接跳到該階段</span></div>' +
+      "</div></div>";
+  }
+  var bpTimer = 0;
+  function initBuildPay(root) {
+    clearTimeout(bpTimer);
+    var w = $(".buildpay", root); if (!w) return;
+    var stage = -1, playing = !REDUCE, cumAt = [], c = 0, visible = false, shownPct = 0, pctRaf = 0;
+    SCHED.forEach(function (s) { c += s[2]; cumAt.push(c); });
+    var rows = $$(".paytable tbody tr", root), pctEl = $(".bp-pct", w), btn = $(".bp-play", w);
+    function setPct(target) {
+      cancelAnimationFrame(pctRaf); var from = shownPct, t0 = performance.now();
+      (function step(now) { var p = Math.min(1, (now - t0) / 600), v = from + (target - from) * (1 - Math.pow(1 - p, 3)); shownPct = v; pctEl.textContent = (Math.round(v * 10) / 10) + "%"; if (p < 1) pctRaf = requestAnimationFrame(step); })(t0);
+    }
+    function show(i) {
+      stage = i;
+      $$("[data-from]", w).forEach(function (el) {
+        var from = +el.getAttribute("data-from"), to = el.hasAttribute("data-to") ? +el.getAttribute("data-to") : 99;
+        el.classList.toggle("on", i >= from && i <= to);
+      });
+      w.classList.toggle("lit", i >= 9);
+      rows.forEach(function (r) { r.classList.toggle("now", +r.getAttribute("data-stage") === i); r.classList.toggle("done", +r.getAttribute("data-stage") < i); });
+      var s = SCHED[Math.max(0, i)];
+      $(".bp-no", w).textContent = i < 0 ? "" : s[0];
+      $(".bp-name", w).textContent = i < 0 ? "" : s[1];
+      $(".bp-meta", w).textContent = i < 0 ? "" : s[2] + "%・" + s[3];
+      setPct(i < 0 ? 0 : cumAt[i]);
+    }
+    function tick() {
+      clearTimeout(bpTimer);
+      if (!w.isConnected) return;
+      if (playing && visible) { show(stage >= SCHED.length - 1 ? -1 : stage + 1); }
+      bpTimer = setTimeout(tick, stage === SCHED.length - 1 ? 3600 : stage < 0 ? 900 : 1500);
+    }
+    function setPlay(p) { playing = p; btn.setAttribute("aria-pressed", p ? "true" : "false"); btn.textContent = p ? "暫停" : "播放"; }
+    btn.addEventListener("click", function () { setPlay(!playing); if (playing) tick(); });
+    rows.forEach(function (r) { r.addEventListener("click", function () { setPlay(false); show(+r.getAttribute("data-stage")); }); });
+    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { visible = es[0].isIntersecting; }, { threshold: 0.3 }).observe(w); else visible = true;
+    if (REDUCE) { show(SCHED.length - 1); setPlay(false); } else show(-1);
+    tick();
+  }
+
+  /* ---------- FX: scroll parallax on photos ---------- */
+  var PLX = [], plxTick = 0;
+  function initParallax(root) {
+    PLX = REDUCE ? [] : $$(".hero-bg, .mood img, .tower img, .gallery figure img, .proj img", root).map(function (el) { el.classList.add("plx"); return { el: el, amp: el.classList.contains("hero-bg") ? 46 : 26 }; });
+    runParallax();
+  }
+  function runParallax() {
+    plxTick = 0; var vh = innerHeight;
+    PLX.forEach(function (o) {
+      var r = o.el.parentNode.getBoundingClientRect(); if (r.bottom < -100 || r.top > vh + 100) return;
+      var c = (r.top + r.height / 2 - vh / 2) / vh;
+      o.el.style.translate = "0 " + (-c * o.amp).toFixed(1) + "px";
+    });
+  }
+  window.addEventListener("scroll", function () { if (PLX.length && !plxTick) plxTick = requestAnimationFrame(runParallax); }, { passive: true });
+
   /* ---------- overlay ---------- */
   var lastFocus = null;
   function openSheet(html, full) {
@@ -1933,7 +2127,7 @@
     // stagger reveal for common blocks
     var groups = [".grid", ".gallery", ".steps", ".numbers", ".hero-kpis", ".timeline", ".summary", ".projgrid", ".segs"];
     groups.forEach(function (g) { $$(g, root).forEach(function (p) { Array.prototype.forEach.call(p.children, function (c, i) { c.setAttribute("data-reveal", ""); c.style.setProperty("--d", Math.min(i, 10) * 70 + "ms"); }); }); });
-    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .footprint, .ring-wrap, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .hud-top h2, .lrt-head h2, .dev-strip, .tower, .mm2h-hero h1, .mh-lead", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
+    $$(".section > h1, .section > h2, .section > .lead, .section > h3, .mood, .footprint, .ring-wrap, .band, .dist, .paybar, .table-wrap, .planview, .radar-wrap, .luxe-inner > h2, .hud-top h2, .lrt-head h2, .t3-side h2, .dev-strip, .tower, .mm2h-hero h1, .mh-lead", root).forEach(function (el) { el.setAttribute("data-reveal", ""); });
     $$(".dist", root).forEach(function (l) { $$("li", l).forEach(function (li, i) { li.style.setProperty("--k", i); }); });
     var targets = $$("[data-reveal]", root);
     if (REDUCE || !("IntersectionObserver" in window)) { targets.forEach(function (el) { el.classList.add("in"); }); return; }
@@ -2015,6 +2209,10 @@
       initHud(main);
       initLrt(main);
       initGlobe(main);
+      initHeroScan(main);
+      initTower3d(main);
+      initBuildPay(main);
+      initParallax(main);
       initJump(main);
       startClock();
       if (id === "starbuy" && unlocked) startSync(); else stopSync();
