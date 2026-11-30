@@ -1903,87 +1903,55 @@
     { id: "6", lv: 6, tag: "6", zh: "6 樓・裙樓公設層", text: "整層六大主題公設：40 公尺泳池、健身房、瑜珈室、共享辦公室、社區交誼與親子區。", img: "assets/img/pool.jpg" },
     { id: "53a", lv: 54, tag: "53A", zh: "53A 樓・空中花園", text: "社區農園、空中草坪、露營區與空中 BBQ 休憩區，俯瞰吉隆坡夜景。", img: "assets/img/rooftop.jpg" }
   ];
+  // Level bands on the official facade render (assets/img/facade.jpg, 2318×2576 px).
+  // Measured on the render: ground 2361, podium roof (L6) 2113 → ~41 px per podium storey; tower ~37 px per storey;
+  // Skye tower x 1019–1532, podium from x 550.
+  var T3 = { x0: 1019, x1: 1532, px0: 550, y: { g: 2352, "3a": 2236, "6": 2113, "53a": 338 }, h: 44 };
   function towerBlock() {
+    var bands = TOWER_LV.map(function (L, i) {
+      var y = T3.y[L.id], x0 = L.id === "6" ? T3.px0 : T3.x0, w = T3.x1 - x0, lx = 1600;
+      return '<g class="t3-band" data-lv="' + i + '">' +
+        '<rect class="glow" x="' + x0 + '" y="' + (y - T3.h / 2) + '" width="' + w + '" height="' + T3.h + '" rx="6"/>' +
+        '<line class="edge" x1="' + x0 + '" y1="' + y + '" x2="' + T3.x1 + '" y2="' + y + '"/>' +
+        '<path class="lead" d="M' + (T3.x1 + 8) + " " + y + " H" + (lx - 14) + '"/>' +
+        '<g class="lab" transform="translate(' + lx + " " + y + ')"><rect x="-6" y="-46" width="' + (L.tag.length * 40 + 54) + '" height="92" rx="46"/><text x="' + (L.tag.length * 20 + 21) + '" y="22" text-anchor="middle">' + L.tag + "</text></g></g>";
+    }).join("");
+    var scan = REDUCE ? "" : '<rect class="t3-scan" x="' + (T3.x0 - 10) + '" width="' + (T3.x1 - T3.x0 + 20) + '" height="10" y="2361"><animate attributeName="y" values="2361;200;2361" keyTimes="0;0.85;1" dur="7s" repeatCount="indefinite"/></rect>';
     return '<div class="luxe tower3d mt-l" data-reveal><div class="t3-grid">' +
-      '<div class="t3-stage"><canvas class="t3-cv" role="img" aria-label="Aviera Skye 立體樓層剖面示意：大廳、遊戲室、裙樓公設層與空中花園的位置"></canvas></div>' +
+      '<div class="t3-stage"><svg class="t3-svg" viewBox="380 130 1450 2300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Aviera Skye 外觀與公設樓層：大廳、遊戲室、裙樓公設層與空中花園的位置">' +
+        '<defs><linearGradient id="t3tint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A0E0B" stop-opacity=".42"/><stop offset=".6" stop-color="#5A1A15" stop-opacity=".18"/><stop offset="1" stop-color="#2A0806" stop-opacity=".6"/></linearGradient></defs>' +
+        '<g class="t3-photo"><image href="' + src("assets/img/facade.jpg") + '" x="0" y="0" width="2318" height="2576" preserveAspectRatio="none"/></g>' +
+        '<rect class="t3-tint" x="0" y="0" width="2318" height="2576" fill="url(#t3tint)"/>' +
+        scan + bands +
+      "</svg></div>" +
       '<div class="t3-side"><div class="eyebrow light">Vertical Living</div><h2>一棟樓，四個生活樓層</h2>' +
-        '<p class="muted-light">點選樓層，看公設在哪一層。拖曳可旋轉大樓。</p>' +
+        '<p class="muted-light">點選樓層，看公設在 Aviera Skye 的哪一層。</p>' +
         '<div class="t3-chips">' + TOWER_LV.map(function (l, i) { return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === 2) + '"><b>' + l.tag + "</b>" + l.zh.replace(/^[^・]*・/, "") + "</button>"; }).join("") + "</div>" +
         '<div class="t3-card"></div>' +
-        '<p class="note light">樓層位置為示意，非比例；樓層編號依開發商資料。</p>' +
+        '<p class="note light">底圖為開發商外觀效果圖，樓層位置依圖面估算標示；樓層編號依開發商資料。</p>' +
       "</div></div></div>";
   }
-  var towerRaf = 0;
+  var towerTimer = 0;
   function initTower3d(root) {
-    cancelAnimationFrame(towerRaf);
+    clearInterval(towerTimer);
     var wrap = $(".tower3d", root); if (!wrap) return;
-    var cv = $(".t3-cv", wrap), ctx = cv.getContext("2d"), card = $(".t3-card", wrap); if (!ctx) return;
-    var W = 0, H = 0, dpr = 1, theta = 0.62, sel = 2, lastTouch = -1e9, drag = null, visible = true, t0 = 0, lastSel = performance.now();
-    var FLOORS = 57, POD = 6, PW = 2.6, PD = 1.5, TW = 1.05, TD = 0.85, TX = 0.35;
-    function cs(name) { return getComputedStyle(wrap).getPropertyValue(name).trim(); }
-    function size() { var w = cv.clientWidth, h = cv.clientHeight; if (w === W && h === H) return; W = w; H = h; dpr = Math.min(2, window.devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-    function showCard() {
-      var l = TOWER_LV[sel];
+    var card = $(".t3-card", wrap), sel = 2, lastTouch = -1e9;
+    function show(i) {
+      sel = i; var l = TOWER_LV[sel];
       card.innerHTML = '<img src="' + src(l.img) + '" alt=""><div><span class="tag">' + l.tag + "</span><h3>" + l.zh + "</h3><p>" + l.text + "</p></div>";
       card.classList.remove("swap"); void card.offsetWidth; card.classList.add("swap");
       $$(".t3-chips button", wrap).forEach(function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-lv") === sel ? "true" : "false"); });
+      $$(".t3-band", wrap).forEach(function (g) { g.classList.toggle("on", +g.getAttribute("data-lv") === sel); });
     }
-    function draw(now) {
-      if (!cv.isConnected) return;
-      towerRaf = requestAnimationFrame(draw);
-      if (!visible) return;
-      size(); if (!W) return;
-      if (!t0) t0 = now;
-      if (!REDUCE && !drag && now - lastTouch > 3500) theta += 0.0016;
-      if (!REDUCE && now - lastTouch > 9000 && now - lastSel > 4200) { sel = (sel + 1) % TOWER_LV.length; lastSel = now; showCard(); }
-      var grow = REDUCE ? 1 : Math.min(1, (now - t0) / 1600), ease = 1 - Math.pow(1 - grow, 3);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-      var PODX = 2.8, S = Math.min(W * 0.2, H * 0.24), hl = (H * 0.78) / (FLOORS - POD + POD * PODX), baseY = H * 0.9, cx = W * 0.47, ct = Math.cos(theta), st = Math.sin(theta);
-      function Y(lv) { return lv <= POD ? lv * PODX : POD * PODX + (lv - POD); }
-      function P(x, lv, z) { return [cx + (x * ct - z * st) * S, baseY - Y(lv) * hl * ease + (x * st + z * ct) * S * 0.42]; }
-      function rect(x0, z0, w, d, lv) { return [P(x0, lv, z0), P(x0 + w, lv, z0), P(x0 + w, lv, z0 + d), P(x0, lv, z0 + d)]; }
-      function poly(pts, fill, stroke, lw) { ctx.beginPath(); pts.forEach(function (p, i) { if (i) ctx.lineTo(p[0], p[1]); else ctx.moveTo(p[0], p[1]); }); ctx.closePath(); if (fill) { ctx.fillStyle = fill; ctx.fill(); } if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1; ctx.stroke(); } }
-      var gold = cs("--gold") || "#E8C27A", cream = "rgba(255,239,207,";
-      // ground shadow
-      var g0 = P(0, 0, 0), sh = ctx.createRadialGradient(g0[0], g0[1], 0, g0[0], g0[1], S * 2.4);
-      sh.addColorStop(0, "rgba(243,210,147,.22)"); sh.addColorStop(1, "rgba(243,210,147,0)");
-      ctx.fillStyle = sh; ctx.beginPath(); ctx.ellipse(g0[0], g0[1], S * 2.6, S * 1.05, 0, 0, 7); ctx.fill();
-      // podium
-      var px0 = -PW / 2, pz0 = -PD / 2;
-      for (var l = 0; l <= POD; l++) poly(rect(px0, pz0, PW, PD, l), l === 0 ? "rgba(255,239,207,.05)" : null, cream + (l === POD ? ".55)" : ".16)"), l === POD ? 1.2 : 0.8);
-      [[px0, pz0], [px0 + PW, pz0], [px0 + PW, pz0 + PD], [px0, pz0 + PD]].forEach(function (c) { var a = P(c[0], 0, c[1]), b = P(c[0], POD, c[1]); ctx.strokeStyle = cream + ".35)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
-      // tower
-      var tx0 = TX - TW / 2, tz0 = -TD / 2;
-      for (var k = POD; k <= FLOORS; k++) poly(rect(tx0, tz0, TW, TD, k), null, cream + (k % 5 === 0 ? ".26)" : ".09)"), k % 5 === 0 ? 0.9 : 0.6);
-      [[tx0, tz0], [tx0 + TW, tz0], [tx0 + TW, tz0 + TD], [tx0, tz0 + TD]].forEach(function (c) { var a = P(c[0], POD, c[1]), b = P(c[0], FLOORS, c[1]); ctx.strokeStyle = cream + ".45)"; ctx.lineWidth = 1.1; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke(); });
-      poly(rect(tx0, tz0, TW, TD, FLOORS), "rgba(255,239,207,.10)", cream + ".7)", 1.3);
-      // scan light running up the tower
-      if (!REDUCE) { var sl = ((now / 5200) % 1) * FLOORS; poly(rect(tx0 - 0.02, tz0 - 0.02, TW + 0.04, TD + 0.04, sl), "rgba(243,210,147,.10)", "rgba(243,210,147,.5)", 1); }
-      // highlighted levels
-      var labs = TOWER_LV.map(function (L) { var r = L.lv <= POD ? rect(px0, pz0, PW, PD, L.lv) : rect(tx0, tz0, TW, TD, L.lv); var rt = r.reduce(function (m, p) { return p[0] > m[0] ? p : m; }, r[0]); return { r: r, right: rt, y: rt[1] }; });
-      var order = labs.map(function (o, i) { return i; }).sort(function (a, b) { return labs[b].y - labs[a].y; });
-      for (var q = 1; q < order.length; q++) { var cur = labs[order[q]], prv = labs[order[q - 1]]; if (prv.y - cur.y < 24) cur.y = prv.y - 24; }
-      TOWER_LV.forEach(function (L, i) {
-        var on = i === sel, inPod = L.lv <= POD, r = inPod ? rect(px0, pz0, PW, PD, L.lv) : rect(tx0, tz0, TW, TD, L.lv);
-        var pulse = on && !REDUCE ? 0.5 + 0.5 * Math.sin(now / 320) : 1;
-        poly(r, on ? "rgba(243,210,147," + (0.28 + 0.22 * pulse).toFixed(3) + ")" : "rgba(243,210,147,.10)", on ? gold : "rgba(243,210,147,.55)", on ? 2.2 : 1);
-        // leader + label
-        var right = labs[i].right, lx = W * 0.9, ly = labs[i].y;
-        ctx.strokeStyle = on ? gold : "rgba(243,210,147,.45)"; ctx.lineWidth = on ? 1.6 : 1; ctx.setLineDash(on ? [] : [3, 4]);
-        ctx.beginPath(); ctx.moveTo(right[0] + 4, right[1]); ctx.lineTo(lx - 22, ly); ctx.lineTo(lx - 6, ly); ctx.stroke(); ctx.setLineDash([]);
-        ctx.fillStyle = on ? gold : "rgba(255,239,207,.75)"; ctx.font = (on ? "600 " : "500 ") + "15px 'Gilda Display', serif"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-        ctx.fillText(L.tag, lx, ly);
-      });
-    }
-    function pick(i) { sel = i; lastSel = performance.now(); lastTouch = lastSel; showCard(); }
-    wrap.addEventListener("click", function (e) { var b = e.target.closest(".t3-chips button"); if (b) pick(+b.getAttribute("data-lv")); });
-    cv.addEventListener("pointerdown", function (e) { drag = { x: e.clientX }; lastTouch = performance.now(); try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
-    cv.addEventListener("pointermove", function (e) { if (!drag) return; theta += (e.clientX - drag.x) * 0.008; drag.x = e.clientX; lastTouch = performance.now(); });
-    cv.addEventListener("pointerup", function () { drag = null; lastTouch = performance.now(); });
-    cv.addEventListener("pointercancel", function () { drag = null; });
-    if ("IntersectionObserver" in window) new IntersectionObserver(function (es) { var v = es[0].isIntersecting; if (v && !visible) t0 = 0; visible = v; }, { threshold: 0.15 }).observe(cv);
-    showCard();
-    (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { towerRaf = requestAnimationFrame(draw); });
+    wrap.addEventListener("click", function (e) {
+      var b = e.target.closest(".t3-chips button, .t3-band"); if (!b) return;
+      lastTouch = Date.now(); show(+b.getAttribute("data-lv"));
+    });
+    show(sel);
+    if (!REDUCE) towerTimer = setInterval(function () {
+      if (!wrap.isConnected) { clearInterval(towerTimer); return; }
+      if (Date.now() - lastTouch > 9000) show((sel + 1) % TOWER_LV.length);
+    }, 4200);
   }
 
   /* ---------- FX: payment schedule builds the tower (process) ---------- */

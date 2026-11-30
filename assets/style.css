@@ -1128,8 +1128,23 @@ html[lang="en"] .ring-card .rc-en, html[lang="en"] .sd-text .eyebrow { display: 
 /* ---------- FX: 3D floor section ---------- */
 .tower3d { border-radius: 22px; }
 .t3-grid { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 24px; padding: 34px 36px; align-items: center; }
-.t3-stage { position: relative; aspect-ratio: 1 / 1.05; }
-.t3-cv { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.t3-stage { position: relative; border-radius: 16px; overflow: hidden; aspect-ratio: 1450 / 2300; max-height: 720px; margin: 0 auto; width: 100%; box-shadow: 0 20px 50px rgba(20,4,3,.35); }
+.t3-svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.t3-photo { transform-origin: 1275px 1300px; animation: t3zoom 24s ease-in-out infinite alternate; }
+@keyframes t3zoom { from { transform: scale(1); } to { transform: scale(1.05); } }
+.t3-scan { fill: rgba(243,210,147,.55); filter: drop-shadow(0 0 18px rgba(243,210,147,.9)); mix-blend-mode: screen; }
+.t3-band { cursor: pointer; }
+.t3-band .glow { fill: rgba(243,210,147,.10); stroke: rgba(243,210,147,.45); stroke-width: 3; transition: fill .4s, stroke .4s; }
+.t3-band .edge { stroke: rgba(243,210,147,.0); stroke-width: 5; }
+.t3-band .lead { fill: none; stroke: rgba(243,210,147,.6); stroke-width: 3; stroke-dasharray: 10 10; }
+.t3-band .lab rect { fill: rgba(42,8,6,.78); stroke: rgba(243,210,147,.55); stroke-width: 3; }
+.t3-band .lab text { fill: #FFEFCF; font-family: "Gilda Display", serif; font-size: 62px; }
+.t3-band.on .glow { fill: rgba(243,210,147,.42); stroke: #F3D293; stroke-width: 5; filter: drop-shadow(0 0 22px rgba(243,210,147,.95)); animation: t3pulse 1.6s ease-in-out infinite; }
+.t3-band.on .lead { stroke: #F3D293; stroke-dasharray: none; stroke-width: 4; }
+.t3-band.on .lab rect { fill: #F3D293; stroke: #FFF6E0; }
+.t3-band.on .lab text { fill: #5A1A15; }
+@keyframes t3pulse { 50% { fill: rgba(243,210,147,.22); } }
+@media (prefers-reduced-motion: reduce) { .t3-photo, .t3-band.on .glow { animation: none; } }
 .t3-side h2 { margin: 8px 0 0; }
 .t3-side p { margin: 10px 0 0; }
 .t3-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 18px; }
