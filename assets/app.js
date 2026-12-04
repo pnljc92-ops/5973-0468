@@ -919,17 +919,17 @@
       ["親子", "The Family Zone", "兒童戲水池、兒童遊戲場、小小探險家花園、攀岩牆"],
       ["綠意", "The Green Haven", "都市農園、靜心花園"]
     ];
-    var pics = [["pool.jpg", "40 公尺泳池（6 樓裙樓）", "full"], ["rooftop.jpg", "53A 樓空中花園・夜景", "wide"], ["gym.jpg", "健身房（6 樓）"], ["yoga.jpg", "瑜珈室（6 樓）"], ["lobby-b.jpg", "Aviera Skye 大廳", "wide"], ["lobby-flex.jpg", "Aviera Flex 大廳", "wide"], ["coworking.jpg", "共享辦公室（6 樓）"], ["games.jpg", "遊戲室（3A 樓）"], ["playground.jpg", "兒童遊戲場・攀岩牆", "wide"]];
+    var pics = [["pool.jpg", "40 公尺泳池（6 樓裙樓）", "full"], ["rooftop.jpg", "頂樓花園（Flex 35 樓／Skye 53A 樓）", "wide"], ["gym.jpg", "健身房（6 樓）"], ["yoga.jpg", "瑜珈室（6 樓）"], ["lobby-b.jpg", "Aviera Skye 大廳", "wide"], ["lobby-flex.jpg", "Aviera Flex 大廳", "wide"], ["coworking.jpg", "共享辦公室（6 樓）"], ["games.jpg", "遊戲室（3A 樓）"], ["playground.jpg", "兒童遊戲場・攀岩牆", "wide"]];
     return '<section class="section view">' +
       '<div class="eyebrow">Facilities</div>' +
-      "<h1>27 項裙樓公設＋空中花園</h1>" +
-      '<p class="lead">6 樓裙樓整層規劃六大主題公設；Aviera Skye 頂樓 53A 樓另有空中花園：社區農園、空中草坪、露營區與空中 BBQ 休憩區。</p>' +
+      "<h1>27 項裙樓公設＋兩座頂樓花園</h1>" +
+      '<p class="lead">6 樓裙樓整層規劃 27 項公設、六大主題；3A 樓設遊戲室；Aviera Flex 35 樓與 Aviera Skye 53A 樓各有一座頂樓花園。</p>' +
       towerBlock() +
       mood("assets/img/mood-active.jpg", "An Urban Retreat", "下樓就是健身房、瑜珈室與 40 公尺泳池") +
       '<div class="gallery mt">' + pics.map(function (p) { var s = "assets/img/" + p[0]; return '<figure class="' + (p[2] || "") + '" data-zoom="' + s + '"><img loading="lazy" src="' + src(s) + '" alt="' + p[1] + ' 效果圖"><figcaption>' + p[1] + "</figcaption></figure>"; }).join("") + "</div>" +
       '<div class="grid g3 mt-l">' + groups.map(function (g) { return '<div class="card"><div class="eyebrow">' + g[1] + "</div><h3 class=\"mt-s\">" + g[0] + "</h3><p>" + g[2] + "</p></div>"; }).join("") + "</div>" +
       '<div class="grid g2 mt">' +
-        '<div class="band"><h3>53A 樓・空中花園</h3><p style="margin:8px 0 0">社區農園、空中草坪、露營區、空中 BBQ 休憩區。</p></div>' +
+        '<div class="band"><h3>35 樓・53A 樓 頂樓花園</h3><p style="margin:8px 0 0">Aviera Flex 35 樓、Aviera Skye 53A 樓：都市社區農園、空中草坪、豪華露營區、空中 BBQ 休憩區、坡道通道。</p></div>' +
         '<div class="band"><h3>3A 樓・遊戲室</h3><p style="margin:8px 0 0">約 1,583 平方呎，桌球、撞球、棋藝桌與遊戲機。</p></div>' +
       "</div>" +
       shortNote() + "</section>";
@@ -1897,38 +1897,40 @@
   }
 
   /* ---------- FX: 3D floor section (facilities) ---------- */
+  // Facility levels exactly as the developer's Sales Kit (Elevation Plan, Facilities Plan, Rooftop Garden plans, CGI captions):
+  // L3A Games Room · Podium L6 (27 facilities in 6 zones) · Aviera Flex L35 Rooftop Garden · Aviera Skye L53A Rooftop Garden.
+  var ROOF_ITEMS = "都市社區農園、空中草坪、豪華露營區、空中 BBQ 休憩區、坡道通道。";
   var TOWER_LV = [
-    { id: "g", lv: 0, m3: { y: 1.5, area: "skye", ax: -32, az: 62 }, tag: "G", zh: "地面層・大廳", text: "Aviera Skye 大廳與訪客大廳；大廳前設有電動車充電車位。", img: "assets/img/lobby-b.jpg" },
-    { id: "3a", lv: 3, m3: { y: 13.5, area: "skye", ax: 36, az: 62 }, tag: "3A", zh: "3A 樓・遊戲室", text: "約 1,583 平方呎，桌球、撞球、棋藝桌與遊戲機。", img: "assets/img/games.jpg" },
-    { id: "6", lv: 6, m3: { y: 18.6, area: "podium", ax: -36, az: -18 }, tag: "6", zh: "6 樓・裙樓公設層", text: "整層六大主題公設：40 公尺泳池、健身房、瑜珈室、共享辦公室、社區交誼與親子區。", img: "assets/img/pool.jpg" },
-    { id: "53a", lv: 54, m3: { y: 180, area: "skye", ax: 34, az: 42 }, tag: "53A", zh: "53A 樓・空中花園", text: "社區農園、空中草坪、露營區與空中 BBQ 休憩區，俯瞰吉隆坡夜景。", img: "assets/img/rooftop.jpg" }
+    { id: "3a", m3: { y: 13.5, area: "skye", ax: 36, az: 62 }, tag: "3A", chip: "遊戲室", zh: "3A 樓・遊戲室 Games Room", text: "約 1,583 平方呎，桌球、撞球、棋藝桌與遊戲機。", img: "assets/img/games.jpg" },
+    { id: "6", m3: { y: 18.6, area: "podium", ax: -36, az: -18 }, tag: "6", chip: "裙樓公設層", zh: "6 樓・裙樓公設層 Podium Facilities", text: "27 項公設、六大主題：社區交誼、工作空間、運動、水岸休閒、親子、綠意。含 40 公尺泳池、健身房、瑜珈室、共享辦公室、Podcast 錄音室與攀岩牆。", img: "assets/img/pool.jpg" },
+    { id: "35", m3: { y: 120.4, area: "flex", roof: true, ax: 31, az: -52 }, tag: "35", chip: "Flex 頂樓花園", zh: "35 樓・Aviera Flex 頂樓花園 Rooftop Garden", text: ROOF_ITEMS, img: "assets/img/rooftop.jpg" },
+    { id: "53a", m3: { y: 179.8, area: "skye", roof: true, ax: 34, az: 42 }, tag: "53A", chip: "Skye 頂樓花園", zh: "53A 樓・Aviera Skye 頂樓花園 Rooftop Garden", text: ROOF_ITEMS, img: "assets/img/rooftop.jpg" }
   ];
-  // Level bands on the official facade render (assets/img/facade.jpg, 2318×2576 px).
-  // Measured on the render: ground 2361, podium roof (L6) 2113 → ~41 px per podium storey; tower ~37 px per storey;
-  // Skye tower x 1019–1532, podium from x 550.
-  var T3 = { x0: 1019, x1: 1532, px0: 550, y: { g: 2352, "3a": 2236, "6": 2113, "53a": 338 }, h: 44 };
+  // Level bands on the official facade render (assets/img/facade.jpg, 2318×2576 px), measured on the render:
+  // L3A on Skye podium; L6 = podium roof; Flex rooftop garden (trees visible) at y≈1245, x 775–915; Skye 53A rooftop garden (east block) at y≈590, x 1470–1535.
+  var T3 = { h: 44, lv: { "3a": { y: 2236, x0: 1019, x1: 1532 }, "6": { y: 2113, x0: 550, x1: 1532 }, "35": { y: 1245, x0: 770, x1: 920, left: true }, "53a": { y: 590, x0: 1465, x1: 1540 } } };
   function towerBlock() {
     var bands = TOWER_LV.map(function (L, i) {
-      var y = T3.y[L.id], x0 = L.id === "6" ? T3.px0 : T3.x0, w = T3.x1 - x0, lx = 1600;
+      var P = T3.lv[L.id], y = P.y, x0 = P.x0, x1 = P.x1, w = x1 - x0, lw = L.tag.length * 40 + 54, lx = P.left ? 420 : 1600;
       return '<g class="t3-band" data-lv="' + i + '">' +
         '<rect class="glow" x="' + x0 + '" y="' + (y - T3.h / 2) + '" width="' + w + '" height="' + T3.h + '" rx="6"/>' +
-        '<line class="edge" x1="' + x0 + '" y1="' + y + '" x2="' + T3.x1 + '" y2="' + y + '"/>' +
-        '<path class="lead" d="M' + (T3.x1 + 8) + " " + y + " H" + (lx - 14) + '"/>' +
+        '<line class="edge" x1="' + x0 + '" y1="' + y + '" x2="' + x1 + '" y2="' + y + '"/>' +
+        (P.left ? '<path class="lead" d="M' + (x0 - 8) + " " + y + " H" + (lx + lw + 8) + '"/>' : '<path class="lead" d="M' + (x1 + 8) + " " + y + " H" + (lx - 14) + '"/>') +
         '<g class="lab" transform="translate(' + lx + " " + y + ')"><rect x="-6" y="-46" width="' + (L.tag.length * 40 + 54) + '" height="92" rx="46"/><text x="' + (L.tag.length * 20 + 21) + '" y="22" text-anchor="middle">' + L.tag + "</text></g></g>";
     }).join("");
-    var scan = REDUCE ? "" : '<rect class="t3-scan" x="' + (T3.x0 - 10) + '" width="' + (T3.x1 - T3.x0 + 20) + '" height="10" y="2361"><animate attributeName="y" values="2361;200;2361" keyTimes="0;0.85;1" dur="7s" repeatCount="indefinite"/></rect>';
+    var scan = REDUCE ? "" : '<rect class="t3-scan" x="1009" width="533" height="10" y="2361"><animate attributeName="y" values="2361;200;2361" keyTimes="0;0.85;1" dur="7s" repeatCount="indefinite"/></rect>';
     return '<div class="luxe tower3d mt-l" data-reveal><div class="t3-grid">' +
       '<div class="t3-stage-wrap"><div class="t3-mode" role="group" aria-label="切換檢視"><button type="button" data-mode="3d" aria-pressed="true">3D 模型</button><button type="button" data-mode="photo" aria-pressed="false">外觀效果圖</button></div>' +
       '<div class="t3-stage m3" data-view="3d"><div class="m3-host"></div><span class="m3-hint">拖曳旋轉・雙指縮放</span></div>' +
-      '<div class="t3-stage photo" data-view="photo" hidden><svg class="t3-svg" viewBox="380 130 1450 2300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Aviera Skye 外觀與公設樓層：大廳、遊戲室、裙樓公設層與空中花園的位置">' +
+      '<div class="t3-stage photo" data-view="photo" hidden><svg class="t3-svg" viewBox="380 130 1450 2300" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Aviera 外觀與公設樓層：3A 遊戲室、6 樓裙樓公設層、Flex 35 樓與 Skye 53A 樓頂樓花園的位置">' +
         '<defs><linearGradient id="t3tint" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A0E0B" stop-opacity=".42"/><stop offset=".6" stop-color="#5A1A15" stop-opacity=".18"/><stop offset="1" stop-color="#2A0806" stop-opacity=".6"/></linearGradient></defs>' +
         '<g class="t3-photo"><image href="' + src("assets/img/facade.jpg") + '" x="0" y="0" width="2318" height="2576" preserveAspectRatio="none"/></g>' +
         '<rect class="t3-tint" x="0" y="0" width="2318" height="2576" fill="url(#t3tint)"/>' +
         scan + bands +
       "</svg></div></div>" +
-      '<div class="t3-side"><div class="eyebrow light">Vertical Living</div><h2>一棟樓，四個生活樓層</h2>' +
-        '<p class="muted-light">點選樓層，看公設在 Aviera Skye 的哪一層。</p>' +
-        '<div class="t3-chips">' + TOWER_LV.map(function (l, i) { return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === 2) + '"><b>' + l.tag + "</b>" + l.zh.replace(/^[^・]*・/, "") + "</button>"; }).join("") + "</div>" +
+      '<div class="t3-side"><div class="eyebrow light">Vertical Living</div><h2>兩棟樓，四個公設樓層</h2>' +
+        '<p class="muted-light">依開發商 Sales Kit 標示。點選樓層，看公設在哪一層。</p>' +
+        '<div class="t3-chips">' + TOWER_LV.map(function (l, i) { return '<button type="button" data-lv="' + i + '" aria-pressed="' + (i === 1) + '"><b>' + l.tag + "</b>" + l.chip + "</button>"; }).join("") + "</div>" +
         '<div class="t3-card"></div>' +
         '<p class="note light">3D 模型依開發商核准建築圖（剖面與立面）及單位平面圖建立之量體示意，非實際外觀；外觀效果圖為藝術家構想。樓層編號依開發商資料。</p>' +
       "</div></div></div>";
@@ -1939,7 +1941,7 @@
     clearInterval(towerTimer);
     if (towerModel) { towerModel.destroy(); towerModel = null; }
     var wrap = $(".tower3d", root); if (!wrap) return;
-    var card = $(".t3-card", wrap), sel = 2, lastTouch = -1e9;
+    var card = $(".t3-card", wrap), sel = 1, lastTouch = -1e9;
     function setMode(m) {
       $$(".t3-mode button", wrap).forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-mode") === m ? "true" : "false"); });
       $$(".t3-stage", wrap).forEach(function (s) { s.hidden = s.getAttribute("data-view") !== m; });
@@ -1948,7 +1950,7 @@
     function mount3d() {
       if (towerModel || !wrap.isConnected) return;
       var wp = document.getElementById("wipe"); if (wp && !wp.hidden) { setTimeout(mount3d, 200); return; } // never compete with the chapter transition
-      towerModel = window.AviModel.mount($(".m3-host", wrap), { reduce: REDUCE, levels: TOWER_LV.map(function (l) { return { tag: l.tag, y: l.m3.y, area: l.m3.area, ax: l.m3.ax, az: l.m3.az }; }), onPick: function (i) { lastTouch = Date.now(); show(i); } });
+      towerModel = window.AviModel.mount($(".m3-host", wrap), { reduce: REDUCE, levels: TOWER_LV.map(function (l) { return { tag: l.tag, y: l.m3.y, area: l.m3.area, roof: !!l.m3.roof, ax: l.m3.ax, az: l.m3.az }; }), onPick: function (i) { lastTouch = Date.now(); show(i); } });
       towerModel.select(sel);
     }
     if (can3d) {

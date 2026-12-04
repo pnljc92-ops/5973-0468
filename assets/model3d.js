@@ -138,7 +138,10 @@
     var glowMat = function (o) { return new T.MeshBasicMaterial({ color: 0xF3D293, transparent: true, opacity: o, depthWrite: false, blending: T.AdditiveBlending }); };
     var slabs = levels.map(function (L) {
       var g = new T.Group(), y = L.y;
-      var rects = L.area === "podium" ? [[-podW / 2 - 1, -podD / 2 - 1, podW + 2, podD + 2]] : shapeOf(SKYE, 1.2, y);
+      var tw = L.area === "flex" ? FLEX : SKYE;
+      var rects = L.area === "podium" ? [[-podW / 2 - 1, -podD / 2 - 1, podW + 2, podD + 2]]
+        : L.roof ? shapeOf({ blocks: tw.blocks.filter(function (k) { return Math.abs(k[4] - y) < 1; }) }, 1.2) // rooftop garden: only the roof it sits on
+        : shapeOf(tw, 1.2, y);
       rects.forEach(function (r) {
         var m = new T.Mesh(new T.BoxGeometry(r[2], L.area === "podium" ? 1.2 : 3.2, r[3]), glowMat(0.55)); m.position.set(r[0] + r[2] / 2, y, r[1] + r[3] / 2); g.add(m);
         var e = new T.LineSegments(new T.EdgesGeometry(new T.BoxGeometry(r[2], L.area === "podium" ? 1.2 : 3.2, r[3])), new T.LineBasicMaterial({ color: 0xFFF1D0 })); e.position.copy(m.position); g.add(e);
