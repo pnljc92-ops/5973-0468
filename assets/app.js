@@ -1901,10 +1901,10 @@
   // L3A Games Room · Podium L6 (27 facilities in 6 zones) · Aviera Flex L35 Rooftop Garden · Aviera Skye L53A Rooftop Garden.
   var ROOF_ITEMS = "都市社區農園、空中草坪、豪華露營區、空中 BBQ 休憩區、坡道通道。";
   var TOWER_LV = [
-    { id: "3a", m3: { y: 13.5, area: "skye", ax: 36, az: 62 }, tag: "3A", chip: "遊戲室", zh: "3A 樓・遊戲室 Games Room", text: "約 1,583 平方呎，桌球、撞球、棋藝桌與遊戲機。", img: "assets/img/games.jpg" },
-    { id: "6", m3: { y: 18.6, area: "podium", ax: -36, az: -18 }, tag: "6", chip: "裙樓公設層", zh: "6 樓・裙樓公設層 Podium Facilities", text: "27 項公設、六大主題：社區交誼、工作空間、運動、水岸休閒、親子、綠意。含 40 公尺泳池、健身房、瑜珈室、共享辦公室、Podcast 錄音室與攀岩牆。", img: "assets/img/pool.jpg" },
-    { id: "35", m3: { y: 120.4, area: "flex", roof: true, ax: 31, az: -52 }, tag: "35", chip: "Flex 頂樓花園", zh: "35 樓・Aviera Flex 頂樓花園 Rooftop Garden", text: ROOF_ITEMS, img: "assets/img/rooftop.jpg" },
-    { id: "53a", m3: { y: 179.8, area: "skye", roof: true, ax: 34, az: 42 }, tag: "53A", chip: "Skye 頂樓花園", zh: "53A 樓・Aviera Skye 頂樓花園 Rooftop Garden", text: ROOF_ITEMS, img: "assets/img/rooftop.jpg" }
+    { id: "3a", m3: { zone: "3a" }, tag: "3A", chip: "遊戲室", zh: "3A 樓・遊戲室 Games Room", text: "約 1,583 平方呎，桌球、撞球、棋藝桌與遊戲機。", img: "assets/img/games.jpg" },
+    { id: "6", m3: { zone: "6" }, tag: "6", chip: "裙樓公設層", zh: "6 樓・裙樓公設層 Podium Facilities", text: "27 項公設、六大主題：社區交誼、工作空間、運動、水岸休閒、親子、綠意。含 40 公尺泳池、健身房、瑜珈室、共享辦公室、Podcast 錄音室與攀岩牆。", img: "assets/img/pool.jpg" },
+    { id: "35", m3: { zone: "35" }, tag: "35", chip: "Flex 頂樓花園", zh: "35 樓・Aviera Flex 頂樓花園 Rooftop Garden", text: ROOF_ITEMS, img: "assets/img/rooftop.jpg" },
+    { id: "53a", m3: { zone: "53a" }, tag: "53A", chip: "Skye 頂樓花園", zh: "53A 樓・Aviera Skye 頂樓花園 Rooftop Garden", text: ROOF_ITEMS, img: "assets/img/rooftop.jpg" }
   ];
   // Level bands on the official facade render (assets/img/facade.jpg, 2318×2576 px), measured on the render:
   // L3A on Skye podium; L6 = podium roof; Flex rooftop garden (trees visible) at y≈1245, x 775–915; Skye 53A rooftop garden (east block) at y≈590, x 1470–1535.
@@ -1950,7 +1950,7 @@
     function mount3d() {
       if (towerModel || !wrap.isConnected) return;
       var wp = document.getElementById("wipe"); if (wp && !wp.hidden) { setTimeout(mount3d, 200); return; } // never compete with the chapter transition
-      towerModel = window.AviModel.mount($(".m3-host", wrap), { reduce: REDUCE, levels: TOWER_LV.map(function (l) { return { tag: l.tag, y: l.m3.y, area: l.m3.area, roof: !!l.m3.roof, ax: l.m3.ax, az: l.m3.az }; }), onPick: function (i) { lastTouch = Date.now(); show(i); } });
+      towerModel = window.AviModel.mount($(".m3-host", wrap), { reduce: REDUCE, levels: TOWER_LV.map(function (l) { return { tag: l.tag, zone: l.m3.zone }; }), onPick: function (i) { lastTouch = Date.now(); show(i); } });
       towerModel.select(sel);
     }
     if (can3d) {
