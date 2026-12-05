@@ -235,6 +235,8 @@ window.AVIERA_EN = {
   "{n} 號單位（E{n}）": "Unit {0} (E{1})",
   "{n} 號單位（D{n}）": "Unit {0} (D{1})",
   "B-{n}-{n} 單位位置圖": "Unit B-{0}-{1} location plan",
+  "北・公設景觀／吉隆坡城市": "NORTH · PODIUM FACILITIES / KL CITY VIEW",
+  "南・孟沙南辦公大樓": "SOUTH · BANGSAR SOUTH OFFICE TOWERS",
   "醫療": "Medical",
   "教育": "Education",
   "處・{n} 公里內": "places within {n} km",

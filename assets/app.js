@@ -1860,7 +1860,7 @@
     return '<div class="keyplan mt">' +
       '<div class="kp-head"><span>Level ' + (l6 ? "6" : "8 – 52") + "</span></div>" +
       '<svg viewBox="150 120 1800 1130" role="img" aria-label="' + u.u + ' 單位位置圖">' +
-        '<text x="1030" y="170" class="kp-dir">LANDSCAPED PODIUM</text><text x="1030" y="1225" class="kp-dir">BANGSAR SOUTH</text>' +
+        '<text x="1030" y="170" class="kp-dir">北・公設景觀／吉隆坡城市</text><text x="1030" y="1225" class="kp-dir">南・孟沙南辦公大樓</text>' +
         '<g transform="translate(1835 1080)"><path d="M0 -70 L28 0 L0 -14 L-28 0 Z" class="kp-n"/><text x="0" y="60" class="kp-dir">N</text></g>' +
         west + corr + core + units +
       "</svg>" +
