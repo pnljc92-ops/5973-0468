@@ -1346,6 +1346,30 @@ html[lang="en"] .ring-card .rc-en, html[lang="en"] .sd-text .eyebrow { display: 
 .m3-lab.on { background: #F3D293; color: #5A1A15; border-color: #FFF6E0; box-shadow: 0 0 16px rgba(243,210,147,.8); }
 .m3-hint { position: absolute; right: 12px; bottom: 10px; z-index: 2; font-size: 12px; color: rgba(255,239,207,.7); letter-spacing: .06em; pointer-events: none; }
 
+/* ---------- unit key plan (unit sheet) ---------- */
+.keyplan { background: #E3DCCF; border-radius: 14px; padding: 16px 18px 14px; }
+.kp-head { display: flex; align-items: baseline; gap: 12px; color: var(--aura); }
+.kp-head b { font: 400 22px "Gilda Display", serif; }
+.kp-head span { font-size: 15px; color: #6B5A4E; }
+.keyplan svg { display: block; width: 100%; height: auto; margin-top: 6px; }
+.kp-u rect { fill: #FBF2E4; stroke: #8C6A5C; stroke-width: 3; }
+.kp-u text { text-anchor: middle; font-family: "Gilda Display", serif; }
+.kp-type { font-size: 50px; fill: #2B201B; }
+.kp-no { font-size: 50px; fill: #7A2620; font-weight: 700; }
+.kp-u.on rect { fill: #7A2620; stroke: #5A1A15; stroke-width: 5; }
+.kp-u.on text { fill: #FFF6E6; }
+.motion .kp-u.on rect { animation: kpPulse 1.8s ease-in-out infinite; }
+@keyframes kpPulse { 50% { fill: #A13A2F; } }
+.kp-core { fill: #E9DFD2; stroke: #8C3A30; stroke-width: 4; }
+.kp-corr { fill: #DCD4C6; }
+.kp-void { fill: none; stroke: #8C6A5C; stroke-width: 3; stroke-dasharray: 14 10; }
+.kp-void-t { text-anchor: middle; font-size: 40px; letter-spacing: .2em; fill: #9A8A7C; }
+.kp-dir { text-anchor: middle; font-size: 40px; letter-spacing: .12em; fill: #6B5A4E; }
+.kp-n { fill: #7A2620; }
+.kp-cap { margin: 8px 0 0; font-size: 15px; color: #4A3A32; display: flex; align-items: center; gap: 8px; }
+.kp-cap i { width: 14px; height: 14px; border-radius: 3px; background: #7A2620; display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .kp-u.on rect { animation: none; } }
+
 </style>
 </head>
 <body>
@@ -2819,7 +2843,7 @@ html[lang="en"] .ring-card .rc-en, html[lang="en"] .sd-text .eyebrow { display: 
 })();
 
 </script>
-<script>window.AVIERA_BUILD = "2026-12-04 23:01";</script>
+<script>window.AVIERA_BUILD = "2026-12-05 13:19";</script>
 <script>
 /* =========================================================
    AVIERA 台灣說明會 iPad 網頁 — 資料檔
@@ -3207,6 +3231,12 @@ window.AVIERA_EN = {
   "{n}A 樓・遊戲室 Games Room": "Level {0}A · Games Room",
   "Aviera Skye 頂樓花園 Rooftop Garden": "Aviera Skye Rooftop Garden",
   "{n}A 樓・Aviera Skye 頂樓花園 Rooftop Garden": "Level {0}A · Aviera Skye Rooftop Garden",
+  "{n} 樓・{n} 號單位（E{n}）": "Level {0} · Unit {1} (E{2})",
+  "{n} 樓・{n} 號單位（D{n}）": "Level {0} · Unit {1} (D{2})",
+  "{n} 樓・{n}A 號單位（D{n}）": "Level {0} · Unit {1}A (D{2})",
+  "{n} 號單位（E{n}）": "Unit {0} (E{1})",
+  "{n} 號單位（D{n}）": "Unit {0} (D{1})",
+  "B-{n}-{n} 單位位置圖": "Unit B-{0}-{1} location plan",
   "醫療": "Medical",
   "教育": "Education",
   "處・{n} 公里內": "places within {n} km",
@@ -5547,6 +5577,42 @@ window.AVIERA_EN = {
     $("#rsNetNtd").textContent = INTL() ? "" : "年淨收約 NT$ " + ntdN(yr - mgmt * 12);
   }
 
+  /* ---------- Aviera Skye key plan: where the unit sits on its floor (Units Plan key plans) ---------- */
+  // Level 8–52 typical floor (18 units) and Level 6 (private-terrace units, east wing only). Coordinates in a 2000×1300 frame, north up.
+  var KEY_TYP = [
+    ["01", "D3", 1007, 228, 158, 284], ["02", "D1", 1165, 228, 155, 284], ["03", "D2", 1320, 228, 160, 284], ["03A", "D1", 1480, 228, 160, 284], ["05", "E2", 1640, 228, 218, 284],
+    ["15", "E1", 245, 500, 222, 288], ["16", "D2", 467, 500, 161, 288], ["17", "D1", 628, 500, 157, 288], ["18", "D2", 785, 500, 160, 288],
+    ["08", "D1", 1323, 560, 157, 285], ["07", "D2", 1480, 560, 160, 285], ["06", "E1", 1640, 560, 218, 285],
+    ["13A", "E2", 245, 833, 222, 300], ["13", "D1", 467, 833, 163, 300], ["12", "D2", 630, 833, 157, 300], ["11", "D1", 787, 833, 160, 300], ["10", "D2", 947, 833, 158, 300], ["09", "E1", 1105, 833, 215, 300]
+  ];
+  var KEY_L6 = [
+    ["01", "D7", 1007, 228, 158, 284], ["02", "D6", 1165, 228, 155, 284], ["03", "D7", 1320, 228, 160, 284], ["03A", "D6", 1480, 228, 160, 284], ["05", "E4", 1640, 228, 218, 284],
+    ["08", "D4", 1323, 560, 157, 285], ["07", "D5", 1480, 560, 160, 285], ["06", "E3", 1640, 560, 218, 285]
+  ];
+  function unitNo(id) { var n = id.split("-")[2] || ""; return /^\d$/.test(n) ? "0" + n : n; }
+  function keyPlan(u) {
+    var fl = floorOf(u.u), no = unitNo(u.u), l6 = fl === 6, cells = l6 ? KEY_L6 : KEY_TYP;
+    var core = '<rect x="945" y="515" width="85" height="273" class="kp-core"/><rect x="1103" y="560" width="220" height="228" class="kp-core"/>' +
+      '<rect x="193" y="785" width="125" height="63" class="kp-core"/><rect x="1785" y="497" width="127" height="66" class="kp-core"/>';
+    var corr = '<rect x="245" y="788" width="1078" height="45" class="kp-corr"/><rect x="1165" y="512" width="693" height="48" class="kp-corr"/><rect x="1030" y="515" width="73" height="273" class="kp-corr"/>';
+    var west = l6 ? '<rect x="245" y="500" width="1078" height="633" class="kp-void"/><text x="784" y="830" class="kp-void-t">PODIUM</text>' : "";
+    var units = cells.map(function (c) {
+      var on = c[0] === no, cx = c[2] + c[4] / 2, cy = c[3] + c[5] / 2;
+      return '<g class="kp-u' + (on ? " on" : "") + '"><rect x="' + c[2] + '" y="' + c[3] + '" width="' + c[4] + '" height="' + c[5] + '"/>' +
+        '<text x="' + cx + '" y="' + (cy - 14) + '" class="kp-type">' + c[1] + '</text><text x="' + cx + '" y="' + (cy + 52) + '" class="kp-no">' + c[0] + "</text></g>";
+    }).join("");
+    var hit = cells.some(function (c) { return c[0] === no; });
+    return '<div class="keyplan mt">' +
+      '<div class="kp-head"><b>Aviera Skye</b><span>Level ' + (l6 ? "6" : "8 – 52") + "</span></div>" +
+      '<svg viewBox="150 120 1800 1130" role="img" aria-label="' + u.u + ' 單位位置圖">' +
+        '<text x="1030" y="170" class="kp-dir">LANDSCAPED PODIUM</text><text x="1030" y="1225" class="kp-dir">BANGSAR SOUTH</text>' +
+        '<g transform="translate(1835 1080)"><path d="M0 -70 L28 0 L0 -14 L-28 0 Z" class="kp-n"/><text x="0" y="60" class="kp-dir">N</text></g>' +
+        west + corr + core + units +
+      "</svg>" +
+      (hit ? '<p class="kp-cap"><i></i>' + fl + " 樓・" + no + " 號單位（" + u.type + "）</p>" : "") +
+    "</div>";
+  }
+
   function unitSheet(id) {
     var u = UNITS.filter(function (x) { return x.u === id; })[0]; if (!u) return;
     var c = calc(u), t = TYPES[u.type] || {}, st = statuses[u.u] || "open";
@@ -5561,7 +5627,7 @@ window.AVIERA_EN = {
       "</div>" +
       (u.bumi ? '<p class="note" style="color:var(--warn)">內部備註：原始名單標示 BUMI，請先向開發商確認此單位是否開放外國人購買。</p>' : "") +
       '<div class="planview mt">' +
-        '<div class="planimg" data-zoom="' + p + '"><img src="' + src(p) + '" alt="' + u.type + ' 戶型平面圖"></div>' +
+        '<div><div class="planimg" data-zoom="' + p + '"><img src="' + src(p) + '" alt="' + u.type + ' 戶型平面圖"></div>' + keyPlan(u) + "</div>" +
         "<div>" +
           "<h3>現金購屋試算</h3>" +
           '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>項目</th><th class="num">馬幣</th>' + (INTL() ? "" : '<th class="num">台幣</th>') + '</tr></thead><tbody>' +

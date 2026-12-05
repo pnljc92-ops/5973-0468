@@ -1214,3 +1214,27 @@ html[lang="en"] .ring-card .rc-en, html[lang="en"] .sd-text .eyebrow { display: 
 .m3-lab::before { content: ""; position: absolute; left: -10px; top: 50%; width: 10px; height: 1px; background: rgba(243,210,147,.7); }
 .m3-lab.on { background: #F3D293; color: #5A1A15; border-color: #FFF6E0; box-shadow: 0 0 16px rgba(243,210,147,.8); }
 .m3-hint { position: absolute; right: 12px; bottom: 10px; z-index: 2; font-size: 12px; color: rgba(255,239,207,.7); letter-spacing: .06em; pointer-events: none; }
+
+/* ---------- unit key plan (unit sheet) ---------- */
+.keyplan { background: #E3DCCF; border-radius: 14px; padding: 16px 18px 14px; }
+.kp-head { display: flex; align-items: baseline; gap: 12px; color: var(--aura); }
+.kp-head b { font: 400 22px "Gilda Display", serif; }
+.kp-head span { font-size: 15px; color: #6B5A4E; }
+.keyplan svg { display: block; width: 100%; height: auto; margin-top: 6px; }
+.kp-u rect { fill: #FBF2E4; stroke: #8C6A5C; stroke-width: 3; }
+.kp-u text { text-anchor: middle; font-family: "Gilda Display", serif; }
+.kp-type { font-size: 50px; fill: #2B201B; }
+.kp-no { font-size: 50px; fill: #7A2620; font-weight: 700; }
+.kp-u.on rect { fill: #7A2620; stroke: #5A1A15; stroke-width: 5; }
+.kp-u.on text { fill: #FFF6E6; }
+.motion .kp-u.on rect { animation: kpPulse 1.8s ease-in-out infinite; }
+@keyframes kpPulse { 50% { fill: #A13A2F; } }
+.kp-core { fill: #E9DFD2; stroke: #8C3A30; stroke-width: 4; }
+.kp-corr { fill: #DCD4C6; }
+.kp-void { fill: none; stroke: #8C6A5C; stroke-width: 3; stroke-dasharray: 14 10; }
+.kp-void-t { text-anchor: middle; font-size: 40px; letter-spacing: .2em; fill: #9A8A7C; }
+.kp-dir { text-anchor: middle; font-size: 40px; letter-spacing: .12em; fill: #6B5A4E; }
+.kp-n { fill: #7A2620; }
+.kp-cap { margin: 8px 0 0; font-size: 15px; color: #4A3A32; display: flex; align-items: center; gap: 8px; }
+.kp-cap i { width: 14px; height: 14px; border-radius: 3px; background: #7A2620; display: inline-block; }
+@media (prefers-reduced-motion: reduce) { .kp-u.on rect { animation: none; } }
