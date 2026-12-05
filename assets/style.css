@@ -1219,7 +1219,7 @@ html[lang="en"] .ring-card .rc-en, html[lang="en"] .sd-text .eyebrow { display: 
 .keyplan { background: #E3DCCF; border-radius: 14px; padding: 16px 18px 14px; }
 .kp-head { display: flex; align-items: baseline; gap: 12px; color: var(--aura); }
 .kp-head b { font: 400 22px "Gilda Display", serif; }
-.kp-head span { font-size: 15px; color: #6B5A4E; }
+.kp-head span { font: 400 20px "Gilda Display", serif; color: var(--aura); }
 .keyplan svg { display: block; width: 100%; height: auto; margin-top: 6px; }
 .kp-u rect { fill: #FBF2E4; stroke: #8C6A5C; stroke-width: 3; }
 .kp-u text { text-anchor: middle; font-family: "Gilda Display", serif; }
