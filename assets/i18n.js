@@ -242,6 +242,8 @@ window.AVIERA_EN = {
   "{n}A 樓・{n}A 號單位（D{n}）": "Level {0}A · Unit {1}A (D{2})",
   "B-{n}A-{n} 單位位置圖": "Unit B-{0}A-{1} location plan",
   "{n} 樓以上": "Level {n} & above",
+  "D{n}（標準戶）": "D{n} (standard)",
+  "E{n}（標準戶）": "E{n} (standard)",
   "醫療": "Medical",
   "教育": "Education",
   "處・{n} 公里內": "places within {n} km",

@@ -72,7 +72,7 @@ window.AVIERA_CONFIG = {
   ]
 };
 
-/* Star Buy 單位（43 間：04/12 名單 40 間＋Sheet2 頂樓層 B-53A-1、B-56-1、B-56-7）
+/* Star Buy 單位（45 間：04/12 名單 40 間＋Sheet2 頂樓層 B-53A-1、B-56-1、B-56-7、B-53A-5、B-56-5）
    u: 單位  sqft: 平方呎  ping: 坪  type: 戶型  price: 售價（RM）
    facing: 朝向  bumi: 名單 Sheet2 標示為 BUMI（土著保留），需確認是否開放外國人購買 */
 window.AVIERA_UNITS = [
@@ -118,7 +118,9 @@ window.AVIERA_UNITS = [
   { u: "B-52-9",  sqft: 1338, ping: 37.61, type: "E1", price: 1540000, facing: "南・孟沙南區" },
   { u: "B-53A-1", sqft: 1338, ping: 37.61, type: "E1", price: 1637000, facing: "南・孟沙南區" },
   { u: "B-56-1",  sqft: 1338, ping: 37.61, type: "E1", price: 1639000, facing: "南・孟沙南區" },
-  { u: "B-56-7",  sqft: 1338, ping: 37.61, type: "E1", price: 1639000, facing: "北・城市景觀" }
+  { u: "B-56-7",  sqft: 1338, ping: 37.61, type: "E1", price: 1639000, facing: "北・城市景觀" },
+  { u: "B-53A-5", sqft: 954,  ping: 26.81, type: "D1", price: 1190000, facing: "南・孟沙南區" },
+  { u: "B-56-5",  sqft: 954,  ping: 26.81, type: "D1", price: 1192000, facing: "南・孟沙南區" }
 ];
 
 /* 戶型資料（Sales Kit / Units Plan / FAQ） */
