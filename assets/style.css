@@ -1233,6 +1233,7 @@ html[lang="en"] .ring-card .rc-en, html[lang="en"] .sd-text .eyebrow { display: 
 .kp-corr { fill: #DCD4C6; }
 .kp-void { fill: none; stroke: #8C6A5C; stroke-width: 3; stroke-dasharray: 14 10; }
 .kp-void-t { text-anchor: middle; font-size: 40px; letter-spacing: .2em; fill: #9A8A7C; }
+.kp-garden { fill: #DCE5D3; stroke: #8FA383; stroke-width: 3; stroke-dasharray: 14 10; }
 .kp-dir { text-anchor: middle; font-size: 44px; letter-spacing: .08em; fill: #5A4A40; }
 .kp-n { fill: #7A2620; }
 .kp-cap { margin: 8px 0 0; font-size: 15px; color: #4A3A32; display: flex; align-items: center; gap: 8px; }

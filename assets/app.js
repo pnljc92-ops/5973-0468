@@ -150,7 +150,8 @@
   function rm2(n) { return "馬幣 " + n.toLocaleString("en-US", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function ntd(n) { return "NT$ " + Math.round(n * fx).toLocaleString("en-US"); }
   function wan(n) { var w = n * fx / 10000; return "約 NT$ " + (w >= 1000 ? Math.round(w).toLocaleString("en-US") : w.toFixed(1)) + " 萬"; }
-  function floorOf(u) { return parseInt(u.split("-")[1], 10); }
+  function floorOf(u) { var f = u.split("-")[1] || ""; return parseInt(f, 10) + (/A$/.test(f) ? 0.5 : 0); }  // 53A sorts between 53 and 55
+  function floorLabel(u) { return u.split("-")[1] || ""; }
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   function rentOf(type) { return (CFG.rent || {})[type.charAt(0)] || null; }
@@ -187,7 +188,7 @@
     { id: "mm2h", label: "第二家園 MM2H" },
     { id: "faq", label: "常見問題" },
     { sep: true },
-    { id: "starbuy", label: "Star Buy 40", team: true }
+    { id: "starbuy", label: "Star Buy " + UNITS.length, team: true }
   ];
 
   var BUILD = window.AVIERA_BUILD || "開發版";
@@ -1745,10 +1746,10 @@
     var avail = UNITS.filter(function (u) { return !statuses[u.u]; }).length;
     function chip(group, val, label) { return '<button class="chip" type="button" data-f="' + group + '" data-v="' + val + '" aria-pressed="' + (filt[group] === val) + '">' + label + "</button>"; }
     return '<section class="section view">' +
-      '<div class="eyebrow">Taiwan Star Buy</div><h1>40 間精選單位</h1>' +
+      '<div class="eyebrow">Taiwan Star Buy</div><h1>' + UNITS.length + ' 間精選單位</h1>' +
       '<p class="lead" style="font-size:16px">售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣即為淨價；台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。點單位看戶型與完整試算。</p>' +
       '<div class="summary">' +
-        '<div class="card stat"><b><span id="availN">' + avail + '</span> / 40</b><span>目前可售</span></div>' +
+        '<div class="card stat"><b><span id="availN">' + avail + '</span> / ' + UNITS.length + '</b><span>目前可售</span></div>' +
         (INTL() ? (function () {
           function rng(L) { var a = L.map(function (u) { return u.sqft; }); return Math.min.apply(null, a).toLocaleString("en-US") + "–" + Math.max.apply(null, a).toLocaleString("en-US"); }
           return '<div class="card stat"><b>' + D.length + ' 間</b><span>D 系列・' + rng(D) + ' 平方呎</span></div>' +
@@ -1762,7 +1763,7 @@
       '<div class="toolbar">' +
         '<div class="chips"><span class="label">系列</span>' + chip("series", "all", "全部") + chip("series", "D", "D 系列") + chip("series", "E", "E 系列") + "</div>" +
         '<div class="chips"><span class="label">景觀</span>' + chip("facing", "all", "全部") + chip("facing", "公設", "公設景觀") + chip("facing", "城市", "城市景觀") + chip("facing", "孟沙", "孟沙南區") + "</div>" +
-        '<div class="chips"><span class="label">樓層</span>' + chip("zone", "all", "全部") + chip("zone", "low", "6–18 樓") + chip("zone", "high", "40–52 樓") + "</div>" +
+        '<div class="chips"><span class="label">樓層</span>' + chip("zone", "all", "全部") + chip("zone", "low", "6–18 樓") + chip("zone", "high", "40 樓以上") + "</div>" +
         '<div class="chips"><span class="label">排序</span>' + chip("sort", "price", "價格") + chip("sort", "floor", "樓層") + "</div>" +
       "</div>" +
       '<div class="units" id="units">' + unitCards() + "</div>" +
@@ -1844,13 +1845,19 @@
     ["01", "D7", 1007, 228, 158, 284], ["02", "D6", 1165, 228, 155, 284], ["03", "D7", 1320, 228, 160, 284], ["03A", "D6", 1480, 228, 160, 284], ["05", "E4", 1640, 228, 218, 284],
     ["08", "D4", 1323, 560, 157, 285], ["07", "D5", 1480, 560, 160, 285], ["06", "E3", 1640, 560, 218, 285]
   ];
+  // Level 53A & 56: west wing only, renumbered 1–10 (Units Plan "Level 53A Rooftop Garden"); east wing roof = rooftop garden on 53A.
+  var KEY_TOP = [
+    ["7", "E1", 245, 500, 222, 288], ["8", "D2", 467, 500, 161, 288], ["9", "D1", 628, 500, 157, 288], ["10", "D2", 785, 500, 160, 288],
+    ["6", "E2", 245, 833, 222, 300], ["5", "D1", 467, 833, 163, 300], ["3A", "D2", 630, 833, 157, 300], ["3", "D1", 787, 833, 160, 300], ["2", "D2", 947, 833, 158, 300], ["1", "E1", 1105, 833, 215, 300]
+  ];
   function unitNo(id) { var n = id.split("-")[2] || ""; return /^\d$/.test(n) ? "0" + n : n; }
   function keyPlan(u) {
-    var fl = floorOf(u.u), no = unitNo(u.u), l6 = fl === 6, cells = l6 ? KEY_L6 : KEY_TYP;
+    var fl = floorLabel(u.u), fn = floorOf(u.u), l6 = fn === 6, top = fn > 53, no = top ? u.u.split("-")[2] : unitNo(u.u), cells = l6 ? KEY_L6 : top ? KEY_TOP : KEY_TYP;
     var core = '<rect x="945" y="515" width="85" height="273" class="kp-core"/><rect x="1103" y="560" width="220" height="228" class="kp-core"/>' +
-      '<rect x="193" y="785" width="125" height="63" class="kp-core"/><rect x="1785" y="497" width="127" height="66" class="kp-core"/>';
-    var corr = '<rect x="245" y="788" width="1078" height="45" class="kp-corr"/><rect x="1165" y="512" width="693" height="48" class="kp-corr"/><rect x="1030" y="515" width="73" height="273" class="kp-corr"/>';
+      '<rect x="193" y="785" width="125" height="63" class="kp-core"/>' + (top ? "" : '<rect x="1785" y="497" width="127" height="66" class="kp-core"/>');
+    var corr = '<rect x="245" y="788" width="1078" height="45" class="kp-corr"/>' + (top ? "" : '<rect x="1165" y="512" width="693" height="48" class="kp-corr"/>') + '<rect x="1030" y="515" width="73" height="273" class="kp-corr"/>';
     var west = l6 ? '<rect x="245" y="500" width="1078" height="633" class="kp-void"/><text x="784" y="830" class="kp-void-t">PODIUM</text>' : "";
+    if (fl === "53A") west += '<path d="M1007 228 H1858 V845 H1323 V560 H1103 V512 H1007 Z" class="kp-garden"/><text x="1560" y="560" class="kp-void-t">ROOFTOP GARDEN</text>';
     var units = cells.map(function (c) {
       var on = c[0] === no, cx = c[2] + c[4] / 2, cy = c[3] + c[5] / 2;
       return '<g class="kp-u' + (on ? " on" : "") + '"><rect x="' + c[2] + '" y="' + c[3] + '" width="' + c[4] + '" height="' + c[5] + '"/>' +
@@ -1858,7 +1865,7 @@
     }).join("");
     var hit = cells.some(function (c) { return c[0] === no; });
     return '<div class="keyplan mt">' +
-      '<div class="kp-head"><span>Level ' + (l6 ? "6" : "8 – 52") + "</span></div>" +
+      '<div class="kp-head"><span>Level ' + (l6 || top ? fl : "8 – 52") + "</span></div>" +
       '<svg viewBox="150 120 1800 1130" role="img" aria-label="' + u.u + ' 單位位置圖">' +
         '<text x="1030" y="170" class="kp-dir">北・公設景觀／吉隆坡城市</text><text x="1030" y="1225" class="kp-dir">南・孟沙南辦公大樓</text>' +
         '<g transform="translate(1835 1080)"><path d="M0 -70 L28 0 L0 -14 L-28 0 Z" class="kp-n"/><text x="0" y="60" class="kp-dir">N</text></g>' +
@@ -1876,7 +1883,7 @@
     openSheet(
       '<div class="eyebrow" id="sheetTitle">Star Buy・' + u.type + "</div>" +
       '<h1 style="color:var(--aura)">' + u.u + "</h1>" +
-      '<p class="muted" style="margin:4px 0 0">' + u.type + "（" + (t.kind || "") + "）・" + u.sqft.toLocaleString("en-US") + " 平方呎（約 " + u.ping + " 坪）・" + u.facing + "・" + floorOf(u.u) + " 樓</p>" +
+      '<p class="muted" style="margin:4px 0 0">' + u.type + "（" + (t.kind || "") + "）・" + u.sqft.toLocaleString("en-US") + " 平方呎（約 " + u.ping + " 坪）・" + u.facing + "・" + floorLabel(u.u) + " 樓</p>" +
       '<div class="status-row mt">' +
         ["open:可售", "hold:保留", "sold:已售"].map(function (s) { var k = s.split(":"); return '<button class="chip" type="button" data-setstatus="' + k[0] + '" data-for="' + u.u + '" aria-pressed="' + (st === k[0]) + '">' + k[1] + "</button>"; }).join("") +
       "</div>" +
