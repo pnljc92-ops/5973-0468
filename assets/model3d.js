@@ -370,9 +370,30 @@
     raf = requestAnimationFrame(loop);
     return {
       select: select,
+      snapshot: function () { renderer.render(scene, cam); return canvas.toDataURL("image/png"); },   // PNG of the current view (transparent background)
+      setAutoRotate: function (on) { controls.autoRotate = !!on; lastTouch = on ? -1e9 : 1e15; },
+      resetView: function () { cam.position.set(-430, 230, 650); tgtY = 90; tgtDist = null; controls.target.set(0, 90, 0); select(-1); },
       destroy: function () { alive = false; cancelAnimationFrame(raf); if (io) io.disconnect(); controls.dispose(); renderer.dispose(); scene.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(function (m) { if (m.map) m.map.dispose(); m.dispose(); }); }); }
     };
   }
 
-  window.AviModel = { mount: mount, lv: lv, ZONES: ZONES };
+  // The buildings alone (no lights, ground or highlight slabs), for export to .glb.
+  // Instanced trees are expanded into plain meshes because the r128 glTF exporter has no instancing.
+  function exportGroup() {
+    var scene = new T.Scene(); buildScene(scene);
+    var root = scene.children[0]; root.name = "Aviera @ Bangsar South (massing)";
+    var inst = []; root.traverse(function (o) { if (o.isInstancedMesh) inst.push(o); });
+    inst.forEach(function (im) {
+      var m = new T.Matrix4();
+      for (var i = 0; i < im.count; i++) {
+        im.getMatrixAt(i, m);
+        var c = new T.Mesh(im.geometry, im.material); c.matrix.copy(im.matrix).multiply(m); c.matrix.decompose(c.position, c.quaternion, c.scale);
+        im.parent.add(c);
+      }
+      im.parent.remove(im);
+    });
+    return root;
+  }
+
+  window.AviModel = { mount: mount, lv: lv, ZONES: ZONES, exportGroup: exportGroup };
 })();

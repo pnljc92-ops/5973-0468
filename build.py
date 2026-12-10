@@ -3,6 +3,7 @@
 
 Outputs
   dist/aviera-ipad.html            single file, every image inlined (works when opened as a local file)
+  dist/aviera-3d.html              standalone 3D massing-model viewer (one offline file; see model3d/README.md)
   dist/aviera-site/                fast web version for Netlify: small index.html + separate image files
                                    + sw.js (offline cache of the whole site after the first visit)
   dist/aviera-site_YYYY-MM-DD_HHMM.zip   upload package of dist/aviera-site
@@ -234,6 +235,16 @@ def main() -> None:
     # never let the browser HTTP-cache the page or the worker: updates must arrive on the next visit
     (SITE / "_headers").write_text("/\n  Cache-Control: no-cache\n/index.html\n  Cache-Control: no-cache\n/sw.js\n  Cache-Control: no-cache\n", encoding="utf-8")
 
+    # ---------- 2b. standalone 3D viewer (model3d/viewer.html → one offline file; also served as /3d.html) ----------
+    viewer = (ROOT / "model3d/viewer.html").read_text(encoding="utf-8")
+    for rel in ("assets/vendor/three.min.js", "assets/vendor/OrbitControls.js", "assets/vendor/GLTFExporter.js", "assets/model3d.js"):
+        js = (ROOT / rel).read_text(encoding="utf-8").replace("</script", "<\\/script")
+        viewer = viewer.replace(f'<script src="../{rel}"></script>', f"<script>\n{js}\n</script>")
+    assert 'src="../' not in viewer, "viewer still links a local script"
+    viewer = viewer.replace("<title>", f"<!-- build {build} -->\n<title>", 1)
+    (DIST / "aviera-3d.html").write_text(viewer, encoding="utf-8")
+    shutil.copy2(DIST / "aviera-3d.html", SITE / "3d.html")
+
     # ---------- 3. upload package ----------
     for old_zip in DIST.glob("aviera-site*.zip"):
         old_zip.unlink()
@@ -246,6 +257,7 @@ def main() -> None:
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1e6:.1f} MB single file, {len(imgs)} images)")
     print(f"site: index.html {(SITE / 'index.html').stat().st_size / 1e3:.0f} KB, whole site {total / 1e6:.1f} MB, precache {len(precache)} files")
     print(f"version {build} → {zpath.relative_to(ROOT)} ({zpath.stat().st_size / 1e6:.1f} MB)")
+    print(f"3D viewer: dist/aviera-3d.html ({(DIST / 'aviera-3d.html').stat().st_size / 1e3:.0f} KB, also /3d.html on the site)")
 
 
 if __name__ == "__main__":

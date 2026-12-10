@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aviera 3D 量體模型</title>
+<!-- Standalone viewer for assets/model3d.js (the same model the presentation's Facilities chapter uses).
+     Open this file straight from the repo, or use the single-file build dist/aviera-3d.html (made by build.py). -->
+<style>
+  :root { --aura: #7A2721; --deep: #2A0806; --gold: #F3D293; --cream: #FFEFCF; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--deep); color: var(--cream); font: 15px/1.5 -apple-system, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif; }
+  body { display: flex; flex-direction: column; background: radial-gradient(120% 90% at 50% 35%, #5A1A15 0%, #3A0F0B 45%, var(--deep) 100%); }
+  header { padding: 14px 16px 6px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+  h1 { margin: 0; font: 400 22px Georgia, "Times New Roman", serif; letter-spacing: .02em; }
+  header small { color: rgba(255,239,207,.7); font-size: 13px; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 6px 16px 10px; align-items: center; }
+  .bar .sp { flex: 1; }
+  button { font: inherit; font-size: 14px; color: var(--cream); background: rgba(42,8,6,.6); border: 1px solid rgba(243,210,147,.45); border-radius: 99px; padding: 7px 14px; cursor: pointer; }
+  button[aria-pressed="true"] { background: var(--gold); color: #5A1A15; border-color: #FFF6E0; }
+  button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  .stage { position: relative; flex: 1; min-height: 320px; }
+  .m3-host { position: absolute; inset: 0; }
+  .m3-cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
+  .m3-cv:active { cursor: grabbing; }
+  .m3-labels { position: absolute; inset: 0; pointer-events: none; }
+  .m3-lab { position: absolute; left: 0; top: 0; pointer-events: auto; margin: -15px 0 0 10px; padding: 4px 12px; border-radius: 99px; border: 1px solid rgba(243,210,147,.6); background: rgba(42,8,6,.72); color: var(--cream); font: 400 15px Georgia, serif; cursor: pointer; white-space: nowrap; }
+  .m3-lab::before { content: ""; position: absolute; left: -10px; top: 50%; width: 10px; height: 1px; background: rgba(243,210,147,.7); }
+  .m3-lab.on { background: var(--gold); color: #5A1A15; border-color: #FFF6E0; box-shadow: 0 0 16px rgba(243,210,147,.8); }
+  .info { position: absolute; left: 16px; bottom: 14px; max-width: min(420px, calc(100% - 32px)); padding: 10px 14px; border-radius: 12px; background: rgba(42,8,6,.72); border: 1px solid rgba(243,210,147,.3); pointer-events: none; }
+  .info b { display: block; font: 400 17px Georgia, serif; color: var(--gold); }
+  .info span { font-size: 13px; color: rgba(255,239,207,.85); }
+  footer { padding: 8px 16px 12px; font-size: 11.5px; color: rgba(255,239,207,.6); }
+  .err { padding: 40px 16px; text-align: center; }
+</style>
+<script src="../assets/vendor/three.min.js"></script>
+<script src="../assets/vendor/OrbitControls.js"></script>
+<script src="../assets/vendor/GLTFExporter.js"></script>
+<script src="../assets/model3d.js"></script>
+</head>
+<body>
+<header>
+  <h1>Aviera @ Bangsar South</h1>
+  <small>3D 量體模型・拖曳旋轉、雙指縮放</small>
+</header>
+<div class="bar" id="levels"></div>
+<div class="stage"><div class="m3-host" id="host"></div><div class="info" id="info" hidden></div></div>
+<div class="bar">
+  <button type="button" id="spin" aria-pressed="true">自動旋轉</button>
+  <button type="button" id="reset">回到原始視角</button>
+  <span class="sp"></span>
+  <button type="button" id="png">下載截圖 PNG</button>
+  <button type="button" id="glb">下載 3D 檔 GLB</button>
+</div>
+<footer>示意量體模型：依核准圖面的軸線尺寸與樓層高度建立，外觀、顏色與景觀為示意，非實際完工樣貌。公設樓層依開發商 Sales Kit。</footer>
+<script>
+(function () {
+  "use strict";
+  // Facility levels shown as chips and labels. Keep in step with TOWER_LV in assets/app.js.
+  var LEVELS = [
+    { tag: "3A", zone: "3a", name: "遊戲室", text: "Games Room（3A 樓）" },
+    { tag: "6", zone: "6", name: "裙樓公設層", text: "27 項公設，6 大區：泳池、健身房、瑜珈室、共享辦公室等" },
+    { tag: "35", zone: "35", name: "Aviera Flex 頂樓花園", text: "都市社區農園、空中草坪、豪華露營區、空中 BBQ 休憩區、坡道通道" },
+    { tag: "53A", zone: "53a", name: "Aviera Skye 頂樓花園", text: "都市社區農園、空中草坪、豪華露營區、空中 BBQ 休憩區、坡道通道" }
+  ];
+  var host = document.getElementById("host"), info = document.getElementById("info"), bar = document.getElementById("levels");
+  function webgl() { try { var c = document.createElement("canvas"); return !!(window.WebGLRenderingContext && (c.getContext("webgl") || c.getContext("experimental-webgl"))); } catch (e) { return false; } }
+  if (!window.AviModel || !webgl()) { host.innerHTML = '<p class="err">這台裝置的瀏覽器無法顯示 3D（WebGL 未開啟）。請改用 Chrome 或 Safari。</p>'; return; }
+
+  var model = window.AviModel.mount(host, { levels: LEVELS, onPick: pick });
+  window.AVI_VIEWER = model;   // for scripts (tools/export_glb.js) and the console
+  bar.innerHTML = '<button type="button" data-i="-1" aria-pressed="true">全部</button>' +
+    LEVELS.map(function (l, i) { return '<button type="button" data-i="' + i + '" aria-pressed="false">' + l.tag + " 樓・" + l.name + "</button>"; }).join("");
+  bar.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) pick(+b.getAttribute("data-i")); });
+  function pick(i) {
+    if (i < 0) model.resetView(); else model.select(i);
+    [].forEach.call(bar.querySelectorAll("button"), function (b) { b.setAttribute("aria-pressed", +b.getAttribute("data-i") === i ? "true" : "false"); });
+    info.hidden = i < 0;
+    if (i >= 0) info.innerHTML = "<b>" + LEVELS[i].tag + " 樓・" + LEVELS[i].name + "</b><span>" + LEVELS[i].text + "</span>";
+  }
+
+  var spin = document.getElementById("spin");
+  spin.addEventListener("click", function () { var on = spin.getAttribute("aria-pressed") !== "true"; spin.setAttribute("aria-pressed", on); model.setAutoRotate(on); });
+  host.addEventListener("pointerdown", function () { spin.setAttribute("aria-pressed", "false"); model.setAutoRotate(false); });
+  document.getElementById("reset").addEventListener("click", function () { pick(-1); });
+
+  function save(blob, name) {
+    var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  }
+  // PNG: the current view on the brand background
+  document.getElementById("png").addEventListener("click", function () {
+    var img = new Image();
+    img.onload = function () {
+      var c = document.createElement("canvas"); c.width = img.width; c.height = img.height; var g = c.getContext("2d");
+      var gr = g.createRadialGradient(c.width / 2, c.height * 0.35, 0, c.width / 2, c.height * 0.35, Math.max(c.width, c.height) * 0.75);
+      gr.addColorStop(0, "#5A1A15"); gr.addColorStop(0.45, "#3A0F0B"); gr.addColorStop(1, "#2A0806");
+      g.fillStyle = gr; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0);
+      c.toBlob(function (b) { save(b, "aviera-3d.png"); }, "image/png");
+    };
+    img.src = model.snapshot();
+  });
+  // GLB: buildings only, metres, Y up — opens in Blender, SketchUp (glTF importer), PowerPoint (插入 → 3D 模型), Windows 3D Viewer
+  window.aviExportGLB = function (done) {
+    new THREE.GLTFExporter().parse(window.AviModel.exportGroup(), function (buf) { done(new Blob([buf], { type: "model/gltf-binary" }), buf); }, { binary: true, maxTextureSize: 1024 });
+  };
+  document.getElementById("glb").addEventListener("click", function () { window.aviExportGLB(function (b) { save(b, "aviera-3d.glb"); }); });
+})();
+</script>
+</body>
+</html>
