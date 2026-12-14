@@ -96,7 +96,6 @@
     document.title = BASE_TITLE;
     if (LANG !== "zh") { trNode($(".rail"), true); trNode($("#overlay"), true); }
     if (LANG === "en") trNode($("title"), true);
-    if (LANG === "sc") document.title = "AVIERA @ Bangsar South";
     $$("#langToggle [data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === LANG ? "true" : "false"); });
   }
   var settings = load("aviera_settings", {});

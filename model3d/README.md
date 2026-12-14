@@ -10,7 +10,7 @@
 | `dist/aviera-3d.html` | 独立 3D 查看器（约 0.7 MB，离线可用） | 用 Chrome / Safari 打开。可以拖拽旋转、点楼层、截图、下载 3D 档 |
 | `dist/aviera-3d.glb` | 标准 3D 文件（glTF 2.0，单位是米，Y 轴朝上） | Blender（File → Import → glTF）、SketchUp（glTF 导入插件）、PowerPoint（插入 → 3D 模型）、Windows 3D 检视器、任何在线 glTF viewer |
 | `dist/aviera-3d.png` | 原始视角的透明背景截图 | 做海报、简报 |
-| 网址 `/3d.html` | 网站上线后：`https://aviera-tw.netlify.app/3d.html` | 直接发链接给同事 |
+| 网址 `/3d.html` | 网站上线后：`https://aviera-net.netlify.app/3d.html` | 直接发链接给同事 |
 
 查看器里的按钮：
 - **楼层按钮**：3A 游戏室、6 楼裙楼公设、35 楼 Flex 顶楼花园、53A 楼 Skye 顶楼花园。点了会亮起那一层。

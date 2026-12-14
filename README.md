@@ -76,8 +76,14 @@ vrTours: [
 - 字型自架於 `assets/fonts/`（不再依賴 Google Fonts）。新增中文內容後如 build 出現「new Chinese characters」警告，執行 `python3 tools/fetch_fonts.py` 再 build。
 - 全團隊單位狀態同步：`netlify/functions/status.js`（Netlify Functions + Blobs），寫入需業務專區密碼。
 
-## 中英切換
+## 語言切換（繁 / 简 / EN）
 
-- 左側選單底部（手機在頂部選單最右）有「中 / EN」切換鈕，iPad 會記住上次的語言。
+- 左側選單底部（手機在頂部選單最右）有「繁 / 简 / EN」切換鈕，iPad 會記住上次的語言。
 - 英文內容在 `assets/i18n.js`：鍵是中文原文（數字以 `{n}` 代替，`{0}`、`{1}` 可調順序），值是英文。英文模式下金額寫 RM，「萬」自動換成 k / M。
 - 新增或修改中文文字後，英文版會顯示原中文；在英文模式打開頁面，於瀏覽器主控台查看 `window.__I18N_MISS` 即可列出尚未翻譯的句子，補進 `assets/i18n.js` 後執行 `python3 build.py`。
+- **简（簡體，給馬來西亞本地華人）**：`assets/i18n-sc.js` 由 `python3 tools/make_sc.py` 產生（需 `pip install opencc-python-reimplemented`）：先把台灣用語換成馬來西亞用語（開發商→发展商、樓中樓→复式、平方呎→平方尺、公設→设施…，清單在 `tools/make_sc.py` 的 `MY_TERMS`），再繁轉簡。新增中文後重跑 `make_sc.py`、`tools/fetch_fonts.py`（會一併抓 Noto Serif SC 字型）、`build.py`。
+- 简 模式只顯示馬幣與平方尺；不顯示台灣說明會、新台幣、坪、MM2H 章節；購屋流程與試算改為本地買家（無外國人購屋核准，印花稅依本地分級稅率估算）。這些在 `assets/app.js` 以 `SC()` 分支，文字直接寫簡體。
+
+## 暫時收起 Star Buy
+
+- `assets/data.js` 的 `hideStarBuy: true`：選單與頁面都不顯示，`#starbuy` 會回到首頁。改回 `false` 再 build、上線即恢復。
