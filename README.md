@@ -68,7 +68,7 @@ vrTours: [
 3. `contacts` 欄位目前是佔位文字，請填入台灣團隊的姓名、LINE、電話。
 4. 試算假設：6% 折扣於簽約時全額抵扣、RM1＝NTD8、外國人 MOT 印花稅以合約價 8% 估算、外國人購屋核准費約 RM2,744.20（依繁體建議書）。
 
-## 上線版（aviera-tw.netlify.app）與離線
+## 上線版（aviera-net.netlify.app）與離線
 
 - `python3 build.py` 會產生兩種版本：
   - `dist/aviera-ipad.html`：單一檔案，所有圖片與字型內嵌（約 18 MB），可直接當檔案開啟。
