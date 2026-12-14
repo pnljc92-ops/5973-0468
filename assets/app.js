@@ -16,7 +16,18 @@
      window.AVIERA_EN (assets/i18n.js). Numbers are templated as {n} (or {0},{1}… to reorder), "馬幣" → "RM",
      and "N 萬" → "N×10k" (k / M), so prices and counts stay live. Unknown segments are listed in window.__I18N_MISS. */
   var EN = window.AVIERA_EN || {};
-  var LANG = load("aviera_lang", "zh") === "en" ? "en" : "zh";
+  var LANG = (function (v) { return v === "en" || v === "sc" ? v : "zh"; })(load("aviera_lang", "zh"));
+  /* 简 mode (Simplified Chinese for Malaysian buyers): window.AVIERA_SC (assets/i18n-sc.js, made by tools/make_sc.py)
+     maps Taiwan wording to Malaysian wording, then Traditional to Simplified. Content that differs for Malaysian buyers
+     (no NT$ / 坪, no Taiwan or foreign-buyer text) is branched with SC() and written directly in Simplified. */
+  var SCD = window.AVIERA_SC || { terms: [], phrases: [], map: "" }, SCMAP = {};
+  for (var si = 0; si + 1 < SCD.map.length; si += 2) SCMAP[SCD.map.charAt(si)] = SCD.map.charAt(si + 1);
+  function scText(s) {
+    if (!s || !/[\u3400-\u9fff\uf900-\ufaff]/.test(s)) return s;
+    SCD.terms.forEach(function (t) { if (s.indexOf(t[0]) >= 0) s = s.split(t[0]).join(t[1]); });
+    SCD.phrases.forEach(function (t) { if (s.indexOf(t[0]) >= 0) s = s.split(t[0]).join(t[1]); });
+    return s.replace(/[\u3400-\u9fff\uf900-\ufaff]/g, function (c) { return SCMAP[c] || c; });
+  }
   var I18N_MISS = window.__I18N_MISS = {};
   var CJK = /[　-〿㐀-鿿＀-￯・「」]/;
   var PUNCT = { "（": " (", "）": ")", "，": ", ", "、": ", ", "：": ": ", "；": "; ", "。": ". ", "・": " · ", "「": "“", "」": "”", "『": "“", "』": "”", "～": "–", "！": "!", "？": "?", "＋": "+", "＝": " = ", "　": " " };
@@ -27,6 +38,7 @@
     });
   }
   function trText(s) {
+    if (LANG === "sc") return scText(s);
     if (LANG !== "en" || !s || !CJK.test(s)) return s;
     var lead = s.match(/^\s*/)[0], trail = s.match(/\s*$/)[0], core = s.trim(), nums = [];
     var key = wanUnits(core).replace(/馬幣\s?/g, "RM ").replace(/\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?/g, function (m) { nums.push(m); return "{n}"; });
@@ -48,14 +60,14 @@
   function encT(s) { return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
   function encA(s) { return encT(s).replace(/"/g, "&quot;"); }
   function trHTML(h) {
-    if (LANG !== "en") return h;
+    if (LANG === "zh") return h;
     return h.replace(/>([^<]+)</g, function (m, txt) { return CJK.test(txt) ? ">" + encT(trText(dec(txt))) + "<" : m; })
       .replace(/\s(aria-label|title|alt|placeholder)="([^"]*)"/g, function (m, a, v) { return CJK.test(v) ? " " + a + '="' + encA(trText(dec(v))) + '"' : m; });
   }
   var STATIC_ORIG = [];
   function trNode(root, remember) {
-    if (LANG !== "en" || !root) return;
-    if (root.nodeType === 3) { if (root.parentNode && /^(SCRIPT|STYLE)$/.test(root.parentNode.nodeName)) return; var tv = trText(root.nodeValue); if (tv !== root.nodeValue) { if (remember) STATIC_ORIG.push([root, null, root.nodeValue]); root.nodeValue = tv; } return; }
+    if (LANG === "zh" || !root) return;
+    if (root.nodeType === 3) { if (root.parentNode && (/^(SCRIPT|STYLE)$/.test(root.parentNode.nodeName) || (root.parentNode.closest && root.parentNode.closest("[data-notr]")))) return; var tv = trText(root.nodeValue); if (tv !== root.nodeValue) { if (remember) STATIC_ORIG.push([root, null, root.nodeValue]); root.nodeValue = tv; } return; }
     if (root.nodeType !== 1 || root.nodeName === "SCRIPT" || root.nodeName === "STYLE") return;
     var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT), n, list = [];
     while ((n = w.nextNode())) list.push(n);
@@ -69,19 +81,23 @@
   }
   if ("MutationObserver" in window) {
     new MutationObserver(function (muts) {
-      if (LANG !== "en") return;
+      if (LANG === "zh") return;
       muts.forEach(function (m) {
         if (m.type === "characterData") trNode(m.target);
         else Array.prototype.forEach.call(m.addedNodes, function (n) { trNode(n); });
       });
     }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   }
+  var BASE_TITLE = document.title;
   function applyStaticLang() {
-    document.documentElement.lang = LANG === "en" ? "en" : "zh-Hant-TW";
+    document.documentElement.lang = LANG === "en" ? "en" : LANG === "sc" ? "zh-Hans-MY" : "zh-Hant-TW";
     STATIC_ORIG.forEach(function (o) { if (o[1]) o[0].setAttribute(o[1], o[2]); else o[0].nodeValue = o[2]; });
     STATIC_ORIG = [];
-    if (LANG === "en") { trNode($(".rail"), true); trNode($("#overlay"), true); trNode($("title"), true); }
-    var b = $("#langToggle"); if (b) { b.setAttribute("aria-pressed", LANG === "en" ? "true" : "false"); b.setAttribute("aria-label", LANG === "en" ? "切換為中文" : "Switch to English"); }
+    document.title = BASE_TITLE;
+    if (LANG !== "zh") { trNode($(".rail"), true); trNode($("#overlay"), true); }
+    if (LANG === "en") trNode($("title"), true);
+    if (LANG === "sc") document.title = "AVIERA @ Bangsar South";
+    $$("#langToggle [data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-lang") === LANG ? "true" : "false"); });
   }
   var settings = load("aviera_settings", {});
   var fx = Number(settings.fx) > 0 ? Number(settings.fx) : CFG.fxRate;
@@ -155,7 +171,9 @@
   function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
   function rentOf(type) { return (CFG.rent || {})[type.charAt(0)] || null; }
-  function INTL() { return LANG === "en"; }
+  function INTL() { return LANG === "en"; }          // English text branches
+  function SC() { return LANG === "sc"; }             // 简: Malaysian buyers
+  function NOTW() { return LANG !== "zh"; }           // no Taiwan units / NT$ (English and 简)
   function sqftOf(ping) { return Math.round(ping * 35.58); }
   function ntdN(n) { return Math.round(n * fx).toLocaleString("en-US"); }
   function pct(x) { return (x * 100).toFixed(2) + "%"; }
@@ -166,11 +184,17 @@
     if (!nets.length) return null;
     return { lo: r.min * 12 / Math.max.apply(null, nets), hi: r.max * 12 / Math.min.apply(null, nets) };
   }
+  // MOT stamp duty for Malaysian citizens (Stamp Act 1949, rates since 2019): 1% / 2% / 3% / 4% by tier
+  function motLocal(P) {
+    var t = [[100000, 0.01], [500000, 0.02], [1000000, 0.03], [Infinity, 0.04]], d = 0, lo = 0;
+    t.forEach(function (x) { if (P > lo) d += (Math.min(P, x[0]) - lo) * x[1]; lo = x[0]; });
+    return Math.round(d);
+  }
   function calc(unit) {
     var P = unit.price, D = Math.round(P * CFG.discount), N = P - D;
     var sign = P * 0.10 - D - CFG.bookingFee;
-    var mot = P * CFG.motRate;
-    var fees = CFG.spaDisbursement + CFG.foreignConsentFee + mot;
+    var mot = SC() ? motLocal(P) : P * CFG.motRate;
+    var fees = CFG.spaDisbursement + (SC() ? 0 : CFG.foreignConsentFee) + mot;
     return { P: P, D: D, N: N, dep: CFG.bookingFee, sign: sign, prog: P * 0.9, mot: mot, fees: fees, total: N + fees, mgmt: unit.sqft * CFG.serviceChargePsf };
   }
 
@@ -185,7 +209,7 @@
     { id: "facilities", label: "公設" },
     { id: "market", label: "租賃市場" },
     { id: "process", label: "購屋流程" },
-    { id: "mm2h", label: "第二家園 MM2H" },
+    { id: "mm2h", label: "第二家園 MM2H", hidden: function () { return SC(); } },
     { id: "faq", label: "常見問題" },
     { sep: true, hidden: function () { return !!CFG.hideStarBuy; } },
     { id: "starbuy", label: "Star Buy " + UNITS.length, team: true, hidden: function () { return !!CFG.hideStarBuy; } }
@@ -208,7 +232,7 @@
 
   function disclaimerHTML() {
     return '<div class="disclaimer">' +
-      "<p>本頁所有圖片、效果圖與示意圖均為藝術家構想，僅供參考。開發商保留依主管機關核准修改、調整本案任何部分之權利；所有資訊、規格、格局與公設以最終核准為準，不構成任何陳述或契約義務。實際規格以買賣合約（SPA）為準。台幣金額以 馬幣 1 元＝NT$" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。</p>" +
+      "<p>本頁所有圖片、效果圖與示意圖均為藝術家構想，僅供參考。開發商保留依主管機關核准修改、調整本案任何部分之權利；所有資訊、規格、格局與公設以最終核准為準，不構成任何陳述或契約義務。實際規格以買賣合約（SPA）為準。" + (SC() ? "所有價格以馬幣計價。" : "台幣金額以 馬幣 1 元＝NT$" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。") + "</p>" +
       "<p lang=\"en\">All illustrations, renderings, photographs, and visual representations are artist’s impressions and are intended for visualisation purposes only. The Developer reserves the right to amend, modify, or vary any aspect of the development as approved by the relevant authorities. All information, specifications, layouts, and facilities are subject to final approval and shall not constitute any representation or contractual obligation.</p>" +
       "<p lang=\"en\">Developer: Corpool Holdings Sdn. Bhd. (198101010723) • Address: Level 32, The Gardens South Tower, Mid Valley City, Lingkaran Syed Putra, Kuala Lumpur, Malaysia • Developer License No.: 31438/07-2031/0185(N) • Validity Period: 16/07/2026 – 15/07/2031 • Advertising &amp; Sales Permit No.: 31438-2/09-2029/0726(A)-(S) • Validity Period: 30/09/2026 – 29/09/2029 • Approving Authority: Dewan Bandaraya Kuala Lumpur (DBKL) • Building Plan No.: DBKL.JKB.BPS1OSC20260652(5) • Land Tenure: Freehold • Type of Property: Serviced Apartment • Block 1A (230 units) • Built-up: Type B – 543 sq. ft. (180 units), Type C – 807 sq. ft. (50 units) • Selling Price: RM666,000 (Min.) – RM985,000 (Max.) • Block 1B (439 units) • Built-up: Type D1–D3 – 954 sq. ft. (310 units), Type D4–D5 – 1,107 sq. ft. (2 units), Type D6–D7 – 1,168 sq. ft. (4 units), Type E1–E2 – 1,338 sq. ft. (121 units), Type E3 – 1,559 sq. ft. (1 unit), Type E4 – 1,625 sq. ft. (1 unit) • Selling Price: RM996,000 (Min.) – RM1,846,000 (Max.) • Bumiputra Discount: 5% • Land Encumbrances: None • Expected Completion: May 2031 • IKLAN INI TELAH DILULUSKAN OLEH JABATAN PERUMAHAN NEGARA</p>" +
       "<p>網頁版本：" + BUILD + "</p>" +
@@ -236,17 +260,17 @@
       '<div class="hero-scan" aria-hidden="true"><div class="hs-dim"><div class="hs-line"><span class="hs-count"><b>1</b>F</span></div></div></div>' +
       '<div class="hero-shade" aria-hidden="true"></div><div class="hero-lines" aria-hidden="true"></div>' +
       '<div class="hero-content">' +
-        (ev ? '<div class="hero-kicker"><span class="pulse"></span>台灣首發說明會・' + ev + "</div>" : "") +
+        (ev && !SC() ? '<div class="hero-kicker"><span class="pulse"></span>台灣首發說明會・' + ev + "</div>" : "") +
         '<h1 class="hero-logo"><img src="' + src("assets/logo/aviera-skye-cream.svg") + '" alt="AVIERA Skye" width="436" height="139"></h1>' +
         '<p class="hero-title">吉隆坡・孟沙南區<br>永久地契三房樓中樓</p>' +
         '<p class="hero-lead">把兩層透天的生活格局搬上高空。上層靜、下層動，6.2 米挑高客廳迎進整片天光。</p>' +
         '<div class="cta-row"><a class="btn cream" href="#residence">看戶型</a>' + ((CFG.vrTours || []).length ? vrButton("btn ghost-cream", "360° VR") : "") + '<a class="btn ghost-cream" href="#location">看地段</a></div>' +
       "</div>" +
       '<div class="hero-kpis">' +
-        (INTL() ? '<div class="kpi"><b>954–1,625</b><span>平方呎</span></div>' : '<div class="kpi"><b>26.8–45.7</b><span>坪・954–1,625 平方呎</span></div>') +
+        (NOTW() ? '<div class="kpi"><b>954–1,625</b><span>平方呎</span></div>' : '<div class="kpi"><b>26.8–45.7</b><span>坪・954–1,625 平方呎</span></div>') +
         '<div class="kpi"><b>57</b><span>層・Aviera Skye</span></div>' +
         '<div class="kpi"><b>2031</b><span>年・預計交屋</span></div>' +
-        (INTL() ? '<div class="kpi"><b>UTC+8</b><span>Kuala Lumpur time zone</span></div>' : '<div class="kpi"><b>0</b><span>小時・與台灣時差</span></div>') +
+        (SC() ? '<div class="kpi"><b>3</b><span>站・直达吉隆坡中央车站</span></div>' : INTL() ? '<div class="kpi"><b>UTC+8</b><span>Kuala Lumpur time zone</span></div>' : '<div class="kpi"><b>0</b><span>小時・與台灣時差</span></div>') +
       "</div>" +
       '<div class="hero-clock" aria-live="off"><span class="lbl">KUALA LUMPUR</span><b id="klClock">--:--</b><span class="lbl">FREEHOLD・永久地契</span></div>' +
       '<span class="hero-cap">Aviera Bangsar South 外觀・效果圖</span>' +
@@ -265,7 +289,7 @@
     "</section>" +
     '<section class="section">' +
       '<div class="grid g2">' +
-        '<a class="tower" href="#residence"><img loading="lazy" src="' + src("assets/img/living-e.jpg") + '" alt=""><span class="tower-body"><span class="eyebrow light">Tower B</span><b>Aviera Skye</b><span>57 層・439 戶・954–1,625 平方呎雙層樓中樓，D、E 系列 3 房，最多 4 個車位。<em>本次台灣推出</em></span></span></a>' +
+        '<a class="tower" href="#residence"><img loading="lazy" src="' + src("assets/img/living-e.jpg") + '" alt=""><span class="tower-body"><span class="eyebrow light">Tower B</span><b>Aviera Skye</b><span>57 層・439 戶・954–1,625 平方呎雙層樓中樓，D、E 系列 3 房，最多 4 個車位。<em>' + (SC() ? "本次推出" : "本次台灣推出") + '</em></span></span></a>' +
         '<div class="tower muted-tower"><img loading="lazy" src="' + src("assets/img/lobby-flex.jpg") + '" alt=""><span class="tower-body"><span class="eyebrow light">Tower A</span><b>Aviera Flex</b><span>35 層・594 戶・260–807 平方呎精巧單位，搭配共享辦公空間，鎖定都市專業族群。</span></span></div>' +
       "</div>" +
       (CFG.showDeveloperLogo ? '<a class="dev-strip mt" href="#developer">' + devLogo() + '<span><span class="eyebrow">開發商</span><br>Tan &amp; Tan Developments Berhad・IGB 集團旗下・1971 年成立</span></a>' : "") +
@@ -901,14 +925,14 @@
     return '<div class="planimg" data-zoom="' + p + '"><img src="' + src(p) + '" alt="' + k + ' 戶型平面圖"></div>' +
       "<div><h2>Type " + k + '</h2><p class="muted" style="margin:4px 0 0">' + t.kind + "・雙層樓中樓</p>" +
       '<ul class="spec mt">' +
-        "<li><span>建築面積</span><span>" + t.sqft.toLocaleString("en-US") + " 平方呎（約 " + (t.sqft / 35.58).toFixed(2) + " 坪）</span></li>" +
+        "<li><span>建築面積</span><span>" + t.sqft.toLocaleString("en-US") + (SC() ? " 平方呎</span></li>" : " 平方呎（約 " + (t.sqft / 35.58).toFixed(2) + " 坪）</span></li>") +
         "<li><span>格局</span><span>" + t.rooms + "</span></li>" +
         (t.lower ? "<li><span>上下層面積</span><span>" + t.lower + "・" + t.upper + "</span></li>" : "") +
         "<li><span>陽台／露台</span><span>" + t.balcony + "</span></li>" +
         "<li><span>車位</span><span>" + t.parking + "</span></li>" +
         "<li><span>管理費（估）</span><span>約 " + rm2(Math.round(t.sqft * CFG.serviceChargePsf * 100) / 100) + " / 月</span></li>" +
       "</ul>" +
-      '<p class="note mt-s">點圖可放大。坪數以 1 坪 ≈ 35.58 平方呎換算；合約面積以平方公尺為準。</p></div>';
+      '<p class="note mt-s">點圖可放大。' + (SC() ? "" : "坪數以 1 坪 ≈ 35.58 平方呎換算；") + '合約面積以平方公尺為準。</p></div>';
   }
 
   V.facilities = function () {
@@ -940,17 +964,17 @@
     var R = CFG.rent || {}, yd = yieldRange("D", 954), ye = yieldRange("E", 1338);
     function card(k, y) {
       var r = R[k]; if (!r) return "";
-      return '<div class="card stat rent-card"><div class="eyebrow">' + k + ' 戶型・' + (INTL() ? sqftOf(r.ping).toLocaleString("en-US") + " 平方呎" : r.ping + " 坪") + "</div>" +
+      return '<div class="card stat rent-card"><div class="eyebrow">' + k + ' 戶型・' + (NOTW() ? sqftOf(r.ping).toLocaleString("en-US") + " 平方呎" : r.ping + " 坪") + "</div>" +
         '<span class="rc-lbl">預估月租</span><b>馬幣 ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") + "</b>" +
-        (INTL() ? "" : '<span class="rc-ntd">約 NT$ ' + ntdN(r.min) + "–" + ntdN(r.max) + " / 月・年租金約 NT$ " + ntdN(r.min * 12) + "–" + ntdN(r.max * 12) + "</span>") +
+        (NOTW() ? "" : '<span class="rc-ntd">約 NT$ ' + ntdN(r.min) + "–" + ntdN(r.max) + " / 月・年租金約 NT$ " + ntdN(r.min * 12) + "–" + ntdN(r.max * 12) + "</span>") +
         (y ? '<span class="rc-lbl">預估年毛租金投報率</span><b class="rc-yield">' + (y.lo * 100).toFixed(2) + "–" + (y.hi * 100).toFixed(2) + "%</b>" : "") + "</div>";
     }
     return '<h3 class="mt-l">Aviera Skye 樓中樓租金預估</h3>' +
       '<div class="grid g2 mt-s">' + card("D", yd) + card("E", ye) + "</div>" +
-      '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。' + (CFG.hideStarBuy ? "" : "個別單位試算請見業務專區。") + '</p>' +
+      '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。' + (SC() ? "" : '台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。') + (CFG.hideStarBuy ? "" : "個別單位試算請見業務專區。") + '</p>' +
       '<h3 class="mt">周邊全配家具租金參考</h3>' +
-      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>社區</th><th class="num">面積</th><th class="num">月租（馬幣）</th>' + (INTL() ? "" : '<th class="num">約合新台幣</th>') + '<th>資料性質</th></tr></thead><tbody>' +
-        (CFG.rentComps || []).map(function (c) { return "<tr><td>" + esc(c.name) + '</td><td class="num">' + (INTL() ? sqftOf(c.ping).toLocaleString("en-US") + " 平方呎" : c.ping + " 坪") + '</td><td class="num">' + c.rent.toLocaleString("en-US") + "</td>" + (INTL() ? "" : '<td class="num">NT$ ' + ntdN(c.rent) + "</td>") + "<td>" + esc(c.kind) + "</td></tr>"; }).join("") +
+      '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>社區</th><th class="num">面積</th><th class="num">月租（馬幣）</th>' + (NOTW() ? "" : '<th class="num">約合新台幣</th>') + '<th>資料性質</th></tr></thead><tbody>' +
+        (CFG.rentComps || []).map(function (c) { return "<tr><td>" + esc(c.name) + '</td><td class="num">' + (NOTW() ? sqftOf(c.ping).toLocaleString("en-US") + " 平方呎" : c.ping + " 坪") + '</td><td class="num">' + c.rent.toLocaleString("en-US") + "</td>" + (NOTW() ? "" : '<td class="num">NT$ ' + ntdN(c.rent) + "</td>") + "<td>" + esc(c.kind) + "</td></tr>"; }).join("") +
       "</tbody></table></div>" +
       '<p class="note">資料來源：' + esc(CFG.rentSource || "") + "預估租金與投報率僅供參考，不代表保證收益。</p>";
   }
@@ -971,16 +995,19 @@
   };
 
   V.process = function () {
-    var total = 0;
+    var total = 0, sc = SC();
     return '<section class="section view">' +
+      (sc ? '<div class="eyebrow">Buying Process</div><h1>购屋流程</h1>' +
+        '<p class="lead">从下订到拿到分层地契的每一步。买卖合约可以通过电子签约完成。</p>' :
       '<div class="eyebrow">For Overseas Buyers</div>' +
       "<h1>台灣買家購屋流程</h1>" +
-      '<p class="lead">外國人可在吉隆坡購買本案。買賣合約可透過電子簽約遠端完成，不必專程飛到馬來西亞簽約。</p>' +
+      '<p class="lead">外國人可在吉隆坡購買本案。買賣合約可透過電子簽約遠端完成，不必專程飛到馬來西亞簽約。</p>') +
       '<ol class="steps mt">' +
-        "<li><div><h3>選房・下訂</h3><p>選定單位後支付訂金 " + rm(CFG.bookingFee) + "，並提供護照等購屋人資料。訂金退款依訂購文件所列條件辦理。</p></div></li>" +
+        "<li><div><h3>選房・下訂</h3><p>選定單位後支付訂金 " + rm(CFG.bookingFee) + (sc ? "，并提供身份证（IC）等购屋人资料。" : "，並提供護照等購屋人資料。") + "訂金退款依訂購文件所列條件辦理。</p></div></li>" +
         "<li><div><h3>簽署買賣合約（SPA）</h3><p>透過 iDsaya 電子簽約平台遠端簽署，請先以訂購時登記的 Email 註冊 iDsaya，並記住 6 位數 PIN。簽約時支付合約價 10%（扣除訂金與折扣）。</p></div></li>" +
-        "<li><div><h3>外國人購屋核准</h3><p>由律師代為向主管機關申請外國人購屋核准。吉隆坡外國人購屋門檻為合約價 馬幣 100 萬以上（以最新法規及律師確認為準）。</p></div></li>" +
-        "<li><div><h3>工程期分期付款</h3><p>其餘 90% 依工程進度分期支付；也可洽配合銀行申請貸款，外國買家貸款成數依銀行審核。</p></div></li>" +
+        (sc ? "" : "<li><div><h3>外國人購屋核准</h3><p>由律師代為向主管機關申請外國人購屋核准。吉隆坡外國人購屋門檻為合約價 馬幣 100 萬以上（以最新法規及律師確認為準）。</p></div></li>") +
+        (sc ? "<li><div><h3>工程期分期付款</h3><p>其余 90% 依工程进度分期支付；也可以向银行申请房屋贷款，贷款成数依银行审核。</p></div></li>" :
+        "<li><div><h3>工程期分期付款</h3><p>其餘 90% 依工程進度分期支付；也可洽配合銀行申請貸款，外國買家貸款成數依銀行審核。</p></div></li>") +
         "<li><div><h3>交屋（VP）</h3><p>預計 2031 年 5 月交屋，交屋後享 24 個月瑕疵保固（DLP）。</p></div></li>" +
         "<li><div><h3>產權轉讓（MOT）</h3><p>交屋後辦理產權轉讓並繳納印花稅，取得永久地契分層地契。</p></div></li>" +
       "</ol>" +
@@ -997,12 +1024,13 @@
       '<h3 class="mt-l">購屋相關費用（現金購屋，估算）</h3>' +
       '<div class="table-wrap"><table class="table mt-s"><tbody>' +
         '<tr><td>買賣合約代墊費用</td><td class="num">' + rm(CFG.spaDisbursement) + "</td></tr>" +
+        (sc ? '<tr><td>产权转让印花税（MOT）</td><td class="num">依政府分级税率，以律师计算为准</td></tr>' :
         '<tr><td>外國買家購屋核准相關費用</td><td class="num">約 ' + rm2(CFG.foreignConsentFee) + "</td></tr>" +
-        '<tr><td>產權轉讓印花稅（外國買家）</td><td class="num">約合約價 ' + Math.round(CFG.motRate * 100) + "%</td></tr>" +
+        '<tr><td>產權轉讓印花稅（外國買家）</td><td class="num">約合約價 ' + Math.round(CFG.motRate * 100) + "%</td></tr>") +
         '<tr><td>管理費＋維修基金</td><td class="num">馬幣 ' + CFG.serviceChargePsf + " / 平方呎 / 月</td></tr>" +
       "</tbody></table></div>" +
       '<p class="note">費用以開發商與律師最終確認為準；貸款購屋另有貸款相關費用。</p>' +
-      '<a class="band mm2h-link mt-l" href="#mm2h"><span><span class="eyebrow">Malaysia My Second Home</span><h3>第二家園（MM2H）申請條件</h3><p style="margin:8px 0 0">四種類別的定存、購屋門檻、居住天數與所需文件，一頁看完。</p></span><b aria-hidden="true">→</b></a>' +
+      (sc ? "" : '<a class="band mm2h-link mt-l" href="#mm2h"><span><span class="eyebrow">Malaysia My Second Home</span><h3>第二家園（MM2H）申請條件</h3><p style="margin:8px 0 0">四種類別的定存、購屋門檻、居住天數與所需文件，一頁看完。</p></span><b aria-hidden="true">→</b></a>') +
       "</section>";
   };
 
@@ -1635,7 +1663,7 @@
     }
     return '<section class="section view">' +
       '<div class="eyebrow">Virtual Tour</div><h1>360° VR 看房</h1>' +
-      '<p class="lead">用手指拖曳就能 360° 環顧，雙指縮放看細節；人在台灣，也能先走一趟吉隆坡的家。</p>' +
+      '<p class="lead">用手指拖曳就能 360° 環顧，雙指縮放看細節；' + (SC() ? "不用到现场，也能先走一趟自己的家。" : "人在台灣，也能先走一趟吉隆坡的家。") + '</p>' +
       body + shortNote() + "</section>";
   };
 
@@ -1747,10 +1775,10 @@
     function chip(group, val, label) { return '<button class="chip" type="button" data-f="' + group + '" data-v="' + val + '" aria-pressed="' + (filt[group] === val) + '">' + label + "</button>"; }
     return '<section class="section view">' +
       '<div class="eyebrow">Taiwan Star Buy</div><h1>' + UNITS.length + ' 間精選單位</h1>' +
-      '<p class="lead" style="font-size:16px">售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣即為淨價；台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。點單位看戶型與完整試算。</p>' +
+      '<p class="lead" style="font-size:16px">售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣即為淨價；' + (SC() ? "" : '台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。') + '點單位看戶型與完整試算。</p>' +
       '<div class="summary">' +
         '<div class="card stat"><b><span id="availN">' + avail + '</span> / ' + UNITS.length + '</b><span>目前可售</span></div>' +
-        (INTL() ? (function () {
+        (NOTW() ? (function () {
           function rng(L) { var a = L.map(function (u) { return u.sqft; }); return Math.min.apply(null, a).toLocaleString("en-US") + "–" + Math.max.apply(null, a).toLocaleString("en-US"); }
           return '<div class="card stat"><b>' + D.length + ' 間</b><span>D 系列・' + rng(D) + ' 平方呎</span></div>' +
             '<div class="card stat"><b>' + E.length + ' 間</b><span>E 系列・' + rng(E) + ' 平方呎</span></div>' +
@@ -1768,7 +1796,7 @@
       "</div>" +
       '<div class="units" id="units">' + unitCards() + "</div>" +
       '<div class="toolbar mt-l">' +
-        (INTL() ? "" : '<label class="field">匯率 馬幣 1 元＝NT$ <input id="fxInput" type="number" step="0.01" min="1" value="' + fx + '"></label>') +
+        (NOTW() ? "" : '<label class="field">匯率 馬幣 1 元＝NT$ <input id="fxInput" type="number" step="0.01" min="1" value="' + fx + '"></label>') +
         '<span class="sync" id="syncState"></span>' +
         '<button class="btn small ghost" type="button" id="resetStatus">清除全部保留／已售標記</button>' +
         '<button class="btn small ghost" type="button" id="themeBtn">切換深色／淺色</button>' +
@@ -1791,8 +1819,8 @@
       var c = calc(u), st = statuses[u.u] || "open";
       return '<button class="unit" type="button" data-unit="' + u.u + '" data-status="' + st + '">' +
         '<div class="no">' + u.u + "</div>" +
-        '<div class="meta">' + u.type + "・" + (INTL() ? u.sqft.toLocaleString("en-US") + " 平方呎" : u.ping + " 坪") + "・" + u.facing + "</div>" +
-        '<div class="price"><s>' + rm(u.price) + "</s><b>" + rm(c.N) + "</b>" + (INTL() ? "" : '<span class="ntd">' + wan(c.N) + "</span>") + "</div>" +
+        '<div class="meta">' + u.type + "・" + (NOTW() ? u.sqft.toLocaleString("en-US") + " 平方呎" : u.ping + " 坪") + "・" + u.facing + "</div>" +
+        '<div class="price"><s>' + rm(u.price) + "</s><b>" + rm(c.N) + "</b>" + (NOTW() ? "" : '<span class="ntd">' + wan(c.N) + "</span>") + "</div>" +
         (st !== "open" ? '<span class="status">' + (st === "hold" ? "保留" : "已售") + "</span>" : "") +
         (u.bumi ? '<span class="flag" title="內部備註：需確認是否開放外國人購買"></span>' : "") +
         "</button>";
@@ -1815,9 +1843,9 @@
       (INTL() ? '<p class="note mt-s">Estimated rent from the sales materials for Type ' + u.type.charAt(0) + " (" + sqftOf(r.ping).toLocaleString("en-US") + " sq ft): RM " + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") + " a month" +
         (Math.abs(u.ping - r.ping) > 1 ? "; this unit is " + u.sqft.toLocaleString("en-US") + " sq ft, so actual rent may differ" : "") +
         ". Yield = annual rent ÷ net price (" + rm(c.N).replace("馬幣 ", "RM ") + ") × 100%. Estimates only, not guaranteed returns.</p>" :
-      '<p class="note mt-s">預估月租依銷售素材 ' + u.type.charAt(0) + ' 戶型（' + r.ping + ' 坪）馬幣 ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") +
-        (Math.abs(u.ping - r.ping) > 1 ? "；本單位為 " + u.ping + " 坪，實際租金可能不同" : "") +
-        "。投報率＝年租金 ÷ 優惠後淨價（" + rm(c.N) + "）× 100%。台幣以 馬幣 1 元＝NT$" + fx + " 參考換算。預估值，不代表保證收益。</p>") +
+      '<p class="note mt-s">預估月租依銷售素材 ' + u.type.charAt(0) + ' 戶型（' + (SC() ? sqftOf(r.ping).toLocaleString("en-US") + " 平方呎" : r.ping + " 坪") + '）馬幣 ' + r.min.toLocaleString("en-US") + "–" + r.max.toLocaleString("en-US") +
+        (Math.abs(u.ping - r.ping) > 1 ? "；本單位為 " + (SC() ? u.sqft.toLocaleString("en-US") + " 平方呎" : u.ping + " 坪") + "，實際租金可能不同" : "") +
+        "。投報率＝年租金 ÷ 優惠後淨價（" + rm(c.N) + "）× 100%。" + (SC() ? "" : "台幣以 馬幣 1 元＝NT$" + fx + " 參考換算。") + "預估值，不代表保證收益。</p>") +
     "</div>";
   }
   function updateRentSim() {
@@ -1827,10 +1855,10 @@
     $("#rsRent").textContent = "馬幣 " + rent.toLocaleString("en-US");
     $("#rsYield").textContent = pct(yr / net);
     $("#rsYear").textContent = rm(yr);
-    $("#rsYearNtd").textContent = INTL() ? "" : ntd(yr);
+    $("#rsYearNtd").textContent = NOTW() ? "" : ntd(yr);
     $("#rsNet").textContent = pct((yr - mgmt * 12) / net);
-    $("#rsRentNtd").textContent = INTL() ? "" : "約 NT$ " + ntdN(rent) + " / 月";
-    $("#rsNetNtd").textContent = INTL() ? "" : "年淨收約 NT$ " + ntdN(yr - mgmt * 12);
+    $("#rsRentNtd").textContent = NOTW() ? "" : "約 NT$ " + ntdN(rent) + " / 月";
+    $("#rsNetNtd").textContent = NOTW() ? "" : "年淨收約 NT$ " + ntdN(yr - mgmt * 12);
   }
 
   /* ---------- Aviera Skye key plan: where the unit sits on its floor (Units Plan key plans) ---------- */
@@ -1879,11 +1907,11 @@
     var u = UNITS.filter(function (x) { return x.u === id; })[0]; if (!u) return;
     var c = calc(u), t = TYPES[u.type] || {}, st = statuses[u.u] || "open";
     var p = "assets/plans/" + u.type + ".webp";
-    function row(label, val, cls) { return "<tr" + (cls ? ' class="' + cls + '"' : "") + "><td>" + label + '</td><td class="num">' + (val < 0 ? "– " + rm(-val) : rm(val)) + "</td>" + (INTL() ? "" : '<td class="num">' + (val < 0 ? "– " + ntd(-val) : ntd(val)) + "</td>") + "</tr>"; }
+    function row(label, val, cls) { return "<tr" + (cls ? ' class="' + cls + '"' : "") + "><td>" + label + '</td><td class="num">' + (val < 0 ? "– " + rm(-val) : rm(val)) + "</td>" + (NOTW() ? "" : '<td class="num">' + (val < 0 ? "– " + ntd(-val) : ntd(val)) + "</td>") + "</tr>"; }
     openSheet(
       '<div class="eyebrow" id="sheetTitle">Star Buy・' + u.type + "</div>" +
       '<h1 style="color:var(--aura)">' + u.u + "</h1>" +
-      '<p class="muted" style="margin:4px 0 0">' + u.type + "（" + (t.kind || "") + "）・" + u.sqft.toLocaleString("en-US") + " 平方呎（約 " + u.ping + " 坪）・" + u.facing + "・" + floorLabel(u.u) + " 樓</p>" +
+      '<p class="muted" style="margin:4px 0 0">' + u.type + "（" + (t.kind || "") + "）・" + u.sqft.toLocaleString("en-US") + (SC() ? " 平方呎・" : " 平方呎（約 " + u.ping + " 坪）・") + u.facing + "・" + floorLabel(u.u) + " 樓</p>" +
       '<div class="status-row mt">' +
         ["open:可售", "hold:保留", "sold:已售"].map(function (s) { var k = s.split(":"); return '<button class="chip" type="button" data-setstatus="' + k[0] + '" data-for="' + u.u + '" aria-pressed="' + (st === k[0]) + '">' + k[1] + "</button>"; }).join("") +
       "</div>" +
@@ -1892,7 +1920,7 @@
         '<div><div class="planimg" data-zoom="' + p + '"><img src="' + src(p) + '" alt="' + u.type + ' 戶型平面圖"></div>' + keyPlan(u) + "</div>" +
         "<div>" +
           "<h3>現金購屋試算</h3>" +
-          '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>項目</th><th class="num">馬幣</th>' + (INTL() ? "" : '<th class="num">台幣</th>') + '</tr></thead><tbody>' +
+          '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>項目</th><th class="num">馬幣</th>' + (NOTW() ? "" : '<th class="num">台幣</th>') + '</tr></thead><tbody>' +
             row("買賣合約價", c.P) +
             row("Star Buy 折扣 " + Math.round(CFG.discount * 100) + "%", -c.D) +
             row("優惠後房價", c.N, "total") +
@@ -1906,13 +1934,14 @@
           '<h3 class="mt">購屋相關費用（估）</h3>' +
           '<div class="table-wrap"><table class="table mt-s"><tbody>' +
             row("買賣合約代墊費用", CFG.spaDisbursement) +
+            (SC() ? row("产权转让印花税（分级税率估算）", c.mot) :
             row("外國買家購屋核准相關費用", CFG.foreignConsentFee) +
-            row("產權轉讓印花稅（合約價 " + Math.round(CFG.motRate * 100) + "%）", c.mot) +
+            row("產權轉讓印花稅（合約價 " + Math.round(CFG.motRate * 100) + "%）", c.mot)) +
             row("房價＋費用合計", c.total, "total") +
           "</tbody></table></div>" +
           '<ul class="spec mt"><li><span>管理費＋維修基金</span><span>約 ' + rm2(Math.round(c.mgmt * 100) / 100) + " / 月</span></li><li><span>車位</span><span>" + (t.parking || "依車位配置表") + "</span></li></ul>" +
           rentSim(u, c) +
-          '<p class="note mt-s">試算假設訂金已付、' + Math.round(CFG.discount * 100) + "% 折扣於簽約時全額抵扣。台幣按 馬幣 1 元＝NT$" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。價格、折扣、付款安排及費用以開發商與律師最終確認為準。</p>" +
+          '<p class="note mt-s">試算假設訂金已付、' + Math.round(CFG.discount * 100) + "% 折扣於簽約時全額抵扣。" + (SC() ? "" : "台幣按 馬幣 1 元＝NT$" + fx + " 參考換算，實際以馬幣計價及匯款時匯率為準。") + "價格、折扣、付款安排及費用以開發商與律師最終確認為準。</p>" +
         "</div>" +
       "</div>"
     );
@@ -2234,7 +2263,7 @@
 
   function route() {
     var id = (location.hash || "#home").slice(1);
-    if (!V[id] || ROUTES.some(function (r) { return r.id === id && r.hidden && r.hidden() && r.team; })) { id = "home"; if (location.hash && location.hash !== "#home") history.replaceState(null, "", "#home"); }
+    if (!V[id] || ROUTES.some(function (r) { return r.id === id && r.hidden && r.hidden() && (r.team || r.id === "mm2h"); })) { id = "home"; if (location.hash && location.hash !== "#home") history.replaceState(null, "", "#home"); }
     renderNav(id);
     var main = $("#view");
     wipe(id, function () {
@@ -2313,8 +2342,9 @@
 
   if (settings.theme === "light" || settings.theme === "dark") document.documentElement.setAttribute("data-theme", settings.theme);
   var langBtn = $("#langToggle");
-  if (langBtn) langBtn.addEventListener("click", function () {
-    LANG = LANG === "en" ? "zh" : "en"; save("aviera_lang", LANG);
+  if (langBtn) langBtn.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-lang]"); if (!b || b.getAttribute("data-lang") === LANG) return;
+    LANG = b.getAttribute("data-lang"); save("aviera_lang", LANG);
     var ov = $("#overlay"); if (ov && !ov.hidden && typeof closeSheet === "function") closeSheet();
     applyStaticLang();
     var keep = scrollY; firstRoute = true; route(); window.scrollTo(0, keep);
