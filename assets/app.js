@@ -187,8 +187,8 @@
     { id: "process", label: "購屋流程" },
     { id: "mm2h", label: "第二家園 MM2H" },
     { id: "faq", label: "常見問題" },
-    { sep: true },
-    { id: "starbuy", label: "Star Buy " + UNITS.length, team: true }
+    { sep: true, hidden: function () { return !!CFG.hideStarBuy; } },
+    { id: "starbuy", label: "Star Buy " + UNITS.length, team: true, hidden: function () { return !!CFG.hideStarBuy; } }
   ];
 
   var BUILD = window.AVIERA_BUILD || "開發版";
@@ -197,8 +197,8 @@
     var bl = $(".brand-logo"); if (bl && IMG["assets/logo/aviera-bangsar-south-cream.svg"]) bl.src = IMG["assets/logo/aviera-bangsar-south-cream.svg"];
     var n = 0;
     $("#nav").innerHTML = trHTML(ROUTES.map(function (r) {
-      if (r.sep) return '<li class="sep" aria-hidden="true"></li>';
       if (r.hidden && r.hidden()) return "";
+      if (r.sep) return '<li class="sep" aria-hidden="true"></li>';
       n++;
       return '<li><a href="#' + r.id + '"' + (r.id === active ? ' aria-current="page"' : "") + '>' +
         '<span class="num">' + (r.team ? "" : String(n).padStart(2, "0")) + "</span>" + r.label +
@@ -947,7 +947,7 @@
     }
     return '<h3 class="mt-l">Aviera Skye 樓中樓租金預估</h3>' +
       '<div class="grid g2 mt-s">' + card("D", yd) + card("E", ye) + "</div>" +
-      '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。個別單位試算請見業務專區。</p>' +
+      '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。' + (CFG.hideStarBuy ? "" : "個別單位試算請見業務專區。") + '</p>' +
       '<h3 class="mt">周邊全配家具租金參考</h3>' +
       '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>社區</th><th class="num">面積</th><th class="num">月租（馬幣）</th>' + (INTL() ? "" : '<th class="num">約合新台幣</th>') + '<th>資料性質</th></tr></thead><tbody>' +
         (CFG.rentComps || []).map(function (c) { return "<tr><td>" + esc(c.name) + '</td><td class="num">' + (INTL() ? sqftOf(c.ping).toLocaleString("en-US") + " 平方呎" : c.ping + " 坪") + '</td><td class="num">' + c.rent.toLocaleString("en-US") + "</td>" + (INTL() ? "" : '<td class="num">NT$ ' + ntdN(c.rent) + "</td>") + "<td>" + esc(c.kind) + "</td></tr>"; }).join("") +
@@ -2234,7 +2234,7 @@
 
   function route() {
     var id = (location.hash || "#home").slice(1);
-    if (!V[id]) id = "home";
+    if (!V[id] || ROUTES.some(function (r) { return r.id === id && r.hidden && r.hidden() && r.team; })) { id = "home"; if (location.hash && location.hash !== "#home") history.replaceState(null, "", "#home"); }
     renderNav(id);
     var main = $("#view");
     wipe(id, function () {

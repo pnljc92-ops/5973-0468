@@ -2864,7 +2864,7 @@ html[lang="en"] .ring-card .rc-en, html[lang="en"] .sd-text .eyebrow { display: 
 })();
 
 </script>
-<script>window.AVIERA_BUILD = "2026-12-10 14:10";</script>
+<script>window.AVIERA_BUILD = "2026-12-14 10:06";</script>
 <script>
 /* =========================================================
    AVIERA 台灣說明會 iPad 網頁 — 資料檔
@@ -2876,6 +2876,8 @@ html[lang="en"] .ring-card .rc-en, html[lang="en"] .sd-text .eyebrow { display: 
 window.AVIERA_CONFIG = {
   // 參考匯率：RM1 = NTD ?（與繁體建議書一致）
   fxRate: 8,
+  // 暫時收起 Star Buy：true＝選單和頁面都不顯示（誰都看不到，也打不開 #starbuy）；改回 false 即恢復
+  hideStarBuy: true,
   // Star Buy 折扣（簽約時全額抵扣）
   discount: 0.06,
   // 訂金（RM）
@@ -3272,6 +3274,7 @@ window.AVIERA_EN = {
   "{n} 樓以上": "Level {n} & above",
   "D{n}（標準戶）": "D{n} (standard)",
   "E{n}（標準戶）": "E{n} (standard)",
+  "投報率＝預估年租金（出租 {n} 個月）÷ 優惠後淨價 × {n}%；淨價以 Star Buy 標準戶（D {n} 平方呎、E {n} 平方呎）售價扣除 {n}% 折扣計算。台幣以 RM {n} 元＝NT${n} 參考換算。": "Yield = estimated annual rent ({0} months let) ÷ net price after discount × {1}%. Net price uses Star Buy standard units (D {2} sq ft, E {3} sq ft) less the {4}% discount.",
   "醫療": "Medical",
   "教育": "Education",
   "處・{n} 公里內": "places within {n} km",
@@ -3968,8 +3971,8 @@ window.AVIERA_EN = {
     { id: "process", label: "購屋流程" },
     { id: "mm2h", label: "第二家園 MM2H" },
     { id: "faq", label: "常見問題" },
-    { sep: true },
-    { id: "starbuy", label: "Star Buy " + UNITS.length, team: true }
+    { sep: true, hidden: function () { return !!CFG.hideStarBuy; } },
+    { id: "starbuy", label: "Star Buy " + UNITS.length, team: true, hidden: function () { return !!CFG.hideStarBuy; } }
   ];
 
   var BUILD = window.AVIERA_BUILD || "開發版";
@@ -3978,8 +3981,8 @@ window.AVIERA_EN = {
     var bl = $(".brand-logo"); if (bl && IMG["assets/logo/aviera-bangsar-south-cream.svg"]) bl.src = IMG["assets/logo/aviera-bangsar-south-cream.svg"];
     var n = 0;
     $("#nav").innerHTML = trHTML(ROUTES.map(function (r) {
-      if (r.sep) return '<li class="sep" aria-hidden="true"></li>';
       if (r.hidden && r.hidden()) return "";
+      if (r.sep) return '<li class="sep" aria-hidden="true"></li>';
       n++;
       return '<li><a href="#' + r.id + '"' + (r.id === active ? ' aria-current="page"' : "") + '>' +
         '<span class="num">' + (r.team ? "" : String(n).padStart(2, "0")) + "</span>" + r.label +
@@ -4728,7 +4731,7 @@ window.AVIERA_EN = {
     }
     return '<h3 class="mt-l">Aviera Skye 樓中樓租金預估</h3>' +
       '<div class="grid g2 mt-s">' + card("D", yd) + card("E", ye) + "</div>" +
-      '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。個別單位試算請見業務專區。</p>' +
+      '<p class="note">投報率＝預估年租金（出租 12 個月）÷ 優惠後淨價 × 100%；淨價以 Star Buy 標準戶（D 954 平方呎、E 1,338 平方呎）售價扣除 ' + Math.round(CFG.discount * 100) + '% 折扣計算。台幣以 馬幣 1 元＝NT$' + fx + ' 參考換算。' + (CFG.hideStarBuy ? "" : "個別單位試算請見業務專區。") + '</p>' +
       '<h3 class="mt">周邊全配家具租金參考</h3>' +
       '<div class="table-wrap"><table class="table mt-s"><thead><tr><th>社區</th><th class="num">面積</th><th class="num">月租（馬幣）</th>' + (INTL() ? "" : '<th class="num">約合新台幣</th>') + '<th>資料性質</th></tr></thead><tbody>' +
         (CFG.rentComps || []).map(function (c) { return "<tr><td>" + esc(c.name) + '</td><td class="num">' + (INTL() ? sqftOf(c.ping).toLocaleString("en-US") + " 平方呎" : c.ping + " 坪") + '</td><td class="num">' + c.rent.toLocaleString("en-US") + "</td>" + (INTL() ? "" : '<td class="num">NT$ ' + ntdN(c.rent) + "</td>") + "<td>" + esc(c.kind) + "</td></tr>"; }).join("") +
@@ -6015,7 +6018,7 @@ window.AVIERA_EN = {
 
   function route() {
     var id = (location.hash || "#home").slice(1);
-    if (!V[id]) id = "home";
+    if (!V[id] || ROUTES.some(function (r) { return r.id === id && r.hidden && r.hidden() && r.team; })) { id = "home"; if (location.hash && location.hash !== "#home") history.replaceState(null, "", "#home"); }
     renderNav(id);
     var main = $("#view");
     wipe(id, function () {

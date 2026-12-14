@@ -8,6 +8,8 @@
 window.AVIERA_CONFIG = {
   // 參考匯率：RM1 = NTD ?（與繁體建議書一致）
   fxRate: 8,
+  // 暫時收起 Star Buy：true＝選單和頁面都不顯示（誰都看不到，也打不開 #starbuy）；改回 false 即恢復
+  hideStarBuy: true,
   // Star Buy 折扣（簽約時全額抵扣）
   discount: 0.06,
   // 訂金（RM）

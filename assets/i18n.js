@@ -244,6 +244,7 @@ window.AVIERA_EN = {
   "{n} 樓以上": "Level {n} & above",
   "D{n}（標準戶）": "D{n} (standard)",
   "E{n}（標準戶）": "E{n} (standard)",
+  "投報率＝預估年租金（出租 {n} 個月）÷ 優惠後淨價 × {n}%；淨價以 Star Buy 標準戶（D {n} 平方呎、E {n} 平方呎）售價扣除 {n}% 折扣計算。台幣以 RM {n} 元＝NT${n} 參考換算。": "Yield = estimated annual rent ({0} months let) ÷ net price after discount × {1}%. Net price uses Star Buy standard units (D {2} sq ft, E {3} sq ft) less the {4}% discount.",
   "醫療": "Medical",
   "教育": "Education",
   "處・{n} 公里內": "places within {n} km",
